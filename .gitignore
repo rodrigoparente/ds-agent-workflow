@@ -19,3 +19,8 @@ __pycache__/
 # Heavy local data & serialized model artifacts
 data/
 models/
+
+# Workflow eval runs (commit lightweight evidence; ignore sandboxes, data/models & raw logs)
+evals/runs/*/workspaces/
+evals/runs/*/shared/
+evals/runs/*/evidence/*/raw/
