@@ -18,11 +18,11 @@ Two modes (the user chooses):
 
 ## 1. Read source & gather material
 
-If the user hasn't named the source file(s) (report in `docs/reports/`, research brief in `docs/research/`, or scripts/notebooks), ask which ones to use. Read them fully and scan `docs/figures/` for saved charts related to the work (even if some were omitted from the report). Note the key findings, numbers, tables, caveats, figure paths, and any relevant code snippets (e.g., bugs or proposed fixes).
+If the user hasn't named the source file(s) (report in `docs/reports/`, research brief in `docs/research/`, or notebooks/pipelines/src), ask which ones to use. Read them fully (for notebooks, read `notebooks/py/<NN-name>.py` and run `python3 .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) and scan `docs/figures/` for saved charts related to the work (even if some were omitted from the report). Note the key findings, numbers, tables, caveats, figure paths, and any relevant code snippets (e.g., bugs or proposed fixes).
 
 ## 2. Quick setup (1 short round)
 
-Use your structured question tool to collect only what the user hasn't already specified:
+Use your structured question tool (recommended option first) to collect only what the user hasn't already specified:
 
 1. **Mode:** `auto` or `guided`.
 2. **Audience, goal & setting:** who is listening, what they should understand or decide, target duration (~1 slide per 1–2 minutes), and technical depth.
@@ -56,10 +56,10 @@ Create `docs/presentations/<name>/` and copy any used figures into `docs/present
 - For non-English decks, override `title` on `tldr`, `agenda`, `conclusion`, and `thanks` (e.g., `"Obrigado"`).
 - **Do not prefix section titles with numbers** (`1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
 
-Build the deck:
+Build the deck (requires `uv sync --extra docs`):
 
 ```bash
-uv run python .agents/skills/presentation/scripts/deck.py docs/presentations/<name>/slides.json
+uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/<name>/slides.json
 ```
 
 Fix every `WARNING` the script prints. The output is `docs/presentations/<name>/<name>.pptx` with editable text.

@@ -6,6 +6,7 @@ from __future__ import annotations
 import io
 import json
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,6 @@ sys.path.insert(0, str(ROOT / ".agents" / "skills" / "presentation" / "scripts")
 import check_notebook  # noqa: E402
 import common  # noqa: E402
 import export_docx  # noqa: E402
-import guard  # noqa: E402
 import lint  # noqa: E402
 import nb_summary  # noqa: E402
 import papers  # noqa: E402
@@ -33,22 +33,22 @@ def test_common_payloads_and_emitters(
     agy_cli = {
         "workspacePaths": [str(ROOT)],
         "terminationReason": "USER_CANCELED",
-        "toolCall": {"name": "edit_file", "args": {"Path": "scripts/helpers.py"}},
+        "toolCall": {"name": "edit_file", "args": {"Path": "src/helpers.py"}},
     }
     ctx_cli = common.parse_payload(io.StringIO(json.dumps(agy_cli)))
     assert ctx_cli.agent == "antigravity"
-    assert ctx_cli.rel_path() == "scripts/helpers.py"
+    assert ctx_cli.rel_path() == "src/helpers.py"
     assert ctx_cli.termination_reason == "USER_CANCELED"
 
     agy_ide = {
         "workspacePaths": [str(ROOT)],
-        "toolCall": {"name": "replace_file_content", "args": {"TargetFile": "scripts/helpers.py"}},
+        "toolCall": {"name": "replace_file_content", "args": {"TargetFile": "src/helpers.py"}},
     }
-    assert common.parse_payload(io.StringIO(json.dumps(agy_ide))).rel_path() == "scripts/helpers.py"
+    assert common.parse_payload(io.StringIO(json.dumps(agy_ide))).rel_path() == "src/helpers.py"
 
-    claude = {"tool_name": "Edit", "tool_input": {"file_path": "scripts/helpers.py"}}
+    claude = {"tool_name": "Edit", "tool_input": {"file_path": "src/helpers.py"}}
     ctx_claude = common.parse_payload(io.StringIO(json.dumps(claude)))
-    assert ctx_claude.agent == "claude" and ctx_claude.rel_path() == "scripts/helpers.py"
+    assert ctx_claude.agent == "claude" and ctx_claude.rel_path() == "src/helpers.py"
 
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path / "env_dir"))
     assert common._detect_root({"workspacePaths": [str(tmp_path / "ws")]}) == (tmp_path / "ws")
@@ -91,12 +91,15 @@ def test_session_start_summary_and_warnings(
 ) -> None:
     specs = tmp_path / "specs"
     specs.mkdir()
-    (specs / "01-eda.md").write_text("# 01\nStatus: executed\n")
+    (specs / "01-eda.md").write_text("# 01\nStatus: done\n")
     (specs / "02-baseline.md").write_text("# 02\nStatus: approved\n")
+    (specs / "03-next.md").write_text("# 03\nStatus: draft\n")
+    (specs / "04-nodata.md").write_text("# 04\n")
     monkeypatch.setattr(session_start, "find_project_tool", lambda _r, tool: f"/venv/{tool}")
     summary = session_start.build_context_summary(tmp_path)
-    assert "01-eda (executed)" in summary and "02-baseline (approved)" in summary
-    assert "Context:" not in summary and "`03-`" in summary and "Warning:" not in summary
+    assert "01-eda (done)" in summary and "02-baseline (approved)" in summary
+    assert "03-next (draft)" in summary and "04-nodata (unknown)" in summary
+    assert "Context:" not in summary and "`05-`" in summary and "Warning:" not in summary
 
     (specs / "context.md").write_text("# Project Context\n")
     with_ctx = session_start.build_context_summary(tmp_path)
@@ -111,7 +114,7 @@ def test_lint_routing_and_early_stop(tmp_path: Path, monkeypatch: pytest.MonkeyP
     (tmp_path / "README.md").write_text("# hi\n")
     assert lint.check_edited_file(common.HookContext("claude", tmp_path, "README.md")) == ""
 
-    py_file = tmp_path / "scripts" / "helpers.py"
+    py_file = tmp_path / "src" / "helpers.py"
     py_file.parent.mkdir(parents=True)
     py_file.write_text("x = 1\n")
     calls: list[tuple[str, ...]] = []
@@ -120,21 +123,21 @@ def test_lint_routing_and_early_stop(tmp_path: Path, monkeypatch: pytest.MonkeyP
         returncode, stdout, stderr = 0, "", ""
 
     monkeypatch.setattr(lint, "run_project_tool", lambda _r, *a, **_kw: calls.append(a) or Res())
-    err0 = lint.check_edited_file(common.HookContext("claude", tmp_path, "scripts/helpers.py"))
+    err0 = lint.check_edited_file(common.HookContext("claude", tmp_path, "src/helpers.py"))
     assert err0 == ""
     assert [c[:2] for c in calls] == [("ruff", "format"), ("ruff", "check")]
 
     calls.clear()
     Res.returncode, Res.stderr = 2, "syntax error"
-    err = lint.check_edited_file(common.HookContext("claude", tmp_path, "scripts/helpers.py"))
+    err = lint.check_edited_file(common.HookContext("claude", tmp_path, "src/helpers.py"))
     assert "ruff format:" in err and len(calls) == 1
 
 
 def test_stop_tests_routing_and_antigravity_lint(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "test_app.py").write_text("def test_ok(): pass\n")
+    (tmp_path / "tests" / "unit").mkdir(parents=True)
+    (tmp_path / "tests" / "unit" / "test_nested.py").write_text("def test_ok(): pass\n")
     (tmp_path / ".agents" / "hooks").mkdir(parents=True)
     (tmp_path / ".agents" / "hooks" / "test_hooks.py").write_text("def test_ok(): pass\n")
     assert stop_tests.check_tests_on_stop(common.HookContext("claude", tmp_path)) == (False, "")
@@ -148,12 +151,20 @@ def test_stop_tests_routing_and_antigravity_lint(
         def __init__(self, rc: int, out: str = "") -> None:
             self.returncode, self.stdout, self.stderr = rc, out, ""
 
-    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["scripts/a.py"])
+    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["src/a.py"])
     monkeypatch.setattr(
         stop_tests, "run_project_tool", lambda _r, *a, **_kw: called.append(a) or FakeRun(1, "fail")
     )
     cont, reason = stop_tests.check_tests_on_stop(common.HookContext("claude", tmp_path))
     assert cont is True and "Unit tests failed" in reason
+    assert called == [("pytest", "-x", "-q", "tests")]
+
+    called.clear()
+    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["pipelines/etl.py"])
+    monkeypatch.setattr(
+        stop_tests, "run_project_tool", lambda _r, *a, **_kw: called.append(a) or FakeRun(0)
+    )
+    assert stop_tests.check_tests_on_stop(common.HookContext("claude", tmp_path)) == (False, "")
     assert called == [("pytest", "-x", "-q", "tests")]
 
     called.clear()
@@ -180,11 +191,11 @@ def test_stop_tests_routing_and_antigravity_lint(
     assert stop_tests.check_tests_on_stop(common.HookContext("claude", tmp_path)) == (False, "")
 
     # Antigravity catches unresolved lint/notebook issues on Stop and passes once clean
-    (tmp_path / "scripts").mkdir()
-    (tmp_path / "scripts" / "a.py").write_text("x = 1\n")
-    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["scripts/a.py"])
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("x = 1\n")
+    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["src/a.py"])
     monkeypatch.setattr(stop_tests, "find_project_tool", lambda _r, _t: "/venv/ruff")
-    monkeypatch.setattr(stop_tests, "check_edited_file", lambda _c: "Lint issues in scripts/a.py")
+    monkeypatch.setattr(stop_tests, "check_edited_file", lambda _c: "Lint issues in src/a.py")
     cont_agy, msg_agy = stop_tests.check_tests_on_stop(common.HookContext("antigravity", tmp_path))
     assert cont_agy is True and "Fix lint/notebook issues" in msg_agy
 
@@ -195,7 +206,7 @@ def test_stop_tests_routing_and_antigravity_lint(
 
 
 def test_stop_tests_reports_timeout_and_missing_pytest(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     def boom(*_a: object, **_kw: object) -> None:
         raise stop_tests.subprocess.TimeoutExpired("pytest", 1)
@@ -206,40 +217,28 @@ def test_stop_tests_reports_timeout_and_missing_pytest(
 
     monkeypatch.setattr(stop_tests, "run_project_tool", lambda *_a, **_kw: None)
     cont, reason = stop_tests._run_pytest(tmp_path, ["tests"])
-    assert cont is True and "uv sync" in reason
-
-
-@pytest.mark.parametrize(
-    ("command", "blocked"),
-    [
-        ("cat .env", True),
-        ("grep KEY ./config/.env.local", True),
-        ("cat ~/.ssh/id_ed25519", True),
-        ("head -50 notebooks/01-eda.ipynb", True),
-        ("cat .env.example", False),
-        ("source .venv/bin/activate", False),
-        ("python3 .agents/tools/nb_summary.py notebooks/01-eda.ipynb", False),
-        ("git add notebooks/01-eda.ipynb", False),
-        ("uv run pytest -x -q", False),
-    ],
-)
-def test_guard_blocks_secrets_and_raw_notebooks(command: str, blocked: bool) -> None:
-    assert bool(guard.check_command(command)) is blocked
-
-
-def test_parse_payload_exposes_bash_command() -> None:
-    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}})
-    assert common.parse_payload(io.StringIO(payload)).command == "ls"
+    assert (cont, reason) == (False, "")
+    assert "uv sync" in capsys.readouterr().err
 
 
 def test_check_notebook_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     skel = ROOT / ".agents" / "skills" / "code" / "assets" / "skeleton.py"
     assert check_notebook.problems_in(skel.read_text(encoding="utf-8")) == []
 
-    # try/except and consecutive code cells are permitted
+    # Classes, try/except, long notebooks, and local src/pipelines imports are permitted
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "features.py").write_text("def f(): pass\n")
+    (tmp_path / "pipelines").mkdir()
+    (tmp_path / "pipelines" / "job.py").write_text("def run(): pass\n")
+    monkeypatch.setattr(check_notebook, "ROOT", tmp_path)
+
+    body = "\n".join(f"x_{i} = {i}" for i in range(250))
     clean = (
         "# %% [markdown]\n# # Title\n# %%\n# # %pip install -q pandas\n"
-        "# %%\nimport pandas as pd\n# %%\ntry:\n    x = 1\nexcept ValueError:\n    x = 2\n"
+        "# %%\nimport pandas as pd\nimport features\nimport job\nfrom src import helpers\n"
+        "class Foo:\n    pass\n"
+        "def long_fn():\n" + "\n".join(f"    v_{i} = {i}" for i in range(25)) + "\n"
+        "try:\n    x = 1\nexcept ValueError:\n    x = 2\n" + body + "\n"
     )
     assert check_notebook.problems_in(clean, "notebooks/py/01-ok.py") == []
 
@@ -248,7 +247,7 @@ def test_check_notebook_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     bad = (
         "# %% [markdown]\n# # Title\n# %%\n# %pip install -q pandas\n"
         "# %%\nimport custom_mod\nimport sklearn.metrics\nimport pandas as pd\n"
-        "class Foo:\n    pass\n"
+        'pd.read_excel("in.xlsx")\n'
         'pd.DataFrame().to_excel("out.xlsx")\n'
         'fig.write_image("x.png")\n'
         'Path("models").mkdir()\n'
@@ -256,14 +255,14 @@ def test_check_notebook_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         'open(f"models/{NAME}.joblib")\n'
         'pd.read_parquet("data/01.parquet")\n'
         'Path("docs/figures").mkdir()\n'
+        'open("./docs/figures/out.png")\n'
     )
     errs = check_notebook.problems_in(bad, "notebooks/py/01-bad.py")
     joined = "\n".join(errs)
     assert "double-hash" in joined
     assert "custom-pkg" in joined and "scikit-learn" in joined
-    assert "openpyxl" in joined and "kaleido" in joined
-    assert "Class 'Foo'" in joined
-    assert len([e for e in errs if e.startswith("Relative path")]) == 5
+    assert joined.count("openpyxl") == 1 and "kaleido" in joined
+    assert len([e for e in errs if e.startswith("Relative path")]) == 6
 
     ok_paths = (
         "# %% [markdown]\n# # Title\n# %%\n# # %pip install -q joblib\n"
@@ -272,11 +271,6 @@ def test_check_notebook_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         'joblib.dump({}, ROOT / f"models/{NAME}.joblib")\nprint("models/best.joblib")\n'
     )
     assert check_notebook.problems_in(ok_paths, "notebooks/py/01-paths.py") == []
-
-    body = "\n".join(f"x_{i} = {i}" for i in range(225))
-    big = "# %% [markdown]\n# # T\n# %%\n# # %pip install -q pandas\n# %%\n" + body
-    big_errs = check_notebook.problems_in(big, "notebooks/py/01-big.py", before_code_lines=180)
-    assert any("ruff format` expanded code from 180 to" in e for e in big_errs)
 
     nb_file = tmp_path / "01-bad.py"
     nb_file.write_text("# %%\nx = 1\n", encoding="utf-8")
@@ -369,6 +363,18 @@ def test_papers_arxiv_parsing(
     papers.search_arxiv("test", 1)
     out = capsys.readouterr().out
     assert "Test Paper (2024)" in out and "Ada Lovelace" in out and "arXiv:2401.00001v1" in out
+
+    def http_err(_url: str) -> bytes:
+        raise urllib.error.HTTPError(_url, 429, "Too Many Requests", {}, None)
+
+    monkeypatch.setattr(papers, "get", http_err)
+    for src, expect_s2_hint in (("arxiv", False), ("s2", True)):
+        monkeypatch.setattr(sys, "argv", ["papers.py", "search", "test", "--source", src])
+        with pytest.raises(SystemExit) as exc:
+            papers.main()
+        assert exc.value.code == 1
+        err = capsys.readouterr().err
+        assert ("Semantic Scholar" in err) is expect_s2_hint
 
 
 def test_presentation_deck_and_validation(

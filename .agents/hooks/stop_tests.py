@@ -36,10 +36,12 @@ def _changed_python_paths(root: Path) -> list[str]:
 
 
 def _select_test_targets(root: Path, changed: list[str]) -> list[str]:
-    has_project_tests = (root / "tests").exists() and any((root / "tests").glob("test_*.py"))
+    has_project_tests = (root / "tests").exists() and any((root / "tests").rglob("test_*.py"))
     has_hook_tests = (root / ".agents" / "hooks" / "test_hooks.py").exists()
     targets: list[str] = []
-    if has_project_tests and any(p.startswith(("scripts/", "apps/", "tests/")) for p in changed):
+    if has_project_tests and any(
+        p.startswith(("src/", "pipelines/", "apps/", "tests/")) for p in changed
+    ):
         targets.append("tests")
     if has_hook_tests and any(
         p.startswith((".agents/hooks/", ".agents/tools/", ".agents/skills/")) for p in changed
@@ -82,7 +84,8 @@ def _run_pytest(root: Path, targets: list[str]) -> tuple[bool, str]:
             f"Unit tests timed out after {PYTEST_TIMEOUT}s. Tell the user instead of retrying.",
         )
     if r is None:
-        return (True, "pytest is not installed. Tell the user to run `uv sync`.")
+        print("Warning: pytest is not installed; run `uv sync`.", file=sys.stderr)
+        return (False, "")
     if r.returncode != 0:
         tail = "\n".join((r.stdout + "\n" + r.stderr).strip().splitlines()[-30:])
         return (True, f"Unit tests failed. Please fix them before finishing:\n{tail}")

@@ -2,7 +2,7 @@
 """Search papers on Semantic Scholar (default) or arXiv. Standard library only.
 
 Usage:
-    python3 .agents/skills/research/scripts/papers.py search "query" [--source s2|arxiv]
+  python3 .agents/skills/research/scripts/papers.py search "query" [--source s2|arxiv] [--limit 10]
 """
 
 import argparse
@@ -80,11 +80,12 @@ def main() -> None:
     try:
         (search_s2 if args.source == "s2" else search_arxiv)(args.query, args.limit)
     except urllib.error.HTTPError as e:
-        print(
-            f"Request failed: HTTP {e.code}. Semantic Scholar may be rate-limiting; "
-            "retry shortly or use --source arxiv.",
-            file=sys.stderr,
+        hint = (
+            " Semantic Scholar may be rate-limiting; retry shortly or use --source arxiv."
+            if args.source == "s2"
+            else ""
         )
+        print(f"Request failed: HTTP {e.code}.{hint}", file=sys.stderr)
         sys.exit(1)
     except (urllib.error.URLError, TimeoutError) as e:
         print(f"Network error while querying papers: {e}", file=sys.stderr)

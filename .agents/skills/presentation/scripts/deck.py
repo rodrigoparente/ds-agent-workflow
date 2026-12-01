@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build an executive blue-and-white deck from a JSON spec.
 
-Usage: uv run python .agents/skills/presentation/scripts/deck.py slides.json [out.pptx]
+Usage: uv run --no-sync python .agents/skills/presentation/scripts/deck.py slides.json [out.pptx]
+Requires `python-pptx` (installed via `uv sync --extra docs`).
 
 The look lives here and nowhere else, so every deck looks the same.
 """
@@ -11,13 +12,21 @@ import re
 import sys
 from pathlib import Path
 
-from lxml import etree
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.oxml.ns import qn
-from pptx.util import Inches, Pt
+try:
+    from lxml import etree
+    from pptx import Presentation
+    from pptx.dml.color import RGBColor
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+    from pptx.oxml.ns import qn
+    from pptx.util import Inches, Pt
+except ImportError:
+    if __name__ == "__main__":
+        sys.exit(
+            "python-pptx is not installed. Run `uv sync --extra docs` first, then run "
+            "`uv run --no-sync python .agents/skills/presentation/scripts/deck.py ...`."
+        )
+    raise
 
 # --- Look ---
 NAVY, BLUE, MID, LIGHT, PALE, TEXT, MUTED, WHITE = (

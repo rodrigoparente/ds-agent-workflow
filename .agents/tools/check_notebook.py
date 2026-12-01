@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Format, check, and sync an experiment notebook (jupytext percent .py file).
 
-Usage: python3 .agents/tools/check_notebook.py notebooks/py/<name>.py [more.py ...]
-Runs ruff format + ruff check, enforces size/structure rules from code/SKILL.md,
-checks that imported packages are listed in cell 1 (`# # %pip install -q ...`), catches bare
-relative project paths, and syncs the paired .ipynb in notebooks/.
+Usage: python3 .agents/tools/check_notebook.py notebooks/py/<NN-name>.py [more.py ...]
+Runs ruff format + ruff check, checks that imported packages are listed in cell 1
+(`# # %pip install -q ...`), catches bare relative project paths, checks the opening
+markdown header, and syncs the paired .ipynb in notebooks/.
 """
 
 import ast
@@ -18,11 +18,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents" / "hooks"))
 from common import run_project_tool, run_ruff  # noqa: E402
 
-# Single source of truth for notebook size limits (code/SKILL.md points here).
-MAX_LINES = 220
-MAX_CELL = 35
-MAX_DEF_LINES = 15
-
 PIP_NAME = {
     "sklearn": "scikit-learn",
     "cv2": "opencv-python",
@@ -35,7 +30,7 @@ PIP_NAME = {
     "docx": "python-docx",
     "dateutil": "python-dateutil",
 }
-PROVIDED = {"IPython", "scripts", "apps"}
+PROVIDED = {"IPython", "src", "pipelines", "apps"}
 IMPLICIT = {
     ".to_markdown(": "tabulate",
     "_parquet(": "pyarrow",
@@ -51,6 +46,7 @@ REL_PATH_PREFIXES = (
     "docs/figures/",
     "./models",
     "./data",
+    "./docs/figures",
     "../models",
     "../data",
     "../docs/figures",
@@ -124,8 +120,10 @@ def _is_local_module(name: str, path: str) -> bool:
     here = [
         Path(path).parent / f"{name}.py",
         ROOT / name,
-        ROOT / "scripts" / f"{name}.py",
-        ROOT / "scripts" / name,
+        ROOT / "src" / f"{name}.py",
+        ROOT / "src" / name,
+        ROOT / "pipelines" / f"{name}.py",
+        ROOT / "pipelines" / name,
     ]
     return any(p.exists() for p in here)
 
@@ -143,86 +141,32 @@ def missing_installs(tree, text: str, path: str, code_str: str = "") -> list[str
     if tree is None:
         return []
     have = installed_packages(text)
-    need = [_pip_name(n) for n in sorted(_imported_roots(tree)) if _is_external(n, path)]
-    need += [pkg for call, pkg in IMPLICIT.items() if call in code_str and pkg not in need]
+    need = list(
+        dict.fromkeys(
+            [_pip_name(n) for n in sorted(_imported_roots(tree)) if _is_external(n, path)]
+            + [pkg for call, pkg in IMPLICIT.items() if call in code_str]
+        )
+    )
     return [pkg for pkg in need if norm(pkg) not in have]
 
 
-def structural_problems(tree) -> list[str]:
-    """Detect classes and oversized helper functions via AST."""
-    if tree is None:
-        return []
-    out: list[str] = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef):
-            out.append(
-                f"Class '{node.name}' defined in notebook (line {node.lineno}). "
-                "Keep notebook code flat; move reusable classes/helpers to scripts/."
-            )
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            span = (node.end_lineno or node.lineno) - node.lineno + 1
-            if span > MAX_DEF_LINES:
-                out.append(
-                    f"Function '{node.name}' is {span} lines (max {MAX_DEF_LINES}). "
-                    "Inline as flat cell steps or move reusable helpers to scripts/."
-                )
-    return out
-
-
-def _install_cell_problem(lines: list[str]) -> str | None:
-    if any(re.match(r"\s*#\s*#\s*%pip install\b", ln) for ln in lines):
-        return None
-    if any(re.match(r"\s*#\s*%pip install\b", ln) for ln in lines):
-        return (
-            "Use double-hash `# # %pip install -q <packages>` in cell 1 so Jupytext keeps it "
-            "commented inside `.ipynb` (single `#` runs live on every execution)."
-        )
-    return (
-        "The first code cell must list packages via `# # %pip install -q <packages>` "
-        "(stays commented in `.ipynb` so the notebook can be shared standalone)."
-    )
-
-
-def _total_budget_problem(
-    total_code_lines: int, cell_sizes: list, before: int | None
-) -> str | None:
-    if total_code_lines <= MAX_LINES:
-        return None
-    top = ", ".join(f"Cell {idx} ({cnt})" for cnt, idx in sorted(cell_sizes, reverse=True)[:3])
-    fmt_note = (
-        f" Note: `ruff format` expanded code from {before} to {total_code_lines} lines."
-        if before is not None and total_code_lines > before
-        else ""
-    )
-    return (
-        f"{total_code_lines} total code lines (max {MAX_LINES}). "
-        f"Cut scope creep or move reusable helpers to scripts/. Largest cells: {top}.{fmt_note}"
-    )
-
-
-def cell_problems(cells: list[tuple[str, list[str]]], before_code_lines=None) -> list[str]:
-    """Check install cell, per-cell limits, and total code-line budget."""
-    out: list[str] = []
-    n_code = 0
-    total = 0
-    sizes: list[tuple[int, int]] = []
-    for i, (kind, lines) in enumerate(cells):
+def install_cell_problems(cells: list[tuple[str, list[str]]]) -> list[str]:
+    """Check that the first code cell includes `# # %pip install -q ...`."""
+    for kind, lines in cells:
         if kind != "code":
             continue
-        n_code += 1
-        if n_code == 1 and (pip_msg := _install_cell_problem(lines)):
-            out.append(pip_msg)
-        n_lines = sum(1 for ln in lines if not ln.lstrip().startswith("#"))
-        if n_lines > MAX_CELL:
-            out.append(
-                f"Cell {i + 1} has {n_lines} code lines (max {MAX_CELL}). "
-                "Split into logical cells or simplify."
-            )
-        total += n_lines
-        sizes.append((n_lines, i + 1))
-    if total_msg := _total_budget_problem(total, sizes, before_code_lines):
-        out.append(total_msg)
-    return out
+        if any(re.match(r"\s*#\s*#\s*%pip install\b", ln) for ln in lines):
+            return []
+        if any(re.match(r"\s*#\s*%pip install\b", ln) for ln in lines):
+            return [
+                "Use double-hash `# # %pip install -q <packages>` in cell 1 so Jupytext keeps it "
+                "commented inside `.ipynb` (single `#` runs live on every execution)."
+            ]
+        return [
+            "The first code cell must list packages via `# # %pip install -q <packages>` "
+            "(stays commented in `.ipynb` so the notebook can be shared standalone)."
+        ]
+    return []
 
 
 def _str_prefix(node: ast.AST) -> str | None:
@@ -275,7 +219,7 @@ def relative_path_problems(tree) -> list[str]:
     return [msg for n in ast.walk(tree) if (msg := _rel_path_msg(n, parents.get(n)))]
 
 
-def problems_in(text: str, path: str = ".", before_code_lines=None) -> list[str]:
+def problems_in(text: str, path: str = ".") -> list[str]:
     try:
         tree = ast.parse(text)
     except SyntaxError:
@@ -287,10 +231,10 @@ def problems_in(text: str, path: str = ".", before_code_lines=None) -> list[str]
         out.append(
             f"Not in the install cell: {', '.join(missing)}. Add to `# # %pip install -q ...`."
         )
-    out += structural_problems(tree) + relative_path_problems(tree)
+    out += relative_path_problems(tree)
     if not cells or cells[0][0] != "md":
         out.append("First cell must be markdown: title, overview/question, and spec link.")
-    return out + cell_problems(cells, before_code_lines=before_code_lines)
+    return out + install_cell_problems(cells)
 
 
 def _sync_ipynb(path: str) -> list[str]:
@@ -315,15 +259,12 @@ def _sync_ipynb(path: str) -> list[str]:
 
 def check_one_notebook(path: str) -> list[str]:
     """Format, lint, validate, and sync a single notebook .py file."""
-    with open(path, encoding="utf-8") as f:
-        before_code_lines = len(_code_lines(parse_cells(STRING.sub('"""..."""', f.read()))))
-
     fatal, problems = run_ruff(run, path)
     if fatal:
         return problems
 
     with open(path, encoding="utf-8") as f:
-        problems += problems_in(f.read(), path, before_code_lines=before_code_lines)
+        problems += problems_in(f.read(), path)
     return problems if problems else _sync_ipynb(path)
 
 

@@ -1,6 +1,6 @@
 # <NN-name>
 
-Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or scripts/ / apps/) · Date: YYYY-MM-DD
+Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or src/ / pipelines/ / apps/) · Date: YYYY-MM-DD
 
 ## TL;DR
 - **Summary:** ... (key finding, observation, or what was built)
@@ -29,4 +29,4 @@ Data quality, sample size, edge cases, or assumptions to keep in mind.
 1. ...
 
 ## Reproduce
-Run `notebooks/<NN-name>.ipynb` (paired with `notebooks/py/<NN-name>.py`) or `scripts/<name>.py`.
+Run `notebooks/<NN-name>.ipynb` (paired with `notebooks/py/<NN-name>.py`) or `uv run python pipelines/<name>.py`.

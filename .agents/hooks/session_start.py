@@ -39,7 +39,7 @@ def _read_spec_status(spec_path: Path) -> str:
         head = spec_path.read_text(encoding="utf-8", errors="ignore")[:1500]
     except OSError:
         return "unknown"
-    m = re.search(r"status:\s*(draft|approved|executed)", head, flags=re.I)
+    m = re.search(r"status:\s*(draft|approved|done)", head, flags=re.I)
     return m.group(1).lower() if m else "unknown"
 
 

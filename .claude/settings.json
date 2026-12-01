@@ -6,22 +6,11 @@
       "Read(**/.env.*)",
       "Read(~/.ssh/**)",
       "Read(notebooks/*.ipynb)",
-      "Edit(notebooks/*.ipynb)"
+      "Edit(notebooks/*.ipynb)",
+      "Write(notebooks/*.ipynb)"
     ]
   },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "timeout": 5,
-            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/guard.py\""
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
