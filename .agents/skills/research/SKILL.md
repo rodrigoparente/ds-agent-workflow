@@ -39,7 +39,7 @@ Rules for both modes:
 - Cross-check important claims across sources and run independent searches in parallel.
 - Number sources (`[1]`, `[2]`, ...) as you go and search for the *foundations* the user will need, not only the specific question.
 
-**quick**: ~6-12 good sources from web search. Enough to build an accurate, well-structured picture.
+**quick**: ~4-6 high-signal sources from web search (2–3 parallel searches; focus on primary docs/papers and skip exhaustive reading). Enough to build an accurate, well-structured picture.
 
 **deep**: everything in quick, plus papers. Use the helper:
 

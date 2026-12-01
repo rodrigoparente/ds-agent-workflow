@@ -2,7 +2,7 @@
 name = "ds-project"
 version = "0.1.0"
 description = "Workspace tooling for data science, ML engineering, and data engineering projects."
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "jupyterlab",
     "jupytext",   # keeps notebooks/py/*.py and notebooks/*.ipynb in sync

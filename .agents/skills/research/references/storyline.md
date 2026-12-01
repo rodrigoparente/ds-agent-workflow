@@ -48,7 +48,7 @@ Adapt the sections to the topic: merge, rename or drop sections when it makes th
 - Separate what the sources say (cited) from your own interpretation (say so).
 - If you state something from your own knowledge without a source, say so.
 - Be honest about uncertainty and disagreement between sources.
-- Length follows the need: roughly 1,500-3,000 words for `quick`, 4,000-8,000 for `deep`. Don't pad.
+- Length follows the need: roughly 800-1,500 words for `quick` (concise ~5-minute read; merge or drop optional sections), 4,000-8,000 for `deep`. Don't pad.
 
 ## References
 
