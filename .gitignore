@@ -20,7 +20,5 @@ __pycache__/
 data/
 models/
 
-# Workflow eval runs (commit lightweight evidence; ignore sandboxes, data/models & raw logs)
-evals/runs/*/workspaces/
-evals/runs/*/shared/
-evals/runs/*/evidence/*/raw/
+# Local workflow evals (kept local only)
+evals/
