@@ -20,4 +20,4 @@ Aligns on data contracts, pipeline ordering, parameters, and verification in `sp
 4. **Deliver & stop for approval (HARD GATE):**
    Always save new or revised specs as `Status: draft`. Share a concise summary and link to `specs/<NN-name>.md` in **plain text** (no question dialog for approval) and **stop**. Wait for explicit user approval before setting `Status: approved` or invoking `code`—never draft/revise a spec and implement code in the same turn.
 5. **Close & sync `specs/context.md`:**
-   Once user-confirmed runs finish an initiative, set `Status: done`. Whenever a permanent project truth is confirmed (data sources & grain, domain rules, shared modules, current baselines/production artifacts), edit `specs/context.md` in place (create lazily; concise current snapshot, never a changelog).
+   Once user-confirmed runs finish an initiative, set `Status: done` and **create `specs/context.md` if missing (or update it in place)** as a concise current snapshot—never a changelog—covering: *Project & Current State*, *Data Sources & Grain*, *Settled Rules & Decisions*, and *Shared Code & Artifacts*.

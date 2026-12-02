@@ -57,7 +57,7 @@ Open the repository in your AI assistant and ask in plain language:
 ## Repository Layout
 
 ```text
-specs/          <NN-name>.md (draft | approved | done) & optional context.md
+specs/          <NN-name>.md (draft | approved | done) & context.md (living snapshot)
 notebooks/      self-contained experiments (notebooks/py/<NN-name>.py ↔ notebooks/<NN-name>.ipynb)
 src/            reusable, importable core logic (transforms, features, models, schemas)
 pipelines/      runnable batch jobs, ETL/training scripts, & orchestrator DAGs

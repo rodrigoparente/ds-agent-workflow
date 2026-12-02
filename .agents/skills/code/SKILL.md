@@ -24,4 +24,4 @@ Implements an approved spec (`specs/<NN-name>.md`) into `notebooks/py/<NN-name>.
    - **Spec-compliance & simplicity audit:** Check off completed `- [x]` items in `specs/<NN-name>.md` and verify: (a) pipeline steps execute in exact specified order (split before stateful transforms), (b) all parameters and data contracts are implemented, and (c) nothing out-of-scope or over-engineered was added.
 4. **Handoff & stop (HARD GATE):**
    - Hand off with the exact execution command (`uv run jupyter lab` for notebooks, or `uv run python ...` for pipelines/apps, prefixed with `uv sync && ` if unsynced packages were added) in plain text and **stop**. Never auto-start `report`, `presentation`, or another skill.
-   - Once user-confirmed runs finish an initiative, set `Status: done` in `specs/<NN-name>.md` and update `specs/context.md` if permanent project truths changed.
+   - Once user-confirmed runs finish an initiative, set `Status: done` in `specs/<NN-name>.md` and create/update `specs/context.md` (per `spec` Step 5).

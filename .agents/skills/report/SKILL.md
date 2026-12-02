@@ -24,6 +24,6 @@ Transforms executed notebook, pipeline, or module outputs into a concise, verifi
    - Trace every number, percentage lift, and comparison to an observed output; remove unsupported causal or speculative claims.
    - Confirm baseline comparisons (if applicable) and all `## Tasks & Verification` items in `specs/<NN-name>.md` are addressed.
 4. **Deliver & stop (HARD GATE):**
-   Update `specs/<NN-name>.md` to `Status: done` and update `specs/context.md` directly if permanent project truths changed (per `spec` Step 5). Share the TL;DR and key observations in plain text with a link to `docs/reports/<NN-name>.md`, mention that a `.docx` export is available on request, and **stop** (never auto-start `presentation` or another skill).
+   Update `specs/<NN-name>.md` to `Status: done`, and **create `specs/context.md` if missing (or update it in place)** as a concise current snapshot—never a changelog—covering: *Project & Current State*, *Data Sources & Grain*, *Settled Rules & Decisions*, and *Shared Code & Artifacts*. Share the TL;DR and key observations in plain text with a link to `docs/reports/<NN-name>.md`, mention that a `.docx` export is available on request, and **stop** (never auto-start `presentation` or another skill).
 5. **Optional Word (`.docx`) export:**
    If requested (requires `uv sync --extra docs`), run `uv run --no-sync python .agents/tools/export_docx.py docs/reports/<NN-name>.md` (for PDF, open the `.docx` and Save as PDF; Markdown remains the source of truth).

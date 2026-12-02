@@ -7,13 +7,13 @@ Add-on skills: `research` (`docs/research/<name>.md`), `report` (`docs/reports/<
 
 - **One stage per turn (hard stop):** Never chain skills or auto-advance between stages (`research`, `brainstorm`, `spec`, `code`, `report`, `presentation`). Finish the current skill's single deliverable, summarize it in plain text, and stop until the user explicitly directs the next step.
 - **Align before producing:** Whenever goal, scope, or mode is unstated, clarify first rather than silently assuming defaults or rushing into artifacts. Use structured questions (recommended option first) for genuine open choices, and plain text for confirmations or approvals.
-- **Explore vs. specify:** Default to `brainstorm` whenever *what* to build or *how* to approach it is still open; use `spec` only once a concrete direction is chosen (or when updating an existing spec). Never write code before the user has reviewed and approved `specs/<NN-name>.md` (`draft | approved | done`). Always document grain, pipeline/transformation ordering, split/leakage boundaries, and out-of-scope items, and keep `specs/context.md` synced.
+- **Explore vs. specify:** Default to `brainstorm` whenever *what* to build or *how* to approach it is still open; use `spec` only once a concrete direction is chosen (or when updating an existing spec). Never write code before the user has reviewed and approved `specs/<NN-name>.md` (`draft | approved | done`). Always document grain, pipeline/transformation ordering, split/leakage boundaries, and out-of-scope items, and create/update `specs/context.md` whenever an initiative is marked `done`.
 - **Direct, self-contained code:** Keep notebooks self-contained and idiomatic—never move experiment logic to `src/` just to shorten a notebook. Use `src/` for genuinely reusable/tested logic, `pipelines/` for runnable batch/ETL/training jobs & DAGs, and `apps/` for APIs/UIs. Classes and targeted `try/except` are welcome when they make code clearer; avoid single-use wrappers, speculative abstractions, and unrequested extras.
 
 ## Repository Layout
 
 ```text
-specs/          <NN-name>.md (draft | approved | done) & optional context.md
+specs/          <NN-name>.md (draft | approved | done) & context.md (living snapshot)
 notebooks/      self-contained experiments (notebooks/py/<NN-name>.py ↔ notebooks/<NN-name>.ipynb)
 src/            reusable, importable core logic (transforms, features, models, schemas)
 pipelines/      runnable batch jobs, ETL/training scripts, & orchestrator DAGs

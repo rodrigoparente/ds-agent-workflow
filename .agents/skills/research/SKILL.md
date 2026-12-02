@@ -9,13 +9,15 @@ Produces a cited storyline brief in `docs/research/<name>.md` (modes: `quick` we
 
 ## Process
 
-1. **Interview & confirm scope (HARD GATE):**
-   Do **not** run web searches, run `papers.py`, or create `docs/research/<name>.md` until alignment is confirmed.
+1. **Interview & scope (HARD GATE):**
+   Do **not** run web searches, run `papers.py`, or create `docs/research/<name>.md` before completing the interview.
    - Ask 1 short round of structured questions (recommended option first) for anything not already stated:
      - **Goal / Purpose:** what the user will do with it (learn, decide, build, write, teach)
      - **Focus & level:** specific angles, constraints, or current background
      - **Mode:** `quick` or `deep` — **never silently default** when unstated
-   - Never invent the goal or question. After the user answers, share a concise 3–4 line scope recap (core questions, focus, chosen mode, and proposed `docs/research/<name>.md`, inviting a rename) in **plain text** and **wait for explicit user confirmation** before researching.
+   - Never invent the goal or question. Once the user answers:
+     - **`quick`:** State the target file `docs/research/<name>.md` in 1 line and proceed directly to Step 2 (do not repeat the user's answers for a second confirmation).
+     - **`deep`:** Present a concise 3–4 line research plan (specific questions and subtopics you will investigate + proposed `docs/research/<name>.md`, inviting a rename) in **plain text** and wait for confirmation before launching the 20+ source search.
 2. **Research:**
    - **Primary sources, not snippets:** Read official docs, original posts, and papers; cross-check key claims with parallel searches; number sources (`[1]`, `[2]`, ...) as you go and cover necessary foundations.
    - **`quick`:** ~4–6 high-signal web sources (2–3 parallel searches).
