@@ -1,6 +1,6 @@
 ---
 name: report
-description: Generate a clear, verified summary report from executed notebook, pipeline, or module outputs. Triggers whenever the user requests results, summaries, findings, analysis write-ups, or reports after running code.
+description: "Generate a clear, verified summary report from executed notebook, pipeline, or module outputs. Triggers whenever the user requests results, summaries, findings, analysis write-ups, or reports after running code."
 ---
 
 # Report

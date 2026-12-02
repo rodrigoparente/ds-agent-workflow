@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Draft, update, or sync an initiative spec before writing or modifying code, and keep living project context current. Use only once a concrete direction is chosen (or when updating an existing spec); if what to build or how to approach it is still open, use brainstorm first.
+description: "Draft, update, or sync an initiative spec before writing or modifying code, and keep living project context current. Use only once a concrete direction is chosen (or when updating an existing spec); if what to build or how to approach it is still open, use brainstorm first."
 ---
 
 # Spec

@@ -458,3 +458,16 @@ def test_presentation_deck_and_validation(
         "more than 5 bullets",
     ):
         assert msg in warn
+
+
+def test_skill_frontmatter_valid() -> None:
+    yaml = pytest.importorskip("yaml")
+    skill_files = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
+    assert skill_files
+    for path in skill_files:
+        text = path.read_text(encoding="utf-8")
+        parts = text.split("---\n", 2)
+        assert text.startswith("---\n") and len(parts) == 3, f"{path}: invalid frontmatter"
+        meta = yaml.safe_load(parts[1])
+        assert isinstance(meta, dict) and meta.get("name") == path.parent.name
+        assert isinstance(meta.get("description"), str) and meta["description"].strip()

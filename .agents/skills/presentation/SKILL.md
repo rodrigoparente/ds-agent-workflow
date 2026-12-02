@@ -1,6 +1,6 @@
 ---
 name: presentation
-description: Build a clean executive .pptx slide deck (white & blue, one idea per slide) with presenter notes in docs/presentations/<name>/ from a report, research brief, or technical work (modes: auto or guided). Use whenever the user wants slides, a deck, a presentation, or a talk.
+description: "Build a clean executive .pptx slide deck (white & blue, one idea per slide) with presenter notes in docs/presentations/<name>/ from a report, research brief, or technical work (modes: auto or guided). Use whenever the user wants slides, a deck, a presentation, or a talk."
 ---
 
 # Presentation

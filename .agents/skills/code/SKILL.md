@@ -1,6 +1,6 @@
 ---
 name: code
-description: Implement, update, or refine code from an approved spec—self-contained notebooks (jupytext .py paired with .ipynb), reusable src/ modules, pipelines/, apps/, or tests/. Use only after the user has explicitly approved specs/<NN-name>.md (Status: approved); otherwise use spec first.
+description: "Implement, update, or refine code from an approved spec—self-contained notebooks (jupytext .py paired with .ipynb), reusable src/ modules, pipelines/, apps/, or tests/. Use only after the user has explicitly approved specs/<NN-name>.md (Status: approved); otherwise use spec first."
 ---
 
 # Code

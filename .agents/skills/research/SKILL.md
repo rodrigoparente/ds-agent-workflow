@@ -1,6 +1,6 @@
 ---
 name: research
-description: Explore concepts, methods, tools, or domain topics and write a cited storyline brief to docs/research/<name>.md (modes: quick web search or deep web + Semantic Scholar/arXiv). Use whenever the user wants to learn about or understand a subject—rather than analyzing project data or changing code.
+description: "Explore concepts, methods, tools, or domain topics and write a cited storyline brief to docs/research/<name>.md (modes: quick web search or deep web + Semantic Scholar/arXiv). Use whenever the user wants to learn about or understand a subject—rather than analyzing project data or changing code."
 ---
 
 # Research

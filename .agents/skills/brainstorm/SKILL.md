@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: Explore options, inspect relevant context/data/code, clarify key trade-offs, and compare 2–3 concrete approaches before writing a spec or code. Use whenever what to build or how to approach it is still open; skip only when a concrete direction is already chosen or editing an existing spec.
+description: "Explore options, inspect relevant context/data/code, clarify key trade-offs, and compare 2–3 concrete approaches before writing a spec or code. Use whenever what to build or how to approach it is still open; skip only when a concrete direction is already chosen or editing an existing spec."
 ---
 
 # Brainstorm
