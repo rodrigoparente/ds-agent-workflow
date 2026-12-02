@@ -1,75 +1,29 @@
 ---
 name: presentation
-description: Build a clean executive .pptx slide deck (white & blue, one idea per slide) with presenter notes from a report, research brief, or technical work. Supports auto and guided outline modes. Use whenever the user wants slides, a deck, a presentation, or a talk.
+description: Build a clean executive .pptx slide deck (white & blue, one idea per slide) with presenter notes in docs/presentations/<name>/ from a report, research brief, or technical work (modes: auto or guided). Use whenever the user wants slides, a deck, a presentation, or a talk.
 ---
 
 # Presentation
 
-Turn the user's report, research brief, or technical findings into a deck that tells a clear story. The look is fixed in `scripts/deck.py`, so every deck stays consistent.
+Turns a report, research brief, or technical findings into a consistent `.pptx` deck with presenter notes via `scripts/deck.py` (modes: `auto` agent-drafted outline or `guided` user-led outline).
 
-Deck order: title → TL;DR → agenda → (section divider → slides) × N → conclusion → thank you.
+## Process
 
-Two modes (the user chooses):
-
-| Mode | How structure happens | Best when |
-|---|---|---|
-| `auto` | Agent proposes a slide outline and asks for approval before generating `.pptx` | You want the agent to draft the structure first |
-| `guided` | Agent summarizes available material and asks for your outline (in plain language); agent refines it and asks for approval before generating `.pptx` | You want to see everything on the table and shape the outline yourself |
-
-## 1. Read source & gather material
-
-If the user hasn't named the source file(s) (report in `docs/reports/`, research brief in `docs/research/`, or notebooks/pipelines/src), ask which ones to use. Read them fully (for notebooks, read `notebooks/py/<NN-name>.py` and run `python3 .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) and scan `docs/figures/` for saved charts related to the work (even if some were omitted from the report). Note the key findings, numbers, tables, caveats, figure paths, and any relevant code snippets (e.g., bugs or proposed fixes).
-
-## 2. Quick setup (1 short round)
-
-Use your structured question tool (recommended option first) to collect only what the user hasn't already specified:
-
-1. **Mode:** `auto` or `guided`.
-2. **Audience, goal & setting:** who is listening, what they should understand or decide, target duration (~1 slide per 1–2 minutes), and technical depth.
-3. **Language & deck name:** match the source language unless told otherwise; ask what to name the deck (`docs/presentations/<name>/`, don't auto-name).
-
-## 3. Outline & confirmation
-
-Read `references/story.md` before structuring slides.
-
-- **`auto` mode:** Draft the full section arc and numbered slide outline yourself, then confirm the outline below.
-- **`guided` mode:** Present a compact, scannable brief of everything available to work with—grouped into:
-  - **Core findings & metrics** (headline numbers, benchmarks, tables)
-  - **Context & approach** (problem framing, pipeline/architecture, key trade-offs)
-  - **Available figures** (`docs/figures/` paths with 1-line descriptions)
-  - **Code highlights** (bugs, refactors, or key snippets, if relevant)
-  - **Caveats & next steps**
-  Ask the user for their outline in plain language (without worrying about renderers or layouts). Adjust and polish their outline into clean sections, concise informative titles, and chosen layouts/renderers, then present the refined outline and confirm the outline below.
-
-**Outline format & confirmation (both modes):**
-
-- Show the complete numbered slide-by-slide outline:
-  `Slide # · Title (informative topic label) · Layout/evidence (and figure path if used) · Brief focus`
-- Share the outline in plain text (do not open a question dialog for approval) and wait for confirmation before creating `slides.json` or running `deck.py`.
-- Requests to add, remove, reorder, or edit slides update the outline; share the revised outline and confirm in plain text before building.
-
-## 4. Build
-
-Create `docs/presentations/<name>/` and copy any used figures into `docs/presentations/<name>/figures/`. Write `docs/presentations/<name>/slides.json` using the layouts and JSON schema in `references/story.md` and `assets/example.json`:
-
-- Include a closing `thanks` slide after `conclusion`.
-- For non-English decks, override `title` on `tldr`, `agenda`, `conclusion`, and `thanks` (e.g., `"Obrigado"`).
-- **Do not prefix section titles with numbers** (`1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
-
-Build the deck (requires `uv sync --extra docs`):
-
-```bash
-uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/<name>/slides.json
-```
-
-Fix every `WARNING` the script prints. The output is `docs/presentations/<name>/<name>.pptx` with editable text.
-
-## 5. Self-check & iterate with the user
-
-First check the rendered slides yourself: convert to images (`soffice --headless --convert-to pdf --outdir /tmp/deck docs/presentations/<name>/<name>.pptx`, then `pdftoppm -png -r 60 /tmp/deck/<name>.pdf /tmp/deck/slide`) and inspect every slide for cut-off text, overlaps, and crowding. Keep preview images outside the repo. If LibreOffice isn't installed, note that and review `slides.json` carefully.
-
-Share the `.pptx` path with the user and review it together: apply any requested edits to `slides.json`, rebuild, and repeat until approved.
-
-## 6. Deliver & optional PDF
-
-Share `docs/presentations/<name>/<name>.pptx` in plain text, mention that a PDF export is available on request (`soffice --headless --convert-to pdf --outdir docs/presentations/<name> docs/presentations/<name>/<name>.pptx`), and stop. Export `.pdf` immediately if the user already asked for PDF.
+1. **Gather source material:**
+   If source files aren't named, ask which ones to use. Read them fully (for notebooks, read `notebooks/py/<NN-name>.py` and run `python3 .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) and scan `docs/figures/` for relevant saved charts. Note key findings, numbers, tables, caveats, figure paths, and relevant code snippets.
+2. **Setup (1 short round):**
+   Ask via structured questions (recommended option first) only what wasn't already specified:
+   - **Mode:** `auto` or `guided` — **never silently default** when unstated
+   - **Audience, goal & setting:** who is listening, what they should understand/decide, duration (~1 slide per 1–2 min), and technical depth
+   - **Language & deck name:** match source language unless told otherwise; ask what to name `docs/presentations/<name>/` (never auto-name)
+3. **Outline & confirm (HARD GATE):**
+   Read `references/story.md` before structuring slides.
+   - **`auto`:** Draft the section arc and full numbered slide outline yourself.
+   - **`guided`:** Present a compact, scannable brief of available material (core findings/metrics, context/approach, available `docs/figures/` paths, code highlights, caveats/next steps), ask for the user's plain-language outline, and refine it into clean sections, titles, and layouts.
+   - Share the full numbered outline (`Slide # · Title · Layout/evidence + figure path · Brief focus`) in **plain text** (no question dialog for approval) and **wait for explicit confirmation** before creating `slides.json` or running `deck.py` (re-confirm after any requested outline edits).
+4. **Build deck:**
+   Create `docs/presentations/<name>/`, copy used figures to `docs/presentations/<name>/figures/`, and write `docs/presentations/<name>/slides.json` following `references/story.md` and `assets/example.json`. Run `uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/<name>/slides.json` (requires `uv sync --extra docs`) and fix every `WARNING`.
+5. **Visual self-check & iterate:**
+   Render previews outside the repo (`soffice --headless --convert-to pdf --outdir /tmp/deck docs/presentations/<name>/<name>.pptx`, then `pdftoppm -png -r 60 /tmp/deck/<name>.pdf /tmp/deck/slide`) and inspect every slide for cut-off text, overlaps, or crowding (if LibreOffice isn't installed, note it and review `slides.json` carefully). Share the `.pptx` path and iterate on requested edits to `slides.json` until approved.
+6. **Deliver & stop (HARD GATE):**
+   Share `docs/presentations/<name>/<name>.pptx` in plain text, mention optional PDF export (`soffice --headless --convert-to pdf --outdir docs/presentations/<name> docs/presentations/<name>/<name>.pptx`, or export immediately if already requested), and **stop**.

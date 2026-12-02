@@ -6,8 +6,7 @@
       "Read(**/.env.*)",
       "Read(~/.ssh/**)",
       "Read(notebooks/*.ipynb)",
-      "Edit(notebooks/*.ipynb)",
-      "Write(notebooks/*.ipynb)"
+      "Edit(notebooks/*.ipynb)"
     ]
   },
   "hooks": {

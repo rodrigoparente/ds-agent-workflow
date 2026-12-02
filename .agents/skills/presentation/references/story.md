@@ -66,7 +66,13 @@ Reuse saved experiment figures whenever they carry the message better than text 
 
 ## JSON quick reference
 
-See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `callout`, `stats`, `bars`, `table`, `grid`, `timeline`, `conclusion`, and `thanks`. Additional/optional fields:
+See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `callout`, `stats`, `bars`, `table`, `grid`, `timeline`, `conclusion`, and `thanks`.
+
+- **Deck order:** title → `tldr` → `agenda` → (`section` → content slides) × N → `conclusion` → `thanks`.
+- **Section titles:** Do not prefix section titles with numbers (`1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
+- **Localization:** For non-English decks, override `title` on `tldr`, `agenda`, `conclusion`, and `thanks` (e.g., `"Obrigado"`).
+
+Additional/optional fields:
 
 - **Single figure:** `"image": "figures/01_roc.png"` (combine with `"bullets": [...]` for `image` + `bullets`)
 - **Two figures:** `"images": [{"path": "figures/01_a.png", "caption": "Baseline"}, {"path": "figures/01_b.png", "caption": "Tuned"}]`

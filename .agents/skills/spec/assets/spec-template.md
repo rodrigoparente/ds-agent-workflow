@@ -40,7 +40,7 @@ Ordered execution flow (order matters—state *what* happens *when* and key para
 **Verification:**
 - [ ] Data contracts: row count / grain uniqueness / null & range checks
 - [ ] Correctness: zero-leakage check / train-inference parity / unit tests (`tests/test_<name>.py`)
-- [ ] Smoke test: fast dry-run passes on synthetic or tiny local sample
+- [ ] Static checks & tests: `ruff` / `check_notebook.py` / `pytest` pass (user executes entrypoints end-to-end)
 
 ## Decisions & Open Questions
 - **Settled:** Key choices & brief rationale.
