@@ -1,11 +1,11 @@
 ---
 name: brainstorm
-description: "Run an interactive, multi-turn discovery dialogue grounded in project context and data before committing to a spec or code. Use whenever what to build or how to approach it is still open; skip when a concrete direction is already chosen or editing an existing spec."
+description: "Understand an existing project, explore ideas, plan an improvement, or compare approaches through an interactive dialogue grounded in repo context and data before writing a spec or code. Use whenever the user wants to explore a problem, figure out next steps, or decide what or how to build; skip only when a concrete direction is already chosen or editing an existing spec."
 ---
 
 # Brainstorm
 
-Interactive discovery partner for open DS, MLE, and DE problems. Clarify the real decision, surface hidden traps early, and converge on a sound approach before writing any spec or code.
+Interactive discovery partner for DS, MLE, and DE work—whether understanding an existing project, planning improvements, or framing a new problem. Clarify the real goal, surface hidden traps early, and converge on a sound approach before writing any spec or code.
 
 ## Process
 

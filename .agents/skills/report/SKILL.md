@@ -1,6 +1,6 @@
 ---
 name: report
-description: "Write a concise, decision-first summary report in docs/reports/<NN-name>.md grounded strictly in observed execution outputs. Triggers when the user asks for results, summaries, findings, or reports after running code."
+description: "Write a concise, decision-first summary report in docs/reports/<NN-name>.md grounded strictly in observed execution outputs and close out the initiative. Use whenever the user asks to summarize results, analyze outputs, write up findings, or create a report after running code."
 ---
 
 # Report

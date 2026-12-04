@@ -1,6 +1,6 @@
 ---
 name: spec
-description: "Draft or update an auditable initiative spec in specs/<NN-name>.md before any code is written. Use once a concrete direction is chosen or when extending/fixing an existing spec; if direction is still open, explore first."
+description: "Draft, extend, or revise an auditable initiative spec in specs/<NN-name>.md before writing or modifying code. Use when the user has chosen a concrete direction, wants to specify a feature, experiment, or pipeline, or needs to update/fix an existing spec; if what to build or how to approach it is still open, use brainstorm first."
 ---
 
 # Spec

@@ -1,6 +1,6 @@
 ---
 name: code
-description: "Implement an approved specs/<NN-name>.md cleanly, simply, and auditably across notebooks, src/, pipelines/, apps/, and tests/. Use only after explicit prior user approval (Status: approved)."
+description: "Implement, update, or test code from an approved specs/<NN-name>.md cleanly and auditably across notebooks, src/, pipelines/, apps/, and tests/. Use when the user asks to code, build, or implement work whose spec already has explicit prior approval (Status: approved); otherwise use spec first."
 ---
 
 # Code

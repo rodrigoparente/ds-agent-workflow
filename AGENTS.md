@@ -5,6 +5,13 @@
 Core lifecycle: **Brainstorm → Spec ↔ Code (+ Verify) → Run** (`.agents/skills/`).
 Optional add-on skills: `research` (`docs/research/<name>.md`), `report` (`docs/reports/<NN-name>.md`), `presentation` (`docs/presentations/<name>/`).
 
+- **Skill routing (load before acting):** Before responding to any workflow request, read and follow the matching skill in `.agents/skills/<name>/SKILL.md` based on user intent—even when the user does not name the skill:
+  - Understand the project, explore ideas, plan improvements, or decide what/how to build → `brainstorm`
+  - Define, extend, or revise a concrete plan/contract before coding → `spec`
+  - Implement or update code for an already-approved spec (`Status: approved`) → `code`
+  - Summarize observed outputs, findings, or close out a run → `report`
+  - Learn or compare external concepts, methods, or tools (not this repo) → `research`
+  - Build slides, a deck, or a talk → `presentation`
 - **One stage per turn (hard stop):** Complete only the active skill's deliverable, summarize it in plain text, and stop until the user explicitly directs the next step. Never auto-advance or chain skills.
 - **Strict spec gate:** Never write or modify project code before `specs/<NN-name>.md` has `Status: approved` from a prior explicit user approval. Follow-ups and bug fixes extend an existing spec and re-enter approval.
 - **Clarify before producing:** When goal, scope, or mode is unstated, ask rather than silently assuming defaults. Use structured questions (recommended option first) for genuine open choices, and plain text for confirmations or approvals.
