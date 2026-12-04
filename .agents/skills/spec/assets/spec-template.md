@@ -7,6 +7,7 @@ Research: docs/research/<name>.md (optional, delete if none)
 
 ## Goal & Scope
 - **Objective:** What question we are answering or what model/pipeline/system we are building, and why.
+- **Success criteria / Baseline:** Exact baseline or acceptance bar defined before coding.
 - **Out of scope:** Explicit boundaries to prevent scope creep and over-engineering.
 
 ## Data & Contracts
@@ -43,5 +44,5 @@ Ordered execution flow (order matters—state *what* happens *when* and key para
 - [ ] Static checks & tests: `ruff` / `check_notebook.py` / `pytest` pass (user executes entrypoints end-to-end)
 
 ## Decisions & Open Questions
-- **Settled:** Key choices & brief rationale.
+- **Settled:** Key choices, brief rationale, and any approved layout exceptions from `AGENTS.md`.
 - **[OPEN]:** Unresolved questions to confirm before coding. (Delete once resolved.)

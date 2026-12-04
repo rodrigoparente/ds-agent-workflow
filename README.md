@@ -10,14 +10,15 @@ $$\textbf{Brainstorm} \longrightarrow \textbf{Spec} \longleftrightarrow \textbf{
 
 ## Key Design Choices
 
+- **3-Layer Control Architecture:** Clear separation between mechanical guardrails (`.agents/hooks/` and `.agents/tools/`), a single-source-of-truth contract ([AGENTS.md](AGENTS.md)), and craft-focused skills (`.agents/skills/`) with zero redundant copy-paste or fake cross-skill calls.
 - **2-Tier Execution Control:** Boundaries match real risk. The agent may freely inspect/profile `data/` (schemas, grain, distributions, small samples), run `uv run --no-sync ruff`/`.agents/` static tools, and write/run targeted `pytest` tests in `tests/` (schemas, transforms, APIs)—while **you control** executing project entrypoints (`notebooks/`, `pipelines/`, `apps/`), model training/sweeps, external/DB writes, environment changes, and destructive git/filesystem ops.
-- **Standard DS / MLE / DE Layout:** Separates code cleanly by execution role into lazy folders created only as needed: self-contained `notebooks/`, reusable importable `src/`, runnable batch/ETL/training `pipelines/` (including DAGs), thin serving `apps/`, `tests/`, and `specs/`.
+- **Predictable Layout with Explicit Exceptions:** Separates code cleanly by execution role into lazy folders created only as needed (`notebooks/`, `src/`, `pipelines/`, `apps/`, `tests/`, `specs/`). Standard layout is the default so work stays auditable; if a task genuinely doesn't fit, exceptions are proposed explicitly in `specs/<NN-name>.md` for your approval.
 - **Self-Contained, Git-Friendly Notebooks ([Jupytext](https://jupytext.readthedocs.io/) + [nbstripout](https://github.com/kynan/nbstripout) + [uv](https://docs.astral.sh/uv/)):** Agents edit flat Python percent files in `notebooks/py/<NN-name>.py` synced to `notebooks/<NN-name>.ipynb` via `check_notebook.py` (enforcing formatting, `ROOT`-anchored paths, `# # %pip install` completeness, and markdown headers). `nbstripout` strips outputs on Git commit/diff while keeping executed outputs on disk for `nb_summary.py`.
-- **Brainstorm + Pipeline-First Spec Workflow ([OpenSpec](https://github.com/Fission-AI/OpenSpec) + [Superpowers](https://github.com/obra/superpowers) + [AI Hero](https://www.aihero.dev/)):**
-  - *One stage per turn:* Every stage (`brainstorm` → `spec` → `code` → `run`) ends with a hard stop for your review—agents never chain stages automatically.
-  - *Brainstorm first:* Inspects research, data, and code, clarifies open decisions, and compares 2–3 approaches whenever direction is open.
-  - *Pipeline-first specs:* `specs/<NN-name>.md` (`draft | approved | done`) captures exact **Data & Contracts (grain)**, **Pipeline & Ordering** (split before stateful transforms), parameters, and **Out of scope** boundaries, with modular optional blocks for Modeling vs. System/Ops and a lean `specs/context.md` living snapshot.
-  - *Spec-synced coding:* Specs pause at `draft` for your approval before `code` runs; `code` updates the spec on any discovered parameter/step change and finishes with a spec-compliance + simplicity audit.
+- **Interactive Brainstorm → Auditable Spec → Simple Code Workflow:**
+  - *One stage per turn:* Every stage (`brainstorm` → `spec` → `code` → `run`) ends with an explicit exit gate for your review—agents never auto-advance between stages.
+  - *Multi-turn Brainstorm:* Interactive discovery dialogue (1–2 sharp questions per turn, grounded in `data/` profiling) that challenges assumptions and converges to 2–3 concrete options starting with the simplest baseline.
+  - *Strict, Pipeline-First Specs:* Every code change goes through an approved `specs/<NN-name>.md` (`draft | approved | done`) capturing falsifiable baseline/success criteria, **Data & Contracts (grain)**, **Pipeline & Ordering** (split before stateful transforms), leakage/fan-out traps, and **Out of scope** boundaries.
+  - *Simple, Auditable Code & Verified Reports:* `code` enforces flat, readable, anti-overengineering habits, fail-fast data assertions, and spec-sync audits; `report` delivers decision-first summaries grounded strictly in observed outputs and updates `specs/context.md`.
 - **Cross-Agent Lifecycle Hooks:** Shared `.agents/hooks/` run across **Google Antigravity** (`.agents/hooks.json`), **Claude Code** (`.claude/settings.json`), and **Cursor** (which imports `.claude/settings.json` and `.agents/skills/`).
 
 ---
@@ -78,9 +79,9 @@ Skills live in `.agents/skills/` (linked at `.claude/skills`); full agent rules 
 
 | Stage | Skill | Deliverable | Owner |
 |---|---|---|---|
-| **1. Brainstorm** | `brainstorm` | Context/data profile, clarified decisions, 2–3 compared approaches | Collaborative |
-| **2. Spec** | `spec` | `specs/<NN-name>.md` (`+ specs/context.md`) | Collaborative |
-| **3. Code (+ Verify)** | `code` | `notebooks/py/<NN-name>.py` $\leftrightarrow$ `.ipynb`, `src/`, `pipelines/`, `apps/`, `tests/` | Agent |
+| **1. Brainstorm** | `brainstorm` | Multi-turn discovery grounded in `data/`, clarified decisions, 2–3 compared approaches | Collaborative |
+| **2. Spec** | `spec` | Auditable `specs/<NN-name>.md` (`+ specs/context.md` closeout) | Collaborative |
+| **3. Code (+ Verify)** | `code` | Simple, auditable `notebooks/py/<NN-name>.py` $\leftrightarrow$ `.ipynb`, `src/`, `pipelines/`, `apps/`, `tests/` | Agent |
 | **4. Run** | *User executes* | Full runs in `notebooks/`, `pipelines/`, `apps/`, `models/`, `data/` | **User** |
 
 ### Optional Add-On Skills

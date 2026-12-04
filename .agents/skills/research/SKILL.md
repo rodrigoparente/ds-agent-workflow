@@ -27,5 +27,7 @@ Produces a cited storyline brief in `docs/research/<name>.md` (modes: `quick` we
      Start with surveys, then specific and foundational papers; triage abstracts, read full text via `https://arxiv.org/html/<id>` (fallback `/abs/<id>`); aim for 20+ sources.
 3. **Write `docs/research/<name>.md`:**
    Create `docs/research/` if needed. Read `references/storyline.md` and follow its structure, uncertainty/citation rules, and length targets.
-4. **Deliver & stop (HARD GATE):**
-   Share the file path and a 2–3 line summary in plain text and **stop**. Never auto-start `brainstorm`, `spec`, `code`, or another skill.
+
+## Exit Gate
+
+- Share the file path and a 2–3 line summary in plain text and **stop**.

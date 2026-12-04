@@ -38,7 +38,7 @@ np.random.seed(SEED)
 
 # %% [markdown]
 # ## 1. Get data
-# Load data and keep a local cache in DATA so reruns do not re-fetch.
+# Load data (adapt or simplify the local parquet cache below if reading a local file directly).
 
 # %%
 path = DATA / f"{NAME}.parquet"
@@ -50,6 +50,8 @@ else:
     assert not df.empty, "Replace the placeholder above with a real data load"
     DATA.mkdir(parents=True, exist_ok=True)
     df.to_parquet(path)
+assert not df.empty, "Loaded DataFrame is empty"
+# assert not df.duplicated(["id"]).any(), "Expected unique grain on ['id']"
 print(df.shape)
 
 # %% [markdown]

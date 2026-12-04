@@ -25,5 +25,7 @@ Turns a report, research brief, or technical findings into a consistent `.pptx` 
    Create `docs/presentations/<name>/`, copy used figures to `docs/presentations/<name>/figures/`, and write `docs/presentations/<name>/slides.json` following `references/story.md` and `assets/example.json`. Run `uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/<name>/slides.json` (requires `uv sync --extra docs`) and fix every `WARNING`.
 5. **Visual self-check & iterate:**
    Render previews outside the repo (`soffice --headless --convert-to pdf --outdir /tmp/deck docs/presentations/<name>/<name>.pptx`, then `pdftoppm -png -r 60 /tmp/deck/<name>.pdf /tmp/deck/slide`) and inspect every slide for cut-off text, overlaps, or crowding (if LibreOffice isn't installed, note it and review `slides.json` carefully). Share the `.pptx` path and iterate on requested edits to `slides.json` until approved.
-6. **Deliver & stop (HARD GATE):**
-   Share `docs/presentations/<name>/<name>.pptx` in plain text, mention optional PDF export (`soffice --headless --convert-to pdf --outdir docs/presentations/<name> docs/presentations/<name>/<name>.pptx`, or export immediately if already requested), and **stop**.
+
+## Exit Gate
+
+- Share `docs/presentations/<name>/<name>.pptx` in plain text, mention optional PDF export (`soffice --headless --convert-to pdf --outdir docs/presentations/<name> docs/presentations/<name>/<name>.pptx`, or export immediately if already requested), and **stop**.
