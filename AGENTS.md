@@ -5,7 +5,7 @@
 Core lifecycle: **Brainstorm → Spec ↔ Code (+ Verify) → Run** (`.agents/skills/`).
 Optional add-on skills: `research` (`docs/research/<name>.md`), `report` (`docs/reports/<NN-name>.md`), `presentation` (`docs/presentations/<name>/`).
 
-- **Skill routing (load before acting):** Before responding to any workflow request, read and follow the matching skill in `.agents/skills/<name>/SKILL.md` based on user intent—even when the user does not name the skill:
+- **Skill routing (invoke before acting):** Before responding to any workflow request, invoke the matching skill by name (via the `Skill` tool when available; otherwise load its `SKILL.md`) based on user intent—even when the user does not name it. Do not read `SKILL.md` via shell/`Read` when a `Skill` tool is available:
   - Understand the project, explore ideas, plan improvements, or decide what/how to build → `brainstorm`
   - Define, extend, or revise a concrete plan/contract before coding → `spec`
   - Implement or update code for an already-approved spec (`Status: approved`) → `code`
