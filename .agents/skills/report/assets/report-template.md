@@ -11,22 +11,23 @@ Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or src/ / pipelines
 Data sources, key parameters, or evaluation setup.
 
 ## Results & Findings
-Summary of findings, metrics, or distributions.
+<!-- Adapt or omit sections below to fit the initiative -->
+Summary of findings, metrics, or deliverables.
 
-| Item / Step | Metric / Finding | Notes |
+| Item / Step | Outcome / Finding | Notes |
 |---|---|---|
 | ... | ... | ... |
 
-![Summary](../figures/<NN-name>_summary.png)
+<!-- Embed saved figures if applicable: ![Caption](../figures/<NN-name>_<what>.png) -->
 
-## What Worked / What Didn't
-- Observations, bottlenecks, or unexpected patterns discovered.
+## Observations & Trade-offs
+- Key patterns, bottlenecks, what worked/didn't, or notable trade-offs.
 
 ## Caveats & Limitations
-Data quality, sample size, edge cases, or assumptions to keep in mind.
+Known limitations, edge cases, assumptions, or data/system constraints to keep in mind.
 
 ## Next Steps
 1. ...
 
 ## Reproduce
-Run `notebooks/<NN-name>.ipynb` (paired with `notebooks/py/<NN-name>.py`) or `uv run python pipelines/<name>.py`.
+Exact command(s) to reproduce the observed run (e.g., notebook or entrypoint command).

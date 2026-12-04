@@ -17,14 +17,14 @@ Produces a cited storyline brief in `docs/research/<name>.md` (modes: `quick` we
      - **Mode:** `quick` or `deep` — **never silently default** when unstated
    - Never invent the goal or question. Once the user answers:
      - **`quick`:** State the target file `docs/research/<name>.md` in 1 line and proceed directly to Step 2 (do not repeat the user's answers for a second confirmation).
-     - **`deep`:** Present a concise 3–4 line research plan (specific questions and subtopics you will investigate + proposed `docs/research/<name>.md`, inviting a rename) in **plain text** and wait for confirmation before launching the 20+ source search.
+     - **`deep`:** Present a concise 3–4 line research plan (specific questions and subtopics you will investigate + proposed `docs/research/<name>.md`, inviting a rename) in **plain text** and wait for confirmation before launching the full deep search.
 2. **Research:**
    - **Primary sources, not snippets:** Read official docs, original posts, and papers; cross-check key claims with parallel searches; number sources (`[1]`, `[2]`, ...) as you go and cover necessary foundations.
    - **`quick`:** ~4–6 high-signal web sources (2–3 parallel searches).
-   - **`deep`:** Everything in `quick` plus papers via:
+   - **`deep`:** Everything in `quick` plus deeper primary literature appropriate to the topic—academic papers via `papers.py` for scientific/ML subjects, or official specs, RFCs, benchmarks, and engineering postmortems for tools/systems:
      - `python3 .agents/skills/research/scripts/papers.py search "query" --limit 10` (Semantic Scholar)
      - `python3 .agents/skills/research/scripts/papers.py search "query" --source arxiv` (arXiv)
-     Start with surveys, then specific and foundational papers; triage abstracts, read full text via `https://arxiv.org/html/<id>` (fallback `/abs/<id>`); aim for 20+ sources.
+     Read full texts rather than relying on snippets or abstracts alone (for arXiv, try `https://arxiv.org/html/<id>`, fallback `/abs/<id>`); aim for thorough cross-checked coverage (~15–25 sources as the topic warrants).
 3. **Write `docs/research/<name>.md`:**
    Create `docs/research/` if needed. Read `references/storyline.md` and follow its structure, uncertainty/citation rules, and length targets.
 

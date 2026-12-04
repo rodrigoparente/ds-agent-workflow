@@ -12,7 +12,7 @@ A deck is a story the audience can follow without reading ahead. Build it from t
 | Results | What did we find? | Lead with the strongest finding |
 | Conclusion | So what? | What it means, and what comes next if the user wants it |
 
-Adapt section names and count to the story. Each section divider carries a one-line subtitle: the question that section answers. The TL;DR (right after the title) gives the whole story in 3–5 lines; the conclusion repeats it with the "so what", followed by a closing `thanks` slide.
+Adapt section names and count to the story. Each section divider carries a one-line subtitle: the question that section answers. On full decks, the TL;DR (right after the title) gives the whole story in 3–5 lines and the conclusion repeats it with the "so what", followed by a closing `thanks` slide; omit `agenda` and section dividers on short updates.
 
 ## One idea per slide
 
@@ -27,18 +27,18 @@ Adapt section names and count to the story. Each section divider carries a one-l
 
 | Evidence | Use for | Example slide |
 |---|---|---|
-| `bullets` | A few parallel points, reasons, or takeaways (max 5) | Why sparse listings fail; final recommendations |
-| `image` | A saved chart from `docs/figures/` that carries the message | ROC / PR curve, SHAP summary, calibration plot |
-| `image` + `bullets` | One saved chart paired with 2–4 concise takeaways | Confusion matrix + key misclassification takeaways |
-| `images` | 2 saved figures side-by-side with captions | Baseline vs. tuned ROC; train vs. validation curves |
-| `stats` | 2–4 headline KPIs (optional `delta` line per card) | AUC, F1, precision/recall with lift vs. baseline |
-| `callout` | One hero verdict/metric card + 3–4 supporting bullets | `+0.07 AUC` headline lift + split & latency guardrails |
-| `bars` | Horizontal ranked comparison (max 8 bars, `highlight` winner) | Model benchmark leaderboard, top feature importances |
-| `compare` | 2–3 side-by-side cards (baseline vs. candidate, pros vs. cons) | Logistic Regression baseline vs. LightGBM candidate |
-| `table` | Exact cross-cuts across a few rows and columns | Metrics broken down by segment or threshold |
-| `flow` | A 3–5 step pipeline, architecture, or modeling process | Data prep -> features -> split -> model -> serving |
-| `timeline` | 3–5 sequential iterations, milestones, or rollout phases | v1 baseline -> v2 features -> shadow test -> launch |
-| `grid` | 2, 3, 4, or 6 structured cards (`2x1`, `3x1`, `2x2`, `3x2`, optional `tag`) | 3 model families (`3x1`), caveats & mitigations (`2x2`) |
+| `bullets` | A few parallel points, reasons, or takeaways (max 5) | Why current ingest stalls; next-quarter priorities |
+| `image` | A saved chart from `docs/figures/` that carries the message | Cohort retention curve, throughput over time, calibration plot |
+| `image` + `bullets` | One saved chart paired with 2–4 concise takeaways | Funnel drop-off chart + top drivers |
+| `images` | 2 saved figures side-by-side with captions | Before vs. after migration; train vs. validation curves |
+| `stats` | 2–4 headline KPIs (optional `delta` line per card) | Conversion, p95 latency, error rate with deltas |
+| `callout` | One hero verdict/metric card + 3–4 supporting bullets | `-42% query cost` headline + key caveats |
+| `bars` | Horizontal ranked comparison (max 8 bars, `highlight` winner) | Benchmark comparison across engines or models |
+| `compare` | 2–3 side-by-side cards (baseline vs. candidate, pros vs. cons) | Batch ETL vs. streaming; simple baseline vs. candidate |
+| `table` | Exact cross-cuts across a few rows and columns | Metrics broken down by region, segment, or tier |
+| `flow` | A 3–5 step pipeline, architecture, or modeling process | Ingest -> validate -> transform -> publish |
+| `timeline` | 3–5 sequential iterations, milestones, or rollout phases | Prototype -> shadow run -> staged rollout -> cutover |
+| `grid` | 2, 3, 4, or 6 structured cards (`2x1`, `3x1`, `2x2`, `3x2`, optional `tag`) | 3 architecture options (`3x1`), risks & mitigations (`2x2`) |
 | `code` | 1 snippet (max 14 lines; optional `highlight` line numbers, `start_line`, `tone`: `info` \| `bug` \| `fix`) or 2 snippets side-by-side | Buggy query vs. fixed query; fallback logic refactor |
 | `code` + `bullets` | 1 code snippet on the left + 2–4 concise takeaways on the right | Highlighting a bottleneck or fix with key implications |
 
@@ -52,7 +52,7 @@ Adapt section names and count to the story. Each section divider carries a one-l
 Write **actual spoken words the presenter can read aloud**—not stage directions or bullet summaries.
 
 - **Length & voice:** 3–6 natural, conversational sentences per slide (spoken in 30–60 seconds).
-- **Add what isn't on the slide:** Explain *why* the result happened, share key methodology or data caveats, state business impact, and end with a spoken bridge to the next slide.
+- **Add what isn't on the slide:** Explain the reasoning or context behind the slide, surface important caveats or trade-offs, connect to the audience's decision, and transition naturally to the next slide.
 - **Never write meta-instructions:** Avoid phrasing like *"Explain X"*, *"Quote these numbers"*, or *"Walk left to right"*. Write the exact explanation the speaker would say out loud.
 - **Never repeat the slide verbatim:** Slides show the headline evidence; notes tell the story behind it.
 
@@ -62,13 +62,13 @@ Roughly one slide per 1–2 minutes of the allotted time. Fewer, clearer slides 
 
 ## Figures from the report & `docs/figures/`
 
-Reuse saved experiment figures whenever they carry the message better than text or tables. One figure per slide (`image`), or two comparable figures (`images`), with a title that clearly names what the chart shows (e.g., *"Validation ROC Curve by Model"*). If one chart carries two distinct findings, show it on two slides with different titles and notes.
+Reuse saved experiment figures whenever they carry the message better than text or tables. One figure per slide (`image`), or two comparable figures (`images`), with a title that clearly names what the chart shows (e.g., *"Monthly Retention by Cohort"* or *"Validation Error by Model"*). If one chart carries two distinct findings, show it on two slides with different titles and notes.
 
 ## JSON quick reference
 
 See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `callout`, `stats`, `bars`, `table`, `grid`, `timeline`, `conclusion`, and `thanks`.
 
-- **Deck order:** title → `tldr` → `agenda` → (`section` → content slides) × N → `conclusion` → `thanks`.
+- **Deck order:** Typical full order is `title` → `[tldr]` → `[agenda]` → (`[section]` → content slides) × N → `conclusion` → `thanks` (keep `tldr`/`agenda`/`section` optional for short decks).
 - **Section titles:** Do not prefix section titles with numbers (`1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
 - **Localization:** For non-English decks, override `title` on `tldr`, `agenda`, `conclusion`, and `thanks` (e.g., `"Obrigado"`).
 

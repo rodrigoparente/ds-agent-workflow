@@ -23,9 +23,9 @@ Turns observed notebook, pipeline, or module outputs into a verified, decision-f
 
 2. **Draft or update `docs/reports/<NN-name>.md`:**
    Populate `assets/report-template.md` concisely (target under ~2 pages):
-   - **Decision-first TL;DR:** Lead with the answer, primary metric vs. baseline, and concrete recommendation.
-   - **Analytical rigor:** Compare explicitly against the stated baseline; report sample sizes/counts alongside percentages; give error slices, failure modes, and caveats equal weight to headline wins; separate observed correlation from causal claims and state uncertainty or assumptions plainly.
-   - **Visuals & tables:** Keep tables compact and embed saved charts as `../figures/<NN-name>_<what>.png`.
+   - **Decision-first TL;DR:** Lead with the main answer or outcome, headline evidence (e.g., key finding, metric vs. baseline, or deliverable status), and concrete recommendation.
+   - **Analytical rigor:** Measure against the spec's success criteria or baseline (when applicable); give counts/context alongside relative figures; give failure modes, edge cases, and caveats equal weight to headline wins; separate observed patterns from causal claims and state uncertainty or assumptions plainly.
+   - **Visuals & tables:** Keep tables compact and embed saved charts as `../figures/<NN-name>_<what>.png` (when figures exist).
 
 3. **Audit every claim:**
    - Trace every number, percentage lift, and comparison directly to an observed output; remove unsupported or speculative claims.

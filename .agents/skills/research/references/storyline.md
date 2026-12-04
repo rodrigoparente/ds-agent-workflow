@@ -4,6 +4,8 @@ The brief should read like a well-built explanation, not a pile of findings. Kno
 
 ## Structure
 
+Treat the outline below as a reference pattern—adapt the sections to the user's goal (for example, foundations -> mechanics -> open questions for a conceptual deep-dive; criteria -> trade-offs -> decision guidance for a tool/method comparison; or just the 3–4 sections needed for a `quick` brief). Keep the progression from context to specifics.
+
 ```
 # Title
 > Mode: quick|deep · Date · N sources
@@ -12,37 +14,29 @@ The brief should read like a well-built explanation, not a pile of findings. Kno
 5 lines: the whole story, compressed.
 
 ## The map
-How the brief unfolds: the path from the big picture to the specific question (one short paragraph or list).
+How the brief unfolds from broad context to the user's question (one short paragraph or list).
 
-## 1. The big picture
-What this field/problem is, why it exists, what it is for.
+## 1. Context & Foundations
+Why the topic matters and the core concepts the reader needs first.
 
-## 2. Foundations
-Concepts the reader needs before the main topic, including ones they didn't ask for. One short subsection each. Start from the reader's level.
+## 2. How It Works / Core Comparison
+Core mechanics, methods, or options compared—from simple to detailed.
 
-## 3. How it works
-The core mechanics/ideas, from simple to detailed.
+## 3. Specific Question & Trade-offs
+What the user specifically asked, grounded in the sections above.
 
-## 4. The specific question
-What the user actually asked, now that the foundations are in place.
+## 4. State of the Art & Open Questions (optional / deep)
+Where practice stands, where sources disagree, and what remains unresolved.
 
-## 5. State of the art and open questions
-Where the field is, where sources disagree, what is unresolved. (deep: grounded in papers)
-
-## 6. Where to go next
-An ordered reading path: what to read first, and why each item.
-
-## Glossary
-Terms and the exact vocabulary to search for more.
+## 5. Where to Go Next & Glossary (optional)
+Key reading path and search vocabulary.
 
 ## References
 ```
 
-Adapt the sections to the topic: merge, rename or drop sections when it makes the story clearer. The order must still go from broad to specific.
-
 ## Writing rules
 
-- Each section opens with the question it answers and ends with a bridge to the next one.
+- Make each section's purpose clear up front and transition smoothly to the next.
 - Define a term at first use. Use concrete examples, numbers, or analogies for hard ideas.
 - Use a table or a small diagram when it clarifies (comparisons, pipelines), not as decoration.
 - Separate what the sources say (cited) from your own interpretation (say so).
