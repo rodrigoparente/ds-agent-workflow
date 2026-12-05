@@ -1,6 +1,6 @@
 ---
 name: presentation
-description: "Build a clean executive .pptx slide deck (white & blue, one idea per slide) with presenter notes in docs/presentations/<name>/ from a report, research brief, or technical work (modes: auto or guided). Use whenever the user wants slides, a deck, a presentation, or a talk."
+description: "Use when asked to create slides, a presentation, a slide deck, or a talk from a report, research brief, or technical work."
 ---
 
 # Presentation
@@ -25,6 +25,12 @@ Turns a report, research brief, or technical findings into a consistent `.pptx` 
    Create `docs/presentations/<name>/`, copy used figures to `docs/presentations/<name>/figures/`, and write `docs/presentations/<name>/slides.json` following `references/story.md` and `assets/example.json`. Run `uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/<name>/slides.json` (requires `uv sync --extra docs`) and fix every `WARNING`.
 5. **Visual self-check & iterate:**
    Render previews outside the repo (`soffice --headless --convert-to pdf --outdir /tmp/deck docs/presentations/<name>/<name>.pptx`, then `pdftoppm -png -r 60 /tmp/deck/<name>.pdf /tmp/deck/slide`) and inspect every slide for cut-off text, overlaps, or crowding (if LibreOffice isn't installed, note it and review `slides.json` carefully). Share the `.pptx` path and iterate on requested edits to `slides.json` until approved.
+
+## Red Flags — STOP
+
+- Auto-naming `docs/presentations/<name>/` or silently defaulting `auto`/`guided`.
+- Writing `slides.json` or running `deck.py` before explicit outline confirmation.
+- Skipping `soffice`/`pdftoppm` visual inspection because `slides.json` "looks clean".
 
 ## Exit Gate
 

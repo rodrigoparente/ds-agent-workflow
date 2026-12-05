@@ -1,6 +1,6 @@
 ---
 name: report
-description: "Write a concise, decision-first summary report in docs/reports/<NN-name>.md grounded strictly in observed execution outputs and close out the initiative. Use whenever the user asks to summarize results, analyze outputs, write up findings, or create a report after running code."
+description: "Use when asked to summarize observed run outputs, analyze executed results, write up findings, or close out a completed initiative."
 ---
 
 # Report
@@ -19,22 +19,28 @@ Turns observed notebook, pipeline, or module outputs into a verified, decision-f
      - Complete outputs: continue.
      - Missing/partial/error outputs **while charts or models for `<NN-name>` already exist**: the `.ipynb` on disk is likely unsaved—ask the user to save (`Ctrl+S`) in JupyterLab rather than assuming missing packages or an unrun notebook.
      - No outputs and no artifacts: stop and ask the user to run the notebook in JupyterLab first.
-   - *Modules, pipelines, or apps (`src/`, `pipelines/`, `apps/`):* Run `uv run --no-sync pytest` (if tests exist) and review user-shared outputs, run logs/metrics in `data/`, or saved charts in `docs/figures/`.
+   - *Modules, pipelines, or apps (`src/`, `pipelines/`, `apps/`):* Run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, run logs/metrics in `data/`, or saved charts in `docs/figures/`.
 
 2. **Draft or update `docs/reports/<NN-name>.md`:**
    Populate `assets/report-template.md` concisely (target under ~2 pages):
    - **Decision-first TL;DR:** Lead with the main answer or outcome, headline evidence (e.g., key finding, metric vs. baseline, or deliverable status), and concrete recommendation.
-   - **Analytical rigor:** Measure against the spec's success criteria or baseline (when applicable); give counts/context alongside relative figures; give failure modes, edge cases, and caveats equal weight to headline wins; separate observed patterns from causal claims and state uncertainty or assumptions plainly.
+   - **Analytical rigor:** Measure against the spec's success criteria or baseline; state explicitly when a criterion or baseline was **not** met (never reframe a miss as a win); give counts alongside relative figures; give failure modes and caveats equal weight to wins; separate observed patterns from causal claims.
    - **Visuals & tables:** Keep tables compact and embed saved charts as `../figures/<NN-name>_<what>.png` (when figures exist).
 
 3. **Audit every claim:**
-   - Trace every number, percentage lift, and comparison directly to an observed output; remove unsupported or speculative claims.
+   - Trace every number, percentage lift, and comparison directly to a specific observed source read in this turn (notebook cell via `nb_summary.py`, log/artifact path in `data/`, or saved chart in `docs/figures/`); remove unsupported or speculative claims.
    - Verify all `## Tasks & Verification` items in `specs/<NN-name>.md` are addressed.
 
 4. **Optional Word (`.docx`) export:**
    If requested (requires `uv sync --extra docs`), run `uv run --no-sync python .agents/tools/export_docx.py docs/reports/<NN-name>.md` (Markdown remains the source of truth).
 
+## Red Flags — STOP
+
+- Citing numbers from memory or reading code instead of fresh observed output.
+- Ignoring an unsaved `.ipynb` when figures/models for `<NN-name>` already exist on disk.
+- Soft-pedaling missed baselines, failed checks, or data caveats.
+
 ## Exit Gate
 
-- Set `specs/<NN-name>.md` to `Status: done` and create/update `specs/context.md` (per `AGENTS.md`).
+- When closing out a completed initiative, set `specs/<NN-name>.md` to `Status: done` and create/update `specs/context.md` (per `AGENTS.md`).
 - Share the TL;DR, key observations, and link to `docs/reports/<NN-name>.md` in plain text, note that `.docx` export is available on request, and **stop**.

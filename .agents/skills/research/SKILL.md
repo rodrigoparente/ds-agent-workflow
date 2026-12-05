@@ -1,6 +1,6 @@
 ---
 name: research
-description: "Research concepts, methods, libraries, tools, or domain topics and write a cited storyline brief to docs/research/<name>.md (modes: quick web search or deep primary literature/docs). Use whenever the user wants to learn about, compare, or understand an external subject or technology—rather than exploring this repository or changing project code."
+description: "Use when asked to learn about, compare, or investigate an external concept, method, paper, library, tool, or domain topic rather than exploring this repository or changing project code."
 ---
 
 # Research
@@ -27,6 +27,12 @@ Produces a cited storyline brief in `docs/research/<name>.md` (modes: `quick` we
      Read full texts rather than relying on snippets or abstracts alone (for arXiv, try `https://arxiv.org/html/<id>`, fallback `/abs/<id>`); aim for thorough cross-checked coverage (~15–25 sources as the topic warrants).
 3. **Write `docs/research/<name>.md`:**
    Create `docs/research/` if needed. Read `references/storyline.md` and follow its structure, uncertainty/citation rules, and length targets.
+
+## Red Flags — STOP
+
+- Running web searches or `papers.py` before finishing Step 1 interview, or silently defaulting `quick`/`deep`.
+- Citing from search snippets or memory without opening the source (or marking `(abstract only)`).
+- Skipping the 3–4 line plan confirmation in `deep` mode.
 
 ## Exit Gate
 

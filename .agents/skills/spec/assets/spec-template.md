@@ -20,6 +20,11 @@ Ordered steps (state *what* happens *when*, key parameters, and any ordering or 
 2. ...
 3. ...
 
+## Failure Modes & Edge Cases
+Top ugly inputs/conditions and how code checks or handles them (keep only what applies):
+- `<e.g., empty partition / all-NaN column / duplicate join key / unseen category>` -> `<expected behavior & inline assert or focused test>`
+- `<e.g., single-class fold / malformed API payload>` -> `<expected behavior & check>`
+
 <!-- Keep ONLY the specialized block(s) below that apply; delete the rest -->
 
 ## Modeling & Evaluation (keep if training/evaluating models)
@@ -37,8 +42,9 @@ Ordered steps (state *what* happens *when*, key parameters, and any ordering or 
 
 **Verification:**
 - [ ] Contracts & invariants: task-specific checks pass (e.g., schema/data-quality checks, leakage checks, idempotency, or API contract tests)
-- [ ] Static checks & tests: `ruff` / `check_notebook.py` / targeted `pytest` pass (user executes entrypoints end-to-end)
+- [ ] Static checks & focused tests: `ruff` / `check_notebook.py` pass; focused contract tests in `tests/` pass when applicable (user executes entrypoints end-to-end)
 
 ## Decisions & Open Questions
 - **Settled:** Key choices, brief rationale, and any approved layout exceptions from `AGENTS.md`.
+- **Assumed / proposed:** Defaults filled in by the agent for your review (confirm or override before approving).
 - **[OPEN]:** Unresolved questions to confirm before coding. (Delete once resolved.)

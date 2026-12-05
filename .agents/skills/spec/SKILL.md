@@ -1,15 +1,15 @@
 ---
 name: spec
-description: "Draft, extend, or revise an auditable initiative spec in specs/<NN-name>.md before writing or modifying code. Use when the user has chosen a concrete direction, wants to specify a feature, experiment, or pipeline, or needs to update/fix an existing spec; if what to build or how to approach it is still open, use brainstorm first."
+description: "Use when a concrete direction is chosen and a task, experiment, pipeline, app change, or bug fix needs to be specified or an existing spec needs to be extended or revised before editing code."
 ---
 
 # Spec
 
-Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`) so implementation stays predictable, verifiable, and bounded.
+Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`) so implementation stays predictable, bounded, and verifiable.
 
 ## Precondition
 
-- A concrete direction is already chosen (or an existing spec is being extended/revised). If *what* to build or *how* to approach it is still open, stop and tell the user we should brainstorm the direction first rather than inventing architecture silently.
+- A concrete direction is already chosen (or an existing spec is being extended/revised). If *what* to build or *how* to approach it is still open, stop and tell the user we should brainstorm first rather than inventing architecture silently.
 
 ## Process
 
@@ -22,14 +22,20 @@ Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`)
    If 1–2 concrete details are still missing (e.g., scope boundary, acceptance bar, key parameters), clarify them before drafting. Answering scoping questions **never** counts as approval to code.
 
 3. **Draft or update `specs/<NN-name>.md`:**
-   Start from `assets/spec-template.md`, keep only the specialized block(s) that apply, and delete unused ones. Make the contract genuinely auditable:
-   - **Clear goal & success bar:** State the exact objective or hypothesis and how success will be judged (e.g., baseline to beat, acceptance checks, or concrete deliverables) *before* coding.
-   - **Explicit input/output contracts:** Specify inputs, expected outputs/artifacts, and the constraints that apply to this task (e.g., schema, row grain, or join keys for tabular data; write/idempotency behavior for pipelines; request/response contracts for services).
-   - **Ordered execution & risk checks:** Lay out the exact sequence of steps where order matters, and explicitly call out task-relevant failure modes or invariants (e.g., leakage boundaries and split ordering in modeling, join fan-out or idempotency in pipelines, train/serving parity or fallbacks in serving).
-   - **Tight scope & layout exceptions:** List concrete `Out of scope` boundaries to prevent drift. If the work needs a deviation from `AGENTS.md` standard folders, state and justify the proposed exception here.
-   - **Verifiable tasks:** List concrete `- [ ]` checkboxes under `## Tasks & Verification` naming target files/modules and checks.
+   Start from `assets/spec-template.md`, keep only the specialized block(s) that apply, and delete unused ones. Make the contract auditable:
+   - **Clear goal & success bar:** Exact objective or hypothesis and how success is judged (baseline to beat, acceptance checks, or concrete deliverables) *before* coding.
+   - **Explicit input/output contracts:** Inputs, expected outputs/artifacts, and applicable constraints (schema, row grain, join keys, write/idempotency behavior, or API request/response contracts).
+   - **Ordered execution & risk checks:** Exact step sequence where order matters, calling out task-relevant invariants (leakage boundaries, split ordering, join fan-out, idempotency, train/serving parity).
+   - **Pin failure modes & edge cases:** Under `## Failure Modes & Edge Cases`, list the top 3–5 ugly real-world inputs or conditions the happy path doesn't mention (e.g., empty partition, all-NaN column, duplicate join key, unseen category at scoring, single-class fold, malformed API input) paired with expected behavior and a lightweight check (`assert` or focused contract test).
+   - **Tight scope, layout & defaults:** Concrete `Out of scope` boundaries, any justified exception to `AGENTS.md` layout, and any agent-chosen defaults recorded under `Assumed / proposed:` in `## Decisions & Open Questions`.
+   - **Verifiable tasks:** Concrete `- [ ]` checkboxes under `## Tasks & Verification` naming target files/modules and checks.
+
+4. **Self-review before handing off:**
+   - Strip non-decisions (*"TBD"*, *"handle edge cases"*, *"appropriate validation"*, *"tune model"*)—either decide/propose concretely or tag `[OPEN]`.
+   - Verify contracts, step order, failure modes, and `## Tasks & Verification` checkboxes match without contradiction.
+   - *Optional fresh-eyes check (multi-file / complex specs only):* When a spec spans multiple files or components and a subagent tool is available, you may run one fast read-only subagent reading *only* the spec to flag places where an implementer would have to guess and a wrong guess would matter; fold answers in or add to `[OPEN]`.
 
 ## Exit Gate
 
 - Save new or revised specs as `Status: draft`.
-- Share a concise summary and link to `specs/<NN-name>.md` in **plain text** (no question dialog for approval), and **stop** until the user explicitly approves `Status: approved`.
+- Share a concise summary, any `Assumed / proposed` calls, and a link to `specs/<NN-name>.md` in **plain text** (no question dialog for approval), then **stop** until the user explicitly approves `Status: approved`.
