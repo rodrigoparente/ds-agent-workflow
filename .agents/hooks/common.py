@@ -20,6 +20,7 @@ class HookContext:
     file_path: str = ""
     stop_active: bool = False
     termination_reason: str = ""
+    tool_error: bool = False
 
     def rel_path(self) -> str:
         """Return project-relative forward-slash path, or empty string."""
@@ -34,7 +35,7 @@ class HookContext:
         try:
             return abs_p.relative_to(self.root.resolve()).as_posix()
         except ValueError:
-            return abs_p.as_posix()
+            return ""
 
 
 def _detect_root(payload: dict[str, Any]) -> Path:
@@ -53,19 +54,15 @@ def _detect_root(payload: dict[str, Any]) -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def _venv_candidates(venv_dir: Path, tool: str) -> tuple[Path, Path]:
-    return (venv_dir / "bin" / tool, venv_dir / "Scripts" / f"{tool}.exe")
-
-
 def find_project_tool(root: Path, tool: str) -> str | None:
     """Locate a CLI executable in `.venv/`, `venv/`, `VIRTUAL_ENV`, or `PATH`."""
     venv_dirs = [root / ".venv", root / "venv"]
     if active := os.environ.get("VIRTUAL_ENV"):
         venv_dirs.append(Path(active))
     for venv_dir in venv_dirs:
-        for candidate in _venv_candidates(venv_dir, tool):
-            if candidate.is_file():
-                return str(candidate)
+        candidate = venv_dir / "bin" / tool
+        if candidate.is_file():
+            return str(candidate)
     return shutil.which(tool)
 
 
@@ -93,9 +90,10 @@ def parse_payload(stream: Any = None) -> HookContext:
         return HookContext(
             agent="antigravity",
             root=root,
-            file_path=_extract_path(args, "Path", "TargetFile"),
+            file_path=_extract_path(args, "Path", "TargetFile", "AbsolutePath"),
             stop_active=bool(data.get("continuationActive", False)),
             termination_reason=str(data.get("terminationReason", "")),
+            tool_error=bool(data.get("error")),
         )
 
     return HookContext(
@@ -125,16 +123,16 @@ def run_project_tool(
     return subprocess.run(cmd, capture_output=True, text=True, cwd=root, timeout=timeout)
 
 
-def run_ruff(runner: Any, target: str) -> tuple[bool, list[str]]:
-    """Run ruff format and check via `runner`. Return `(fatal_format_error, errors)`."""
-    fmt = runner("ruff", "format", "--quiet", target)
-    if fmt is None:
+def run_ruff(root: Path, target: str) -> tuple[bool, list[str]]:
+    """Run ruff check --fix and format. Return `(fatal_format_error, errors)`."""
+    chk = run_project_tool(root, "ruff", "check", "--fix", "--unfixable", "F401", "--quiet", target)
+    if chk is None:
         return False, ["ruff is not installed (run `uv sync`)."]
-    if fmt.returncode != 0:
+    fmt = run_project_tool(root, "ruff", "format", "--quiet", target)
+    if fmt is not None and fmt.returncode != 0:
         out = (fmt.stderr or fmt.stdout).strip()
         return True, [f"ruff format:\n{out}"]
-    chk = runner("ruff", "check", "--fix", "--unfixable", "F401", "--quiet", target)
-    if chk is not None and chk.returncode != 0:
+    if chk.returncode != 0:
         out = (chk.stdout or chk.stderr).strip()
         return False, [f"ruff check:\n{out}"]
     return False, []
@@ -143,9 +141,11 @@ def run_ruff(runner: Any, target: str) -> tuple[bool, list[str]]:
 def emit_post_tool_feedback(ctx: HookContext, problem_text: str = "") -> None:
     """Emit PostToolUse result (feedback on lint failures) and exit."""
     if ctx.agent == "antigravity":
-        print("{}")
-        if problem_text:
-            print(problem_text, file=sys.stderr)
+        if problem_text and not ctx.tool_error:
+            msg = f"File updated, but static checks failed — fix before finishing:\n{problem_text}"
+            print(json.dumps({"overwriteResult": msg}))
+        else:
+            print("{}")
         sys.exit(0)
     if problem_text:
         print(problem_text, file=sys.stderr)

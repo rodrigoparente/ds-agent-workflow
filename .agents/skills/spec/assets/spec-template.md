@@ -13,6 +13,7 @@ Research: docs/research/<name>.md (optional, delete if none)
 ## Data & Contracts
 - **Inputs:** Sources, files, tables, or interfaces consumed and key constraints (e.g., schema, unit of analysis/grain, filters, or target, as applicable).
 - **Outputs / Artifacts:** Exact files, tables, models, endpoints, or figures produced and their expected contract (e.g., schema, format, write behavior).
+- **Packages / Dependencies:** New third-party packages to install via `uv add` (or `none`).
 
 ## Approach & Execution Order
 Ordered steps (state *what* happens *when*, key parameters, and any ordering or invariant rules that must hold):
@@ -41,8 +42,8 @@ Top ugly inputs/conditions and how code checks or handles them (keep only what a
 - [ ] ... (name target files/modules for multi-file builds)
 
 **Verification:**
-- [ ] Contracts & invariants: task-specific checks pass (e.g., schema/data-quality checks, leakage checks, idempotency, or API contract tests)
-- [ ] Static checks & focused tests: `ruff` / `check_notebook.py` pass; focused contract tests in `tests/` pass when applicable (user executes entrypoints end-to-end)
+- [ ] Static checks & tests (agent): `ruff` / `check_notebook.py` pass; spec contracts & failure modes covered by inline `assert`s (notebooks) or passing `pytest` tests (`src/`)
+- [ ] End-to-end run (user): entrypoint executed on real data with expected outputs/metrics observed
 
 ## Decisions & Open Questions
 - **Settled:** Key choices, brief rationale, and any approved layout exceptions from `AGENTS.md`.

@@ -19,6 +19,3 @@ __pycache__/
 # Heavy local data & serialized model artifacts
 data/
 models/
-
-# Local workflow evals (kept local only)
-evals/

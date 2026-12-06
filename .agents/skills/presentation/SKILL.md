@@ -10,7 +10,7 @@ Turns a report, research brief, or technical findings into a consistent `.pptx` 
 ## Process
 
 1. **Gather source material:**
-   If source files aren't named, ask which ones to use. Read them fully (for notebooks, read `notebooks/py/<NN-name>.py` and run `python3 .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) and scan `docs/figures/` for relevant saved charts. Note key findings, numbers, tables, caveats, figure paths, and relevant code snippets.
+   If source files aren't named, ask which ones to use. Read them fully (for notebooks, read `notebooks/py/<NN-name>.py` and run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) and scan `docs/figures/` for relevant saved charts. Note key findings, numbers, tables, caveats, figure paths, and relevant code snippets.
 2. **Setup (1 short round):**
    Ask via structured questions (recommended option first) only what wasn't already specified:
    - **Mode:** `auto` or `guided` — **never silently default** when unstated
@@ -24,7 +24,7 @@ Turns a report, research brief, or technical findings into a consistent `.pptx` 
 4. **Build deck:**
    Create `docs/presentations/json/` if needed and write `docs/presentations/json/<name>.json` following `references/story.md` and `assets/example.json`, referencing existing figures directly (e.g., `docs/figures/<NN-name>_<what>.png`—do not duplicate figures into a per-deck folder). Run `uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/json/<name>.json` (requires `uv sync --extra docs`; saves `docs/presentations/<name>.pptx`) and fix every `WARNING`.
 5. **Visual self-check & iterate:**
-   Render previews outside the repo (`soffice --headless --convert-to pdf --outdir /tmp/deck docs/presentations/<name>.pptx`, then `pdftoppm -png -r 60 /tmp/deck/<name>.pdf /tmp/deck/slide`) and inspect every slide for cut-off text, overlaps, or crowding (if LibreOffice isn't installed, note it and review `docs/presentations/json/<name>.json` carefully). Share the `.pptx` path and iterate on requested edits to the JSON until approved.
+   Render previews outside the repo (`rm -rf /tmp/deck && mkdir -p /tmp/deck && soffice --headless --convert-to pdf --outdir /tmp/deck docs/presentations/<name>.pptx`, then `pdftoppm -png -r 60 /tmp/deck/<name>.pdf /tmp/deck/slide`) and inspect every slide for cut-off text, overlaps, or crowding (if LibreOffice isn't installed, note it and review `docs/presentations/json/<name>.json` carefully). Share the `.pptx` path and iterate on requested edits to the JSON until approved.
 
 ## Red Flags — STOP
 

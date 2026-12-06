@@ -2,11 +2,13 @@
 """Search papers on Semantic Scholar (default) or arXiv. Standard library only.
 
 Usage:
-  python3 .agents/skills/research/scripts/papers.py search "query" [--source s2|arxiv] [--limit 10]
+  uv run --no-sync python .agents/skills/research/scripts/papers.py search "query" \
+    [--source s2|arxiv] [--limit 10]
 """
 
 import argparse
 import json
+import shlex
 import sys
 import urllib.error
 import urllib.parse
@@ -26,7 +28,7 @@ def get(url: str) -> bytes:
 
 def _xml_text(elem: ET.Element, tag: str) -> str:
     node = elem.find(tag)
-    return (node.text or "").strip() if node is not None and node.text else ""
+    return node.text.strip() if node is not None and node.text else ""
 
 
 def show(title, year, authors, extra, url, abstract):
@@ -41,18 +43,23 @@ def show(title, year, authors, extra, url, abstract):
 def search_s2(query: str, limit: int) -> None:
     fields = "title,year,authors,citationCount,externalIds,abstract,url"
     params = urllib.parse.urlencode({"query": query, "limit": limit, "fields": fields})
-    data = json.loads(get(f"{S2}?{params}")).get("data", [])
+    data = json.loads(get(f"{S2}?{params}")).get("data") or []
     for p in data:
         arxiv_id = (p.get("externalIds") or {}).get("ArXiv")
-        extra = f"{p.get('citationCount', 0)} citations"
+        cites = p.get("citationCount")
+        extra = f"{0 if cites is None else cites} citations"
         if arxiv_id:
             extra += f" | arXiv:{arxiv_id}"
-        authors = [a["name"] for a in p.get("authors", []) if a.get("name")]
+        authors = [a["name"] for a in (p.get("authors") or []) if a.get("name")]
         show(p.get("title", ""), p.get("year"), authors, extra, p.get("url", ""), p.get("abstract"))
 
 
 def search_arxiv(query: str, limit: int) -> None:
-    terms = " AND ".join(f"all:{w}" for w in query.split())
+    try:
+        tokens = shlex.split(query)
+    except ValueError:
+        tokens = query.split()
+    terms = " AND ".join(f'all:"{t}"' if " " in t else f"all:{t}" for t in tokens)
     params = urllib.parse.urlencode(
         {"search_query": terms, "max_results": limit, "sortBy": "relevance"}
     )

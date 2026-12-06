@@ -109,7 +109,7 @@ def chrome(s, bar=True):
     fld = etree.SubElement(
         p._p, qn("a:fld"), id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}", type="slidenum"
     )
-    rpr = etree.SubElement(fld, qn("a:rPr"), lang="en-US", sz="1100")
+    rpr = etree.SubElement(fld, qn("a:rPr"), sz="1100")
     etree.SubElement(etree.SubElement(rpr, qn("a:solidFill")), qn("a:srgbClr"), val=str(MUTED))
     etree.SubElement(fld, qn("a:t")).text = "1"
 
@@ -174,7 +174,7 @@ def images(s, items, x, y, w, h, base):
 def table(s, rows, x, y, w):
     if not rows or not rows[0]:
         return
-    n_rows, n_cols = len(rows), len(rows[0])
+    n_rows, n_cols = len(rows), max(len(r) for r in rows)
     shape = s.shapes.add_table(
         n_rows, n_cols, Inches(x), Inches(y), Inches(w), Inches(min(0.7 * n_rows, BODY_H))
     )
@@ -445,7 +445,7 @@ def evidence(s, d, base):
 # --- Deck ---
 TITLES = {"tldr": "TL;DR", "conclusion": "Conclusion", "agenda": "Agenda", "thanks": "Thank you"}
 VALID_TYPES = {"tldr", "agenda", "section", "content", "conclusion", "thanks"}
-SECTION_NUM_RE = re.compile(r"^(?:section\s*)?\d+[\.\)\-:\s]+", re.I)
+SECTION_NUM_RE = re.compile(r"^(?:section\s+\d+[:.\)\-]?|\d{1,2}[:.\)])\s+", re.I)
 ALLOWED_COMBOS = ({"image", "bullets"}, {"code", "bullets"})
 LIMITS = {
     "stats": (4, "stats"),
@@ -479,6 +479,18 @@ def _check_code(name, d):
             print(f"WARNING {name}: unknown code tone {tone!r}")
 
 
+def _check_evidence_details(name, d):
+    if "callout" in d and len(d["callout"].get("bullets", [])) > 5:
+        print(f"WARNING {name}: callout has more than 5 bullets")
+    for i, col in enumerate(d.get("compare", []), 1):
+        if len(col.get("bullets", [])) > 5:
+            print(f"WARNING {name}: compare column {i} has more than 5 bullets")
+    if any(float(it["value"]) < 0 for it in d.get("bars", [])):
+        print(f"WARNING {name}: negative bar value (bars plot magnitudes only)")
+    if len({len(r) for r in d.get("table", [])}) > 1:
+        print(f"WARNING {name}: table rows have inconsistent column counts")
+
+
 def _check_layout_limits(name, d, base):
     if d.get("type") == "section" and SECTION_NUM_RE.match(d.get("title", "").strip()):
         print(
@@ -494,6 +506,7 @@ def _check_layout_limits(name, d, base):
         print(f"WARNING {name}: images expects 2 figures (use image for 1)")
     if "code" in d:
         _check_code(name, d)
+    _check_evidence_details(name, d)
     if base is not None:
         _check_image_paths(name, d, base)
 
@@ -517,7 +530,9 @@ def check(spec, base=None):
         name = f"slide {n} ({d.get('title') or d.get('type', 'unknown')})"
         _check_slide_meta(name, d)
         kinds = {k for k in RENDERERS if k in d}
-        if len(kinds) > 1 and kinds not in ALLOWED_COMBOS:
+        if d.get("type") == "content" and not kinds:
+            print(f"WARNING {name}: content slide has no evidence")
+        elif len(kinds) > 1 and kinds not in ALLOWED_COMBOS:
             print(f"WARNING {name}: more than one kind of evidence {sorted(kinds)}")
         _check_layout_limits(name, d, base)
 
@@ -602,15 +617,13 @@ def build(spec, base):
 def default_output_path(spec_path: Path) -> Path:
     if spec_path.parent.name == "json":
         return spec_path.parent.parent / f"{spec_path.stem}.pptx"
-    if spec_path.stem == "slides":
-        return spec_path.with_name(spec_path.parent.name + ".pptx")
     return spec_path.with_suffix(".pptx")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    spec_path = Path(sys.argv[1])
+    spec_path = Path(sys.argv[1]).resolve()
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else default_output_path(spec_path)
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     check(spec, spec_path.parent)

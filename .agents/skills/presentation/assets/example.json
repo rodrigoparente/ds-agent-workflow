@@ -1,7 +1,7 @@
 {
   "title": "Classifying Product Catalogs with Multimodal Embeddings",
   "subtitle": "Results of the Q4 experiments",
-  "author": "Rodrigo",
+  "author": "Data Science Team",
   "date": "November 2026",
   "notes": "Thank you all for joining. Over the last quarter we ran a focused set of experiments to see whether combining product photos with titles can fix the worst misclassifications in our catalog. In the next ten minutes I will walk through why the current text-only model struggles, how our multimodal prototype works, what the held-out results look like, and what it takes to ship this safely.",
   "slides": [

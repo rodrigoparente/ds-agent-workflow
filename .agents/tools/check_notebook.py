@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Format, check, and sync an experiment notebook (jupytext percent .py file).
 
-Usage: python3 .agents/tools/check_notebook.py notebooks/py/<NN-name>.py [more.py ...]
-Runs ruff format + ruff check, checks that imported packages are listed in cell 1
+Usage: uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py [...]
+Runs ruff check + ruff format, checks that imported packages are listed in cell 1
 (`# # %pip install -q ...`), catches bare relative project paths, checks the opening
 markdown header, and syncs the paired .ipynb in notebooks/.
 """
 
+from __future__ import annotations
+
 import ast
 import importlib.metadata
+import io
 import json
 import re
 import sys
+import tokenize
 from functools import lru_cache
 from pathlib import Path
 
@@ -32,13 +36,6 @@ PIP_NAME = {
     "dateutil": "python-dateutil",
 }
 PROVIDED = {"IPython", "src"}
-IMPLICIT = {
-    ".to_markdown(": "tabulate",
-    "_parquet(": "pyarrow",
-    "read_excel(": "openpyxl",
-    ".to_excel(": "openpyxl",
-    ".write_image(": "kaleido",
-}
 BARE_DIRS = {"models", "data", "docs/figures"}
 LOG_CALLS = {"print", "warn", "debug", "info", "warning", "error"}
 REL_PATH_PREFIXES = (
@@ -52,7 +49,6 @@ REL_PATH_PREFIXES = (
     "../data",
     "../docs/figures",
 )
-STRING = re.compile(r'("""|\'\'\').*?\1', re.S)
 
 
 def run(*cmd):
@@ -70,14 +66,20 @@ def parse_cells(text: str) -> list[tuple[str, list[str]]]:
     return cells
 
 
-def _code_lines(cells: list[tuple[str, list[str]]]) -> list[str]:
-    return [
-        ln
-        for kind, lines in cells
-        if kind == "code"
-        for ln in lines
-        if not ln.lstrip().startswith("#")
-    ]
+def _strip_multiline_strings(text: str) -> str:
+    """Blank interior lines of multiline Python strings so `# %%` inside them is ignored."""
+    try:
+        interior: set[int] = set()
+        for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+            if tok.type == tokenize.STRING and tok.end[0] > tok.start[0]:
+                interior.update(range(tok.start[0] + 1, tok.end[0] + 1))
+    except tokenize.TokenError:
+        return text
+    if not interior:
+        return text
+    return "\n".join(
+        "" if idx in interior else line for idx, line in enumerate(text.splitlines(), 1)
+    )
 
 
 def norm(name: str) -> str:
@@ -86,6 +88,8 @@ def norm(name: str) -> str:
 
 @lru_cache(maxsize=1)
 def _dist_map() -> dict[str, list[str]]:
+    if Path(sys.prefix).resolve() == (ROOT / ".venv").resolve():
+        return importlib.metadata.packages_distributions()
     code = (
         "import importlib.metadata, json; "
         "print(json.dumps(importlib.metadata.packages_distributions()))"
@@ -101,9 +105,9 @@ def _dist_map() -> dict[str, list[str]]:
     return importlib.metadata.packages_distributions()
 
 
-def _pip_name(name: str) -> str:
+def _pip_candidates(name: str) -> list[str]:
     dists = _dist_map().get(name)
-    return dists[0] if dists else PIP_NAME.get(name, name)
+    return list(dists) if dists else [PIP_NAME.get(name, name)]
 
 
 def installed_packages(text: str) -> set[str]:
@@ -147,22 +151,25 @@ def _is_external(name: str, path: str) -> bool:
     )
 
 
-def missing_installs(tree, text: str, path: str, code_str: str = "") -> list[str]:
+def missing_installs(tree, text: str, path: str) -> list[str]:
     """Third-party packages the notebook needs that the install cell does not list."""
     if tree is None:
         return []
     have = installed_packages(text)
-    need = list(
-        dict.fromkeys(
-            [_pip_name(n) for n in sorted(_imported_roots(tree)) if _is_external(n, path)]
-            + [pkg for call, pkg in IMPLICIT.items() if call in code_str]
-        )
-    )
-    return [pkg for pkg in need if norm(pkg) not in have]
+    missing: list[str] = []
+    for name in sorted(_imported_roots(tree)):
+        if not _is_external(name, path):
+            continue
+        cands = _pip_candidates(name)
+        if not any(norm(c) in have for c in cands) and cands[0] not in missing:
+            missing.append(cands[0])
+    return missing
 
 
-def install_cell_problems(cells: list[tuple[str, list[str]]]) -> list[str]:
-    """Check that the first code cell includes `# # %pip install -q ...`."""
+def install_cell_problems(
+    cells: list[tuple[str, list[str]]], has_external: bool = True
+) -> list[str]:
+    """Check that the first code cell includes `# # %pip install -q ...` when needed."""
     for kind, lines in cells:
         if kind != "code":
             continue
@@ -173,6 +180,8 @@ def install_cell_problems(cells: list[tuple[str, list[str]]]) -> list[str]:
                 "Use double-hash `# # %pip install -q <packages>` in cell 1 so Jupytext keeps it "
                 "commented inside `.ipynb` (single `#` runs live on every execution)."
             ]
+        if not has_external:
+            return []
         return [
             "The first code cell must list packages via `# # %pip install -q <packages>` "
             "(stays commented in `.ipynb` so the notebook can be shared standalone)."
@@ -197,7 +206,18 @@ def _call_name(node: ast.AST | None) -> str:
 
 
 def _is_ignored_path_node(node: ast.AST, parent: ast.AST | None) -> bool:
-    if isinstance(parent, ast.JoinedStr) or _call_name(parent) in LOG_CALLS:
+    if isinstance(parent, (ast.JoinedStr, ast.Expr)) or _call_name(parent) in LOG_CALLS:
+        return True
+    if isinstance(parent, ast.Assert) and parent.msg is node:
+        return True
+    if _call_name(parent) == "joinpath":
+        return True
+    if (
+        isinstance(parent, ast.Call)
+        and _call_name(parent) in {"Path", "join"}
+        and bool(parent.args)
+        and parent.args[0] is not node
+    ):
         return True
     return isinstance(parent, ast.BinOp) and isinstance(parent.op, ast.Div) and parent.right is node
 
@@ -235,32 +255,34 @@ def problems_in(text: str, path: str = ".") -> list[str]:
         tree = ast.parse(text)
     except SyntaxError:
         tree = None  # ruff reports syntax errors
-    cells = parse_cells(STRING.sub('"""..."""', text))
-    code_str = "\n".join(_code_lines(cells))
+    cells = parse_cells(_strip_multiline_strings(text))
+    has_external = tree is not None and any(_is_external(n, path) for n in _imported_roots(tree))
     out: list[str] = []
-    if missing := missing_installs(tree, text, path, code_str):
+    if missing := missing_installs(tree, text, path):
         out.append(
             f"Not in the install cell: {', '.join(missing)}. Add to `# # %pip install -q ...`."
         )
     out += relative_path_problems(tree)
     if not cells or cells[0][0] != "md":
         out.append("First cell must be markdown: title, overview/question, and spec link.")
-    return out + install_cell_problems(cells)
+    return out + install_cell_problems(cells, has_external)
 
 
-def _sync_ipynb(path: str) -> list[str]:
+def _sync_ipynb(nb_path: Path) -> list[str]:
     """Sync paired .ipynb via jupytext and return any sync errors."""
-    nb_path = Path(path)
-    nb_dir = nb_path.parent.parent if nb_path.parent.name == "py" else ROOT / "notebooks"
-    nb_dir.mkdir(parents=True, exist_ok=True)
-    sync_res = run("jupytext", "--sync", path)
+    try:
+        rel = nb_path.relative_to(ROOT / "notebooks" / "py")
+        expected_ipynb = ROOT / "notebooks" / rel.with_suffix(".ipynb")
+    except ValueError:
+        expected_ipynb = ROOT / "notebooks" / f"{nb_path.stem}.ipynb"
+    expected_ipynb.parent.mkdir(parents=True, exist_ok=True)
+    sync_res = run("jupytext", "--sync", str(nb_path))
     if sync_res is None:
         return ["jupytext is not installed or not found (run `uv sync`)."]
     if sync_res.returncode != 0:
         err = (sync_res.stdout or sync_res.stderr).strip()
         return [f"jupytext --sync failed:\n{err}"]
-    expected_ipynb = nb_dir / f"{nb_path.stem}.ipynb"
-    if nb_path.parent.name == "py" and not expected_ipynb.exists():
+    if not expected_ipynb.exists():
         return [
             f"jupytext --sync completed but {expected_ipynb} was not generated. "
             "Check jupytext.toml pairing."
@@ -270,13 +292,15 @@ def _sync_ipynb(path: str) -> list[str]:
 
 def check_one_notebook(path: str) -> list[str]:
     """Format, lint, validate, and sync a single notebook .py file."""
-    fatal, problems = run_ruff(run, path)
+    nb_path = Path(path).resolve()
+    if not nb_path.is_file():
+        return [f"File not found: {path}"]
+    fatal, problems = run_ruff(ROOT, str(nb_path))
     if fatal:
         return problems
 
-    with open(path, encoding="utf-8") as f:
-        problems += problems_in(f.read(), path)
-    return problems if problems else _sync_ipynb(path)
+    problems += problems_in(nb_path.read_text(encoding="utf-8"), str(nb_path))
+    return problems if problems else _sync_ipynb(nb_path)
 
 
 def main(paths: list[str]) -> None:

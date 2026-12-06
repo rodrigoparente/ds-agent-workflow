@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (
+from common import (  # noqa: E402
     emit_session_start,
     find_project_tool,
     git_stdout,
@@ -35,7 +35,11 @@ def ensure_nbstripout_installed(root: Path) -> None:
 
 def _toolchain_warnings(root: Path) -> list[str]:
     warnings: list[str] = []
-    missing = [t for t in ("ruff", "jupytext", "pytest") if find_project_tool(root, t) is None]
+    missing = [
+        t
+        for t in ("ruff", "jupytext", "pytest", "nbstripout")
+        if find_project_tool(root, t) is None
+    ]
     if missing:
         warnings.append(f"Warning: missing workspace tools ({', '.join(missing)}); run `uv sync`.")
     if (root / ".git").exists() and shutil.which("git") and not _has_nbstripout_filter(root):

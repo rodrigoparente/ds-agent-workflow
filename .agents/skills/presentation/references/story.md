@@ -74,8 +74,8 @@ See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `c
 
 Additional/optional fields:
 
-- **Single figure:** `"image": "docs/figures/01_roc.png"` (combine with `"bullets": [...]` for `image` + `bullets`)
-- **Two figures:** `"images": [{"path": "docs/figures/01_a.png", "caption": "Baseline"}, {"path": "docs/figures/01_b.png", "caption": "Tuned"}]`
+- **Single figure:** `"image": "docs/figures/01-baseline_roc.png"` (combine with `"bullets": [...]` for `image` + `bullets`)
+- **Two figures:** `"images": [{"path": "docs/figures/01-baseline_a.png", "caption": "Baseline"}, {"path": "docs/figures/01-baseline_b.png", "caption": "Tuned"}]`
 - **Stats cards:** `"stats": [{"value": "89.1%", "label": "Accuracy", "delta": "+8.0 pts"}]` (`delta` optional)
 - **Code block(s):** `"code": {"title": "file.py", "tone": "info", "start_line": 10, "highlight": [12], "snippet": "..."}` (or `"lines": [...]`; pass a 2-item list for side-by-side, or pair 1 block with `"bullets"`)
 - **Footer attribution:** `"source": "Held-out test set (n = 20,000)"`

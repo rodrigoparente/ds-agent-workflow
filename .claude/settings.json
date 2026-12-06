@@ -4,9 +4,12 @@
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
       "Read(~/.ssh/**)",
-      "Read(notebooks/*.ipynb)",
-      "Edit(notebooks/*.ipynb)"
+      "Edit(~/.ssh/**)",
+      "Read(notebooks/**/*.ipynb)",
+      "Edit(notebooks/**/*.ipynb)"
     ]
   },
   "hooks": {

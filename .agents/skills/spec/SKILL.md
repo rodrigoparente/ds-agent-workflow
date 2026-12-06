@@ -15,7 +15,7 @@ Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`)
 
 1. **Inspect context & choose extend vs. new:**
    Read `specs/context.md` (if present), existing `specs/`, relevant outputs (`nb_summary.py` or `data/` logs), and lightweight `data/` profiles.
-   - **Extend `<NN-name>` (default for follow-ups & fixes, even if `done`):** Adding or comparing models, features, metrics, slices, plots, or bug fixes on the same setup stays in `<NN-name>` (reopening it as `Status: draft`).
+   - **Extend `<NN-name>` in place (follow-ups, contract/parameter changes, or post-`done` fixes):** Update affected sections directly so the spec stays a compact contract of the current state (never append a changelog), add only new `- [ ]` tasks, and briefly note bug-fix root cause/safeguard under `## Failure Modes & Edge Cases` or `## Decisions & Open Questions` (reopening `done` as `Status: draft`). Clear implementation defects violating an already-`approved` spec go directly to `code`.
    - **Start `<(NN+1)-name>`:** Only for the first initiative, a distinct phase/setup (e.g., EDA → modeling), or productionizing notebook work into `src/` (`Builds on: <NN-name>`).
    - **Closeout & `context.md` sync check:** When starting `<(NN+1)-name>` while a prior spec is still `Status: approved` (or was reopened and never re-closed) or `specs/context.md` looks stale relative to existing specs/code, ask whether that prior initiative is finished so we can mark it `Status: done` and refresh `specs/context.md` in place.
    - **Bug fixes & anomalies (evidence first):** Before drafting a fix in `specs/<NN-name>.md`, trace the root cause using observed evidence (full traceback, `nb_summary.py`, `data/` profiling, or a quick read-only local Python probe)—never guess or patch symptoms. Record the confirmed root cause (`file:line` / observed data), minimal source fix, and one lightweight safeguard (inline `assert` for notebooks; one focused regression test for `src/`) in the spec; if 2–3 hypotheses fail or underlying data assumptions look broken, stop and surface the evidence to the user before drafting a fix.
@@ -26,7 +26,7 @@ Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`)
 3. **Draft or update `specs/<NN-name>.md`:**
    Start from `assets/spec-template.md`, keep only the specialized block(s) that apply, and delete unused ones. Make the contract auditable:
    - **Clear goal & success bar:** Exact objective or hypothesis and how success is judged (baseline to beat, acceptance checks, or concrete deliverables) *before* coding.
-   - **Explicit input/output contracts:** Inputs, expected outputs/artifacts, and applicable constraints (schema, row grain, join keys, write/idempotency behavior, or API request/response contracts).
+   - **Explicit input/output & dependency contracts:** Inputs, expected outputs/artifacts, any new third-party packages to install via `uv add`, and applicable constraints (schema, row grain, join keys, write/idempotency behavior, or API request/response contracts).
    - **Ordered execution & risk checks:** Exact step sequence where order matters, calling out task-relevant invariants (leakage boundaries, split ordering, join fan-out, idempotency, train/serving parity).
    - **Pin failure modes & edge cases:** Under `## Failure Modes & Edge Cases`, list the top 3–5 ugly real-world inputs or conditions the happy path doesn't mention (e.g., empty partition, all-NaN column, duplicate join key, unseen category at scoring, single-class fold, malformed API input) paired with expected behavior and a lightweight check (`assert` or focused contract test).
    - **Tight scope, layout & defaults:** Concrete `Out of scope` boundaries, any justified exception to `AGENTS.md` layout, and any agent-chosen defaults recorded under `Assumed / proposed:` in `## Decisions & Open Questions`.
@@ -47,4 +47,4 @@ Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`)
 ## Exit Gate
 
 - Save new or revised specs as `Status: draft`.
-- Share a concise summary, any `Assumed / proposed` calls, and a link to `specs/<NN-name>.md` in **plain text** (no question dialog for approval), then **stop** until the user explicitly approves `Status: approved`.
+- Share a concise summary, any `Assumed / proposed` calls, and a link to `specs/<NN-name>.md` in **plain text** (no question dialog for approval), then **stop** until the user explicitly approves (at which point update `Status: draft` → `Status: approved`).

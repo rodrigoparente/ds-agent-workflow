@@ -5,7 +5,7 @@ description: "Use when asked to summarize observed run outputs, analyze executed
 
 # Report
 
-Turns observed notebook, pipeline, or module outputs into a verified, decision-first report in `docs/reports/<NN-name>.md`, and closes out the initiative.
+Turns observed notebook, pipeline, or module outputs into a verified, decision-first report in `docs/reports/<NN-name>.md`, and closes out the initiative once confirmed complete.
 
 ## Precondition
 
@@ -15,7 +15,7 @@ Turns observed notebook, pipeline, or module outputs into a verified, decision-f
 
 1. **Verify observed inputs & outputs:**
    Read `specs/<NN-name>.md`, list saved charts in `docs/figures/<NN-name>_*.png` (and artifacts in `models/`), and inspect actual outputs:
-   - *Notebooks (`notebooks/<NN-name>.ipynb`):* Run `python3 .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`:
+   - *Notebooks (`notebooks/<NN-name>.ipynb`):* Run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`:
      - Complete outputs: continue.
      - Missing/partial/error outputs **while charts or models for `<NN-name>` already exist**: the `.ipynb` on disk is likely unsaved—ask the user to save (`Ctrl+S`) in JupyterLab rather than assuming missing packages or an unrun notebook.
      - No outputs and no artifacts: stop and ask the user to run the notebook in JupyterLab first.
@@ -42,5 +42,5 @@ Turns observed notebook, pipeline, or module outputs into a verified, decision-f
 
 ## Exit Gate
 
-- When closing out a completed initiative, set `specs/<NN-name>.md` to `Status: done` and create or refresh `specs/context.md` in place (removing obsolete details so it matches current specs and code, per `AGENTS.md`).
+- Only when the user confirms the initiative is complete, set `specs/<NN-name>.md` to `Status: done` and create or refresh `specs/context.md` in place (removing obsolete details so it matches current specs and code, per `AGENTS.md`). For interim or missed-bar reports, leave spec status unchanged and ask whether to iterate or close out.
 - Share the TL;DR, key observations, and link to `docs/reports/<NN-name>.md` in plain text, note that `.docx` export is available on request, and **stop**.

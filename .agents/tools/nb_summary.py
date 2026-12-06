@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Print a run notebook as readable text: markdown, code (first line, or all with --code), outputs.
 
-Usage: python3 .agents/tools/nb_summary.py notebooks/x.ipynb [--code] [--max 1500]
+Usage: uv run --no-sync python .agents/tools/nb_summary.py notebooks/x.ipynb [--code] [--max 1500]
 Outputs are truncated to --max characters each; images and rich media are listed, not dumped.
 """
+
+from __future__ import annotations
 
 import argparse
 import json
@@ -58,6 +60,8 @@ def _format_output(out: dict, limit: int) -> list[str]:
 def _execution_footer(
     n_outputs: int, executed: int, total: int, counts: list[int], has_error: bool = False
 ) -> str:
+    if total == 0:
+        return "\n[Execution summary: 0 code cells]"
     if n_outputs == 0 and executed == 0:
         return (
             "\nNO OUTPUTS: this notebook has not been run yet "
@@ -103,8 +107,11 @@ def summarize_notebook(path: str, show_code: bool = False, limit: int = 1500) ->
     exec_counts: list[int] = []
 
     for i, cell in enumerate(nb.get("cells", [])):
-        if cell.get("cell_type") == "markdown":
+        ctype = cell.get("cell_type")
+        if ctype == "markdown":
             out_lines.append(f"\n[md {i}]\n{text(cell.get('source', ''))}")
+            continue
+        if ctype != "code":
             continue
         total_code_cells += 1
         lines, cell_n_out, ec, was_run, cell_err = _format_code_cell(i, cell, show_code, limit)

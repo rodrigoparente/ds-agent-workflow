@@ -22,8 +22,8 @@ Produces a cited storyline brief in `docs/research/<name>.md` (modes: `quick` we
    - **Primary sources, not snippets:** Read official docs, original posts, and papers; cross-check key claims with parallel searches; number sources (`[1]`, `[2]`, ...) as you go and cover necessary foundations.
    - **`quick`:** ~4–6 high-signal web sources (2–3 parallel searches).
    - **`deep`:** Everything in `quick` plus deeper primary literature appropriate to the topic—academic papers via `papers.py` for scientific/ML subjects, or official specs, RFCs, benchmarks, and engineering postmortems for tools/systems:
-     - `python3 .agents/skills/research/scripts/papers.py search "query" --limit 10` (Semantic Scholar)
-     - `python3 .agents/skills/research/scripts/papers.py search "query" --source arxiv` (arXiv)
+     - `uv run --no-sync python .agents/skills/research/scripts/papers.py search "query" --limit 10` (Semantic Scholar)
+     - `uv run --no-sync python .agents/skills/research/scripts/papers.py search "query" --source arxiv` (arXiv)
      Read full texts rather than relying on snippets or abstracts alone (for arXiv, try `https://arxiv.org/html/<id>`, fallback `/abs/<id>`); aim for thorough cross-checked coverage (~15–25 sources as the topic warrants).
 3. **Write `docs/research/<name>.md`:**
    Create `docs/research/` if needed. Read `references/storyline.md` and follow its structure, uncertainty/citation rules, and length targets.

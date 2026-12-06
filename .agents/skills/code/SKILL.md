@@ -9,8 +9,8 @@ Implements an approved spec (`specs/<NN-name>.md`) into clean, simple, auditable
 
 ## Precondition
 
-- Confirm `specs/<NN-name>.md` already has `Status: approved` from a **prior explicit user approval** and covers this request.
-- If no approved spec exists—or the request changes scope, contracts, or parameters not yet approved—stop and ask the user to draft or extend the spec first. Never draft/revise a spec and implement code in the same turn.
+- Confirm **prior explicit user approval** for `specs/<NN-name>.md` covering this request (if the user explicitly approved a `Status: draft` spec, update it to `Status: approved` before editing code).
+- If no approved spec exists—or the request changes scope, contracts, or parameters not yet approved (or reopens a `Status: done` spec)—stop and ask the user to draft or extend the spec first. Clear implementation defects violating an already-`approved` spec are in scope. Never draft/revise a spec and implement code in the same turn.
 
 ## Process
 
@@ -27,17 +27,17 @@ Implements an approved spec (`specs/<NN-name>.md`) into clean, simple, auditable
    - **Pragmatic testing (high signal, low volume):**
      - *Notebooks:* Use inline fail-fast `assert`s and `check_notebook.py`—do **not** add unit tests for notebook experiments.
      - *`src/`:* Add only a few focused contract/smoke tests in `tests/test_<name>.py` covering core logic, pinned failure modes, or API contracts (plus one regression test for non-trivial bug fixes)—no TDD ritual or trivial/mock-heavy tests. Use tiny hand-checked fixtures with independently derived expected values (never compute `expected` with the transform under test).
-   - **Spec immutability & judgment calls:** Edit `specs/<NN-name>.md` **only** to check off completed `- [x]` items. If implementation hits a real spec, contract, or parameter mismatch, **stop** and ask the user to revise `specs/<NN-name>.md` first. For non-trivial implementation choices not pinned by the spec, leave the spec untouched and list them (with their cost if wrong) at handoff.
+   - **Spec immutability & judgment calls:** Edit `specs/<NN-name>.md` **only** to set `Status: approved` (when explicitly approved by the user) and check off completed `- [x]` items. If implementation hits a real spec, contract, or parameter mismatch, **stop** and ask the user to revise `specs/<NN-name>.md` first. For non-trivial implementation choices not pinned by the spec, leave the spec untouched and list them (with their cost if wrong) at handoff.
 
 3. **Check & audit (never execute entrypoints):**
-   - **Fresh verification after final edit:** For Python, run `python3 .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (notebooks), `uv run --no-sync ruff check`, and the **full** `uv run --no-sync pytest` suite (when `tests/` exists), reading complete output (for other languages, run the static/test checks specified in the spec).
+   - **Fresh verification after final edit:** For Python, run `uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (notebooks), `uv run --no-sync ruff check`, and the **full** `uv run --no-sync pytest` suite (when `tests/` exists), reading complete output (for other languages, run the static/test checks specified in the spec).
    - **3-strikes stop:** Trace root causes before editing; if 2–3 targeted fixes fail, stop and surface the issue to the user rather than guessing.
    - **Final diff audit:** Check off completed `- [x]` items in `specs/<NN-name>.md` and audit the diff against spec contracts/failure modes, DS/DE/MLE traps (leakage, join fan-out/grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew), and YAGNI/simplicity. For multi-file or higher-stakes changes (when a read-only subagent tool is available), you may run one fresh read-only subagent reading *only* `specs/<NN-name>.md` and the diff to flag contract drift or DS/DE/MLE traps.
 
 ## Red Flags — STOP
 
 - Skipping fresh checks after a "one-line tweak."
-- Editing `specs/<NN-name>.md` (beyond `- [x]` checkboxes) instead of stopping on a spec mismatch.
+- Editing `specs/<NN-name>.md` (beyond `Status: approved` on explicit approval and `- [x]` checkboxes) instead of stopping on a spec mismatch.
 - Writing unit-test suites for notebooks or trivial/mock-heavy tests for `src/`.
 - Making non-trivial judgment calls silently without listing them at handoff.
 

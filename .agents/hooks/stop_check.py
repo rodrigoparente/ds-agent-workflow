@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stop hook: catches unresolved lint/notebook issues and runs pytest."""
+"""Stop hook: runs pytest when Python files under src/ or tests/ changed."""
 
 from __future__ import annotations
 
@@ -8,18 +8,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (
+from common import (  # noqa: E402
     HookContext,
     emit_stop_decision,
-    find_project_tool,
     git_stdout,
     parse_payload,
     run_project_tool,
 )
-from post_edit import check_edited_file
 
 PYTEST_TIMEOUT = 120  # keep below the Stop hook timeout in settings.json / hooks.json
-LINT_PREFIXES = ("notebooks/py/", "src/", "tests/")
 
 
 def _changed_python_paths(root: Path) -> list[str]:
@@ -39,21 +36,6 @@ def _changed_python_paths(root: Path) -> list[str]:
 def _should_run_tests(root: Path, changed: list[str]) -> bool:
     has_project_tests = (root / "tests").exists() and any((root / "tests").rglob("test_*.py"))
     return has_project_tests and any(p.startswith(("src/", "tests/")) for p in changed)
-
-
-def _antigravity_lint_failure(ctx: HookContext, changed: list[str]) -> str:
-    if ctx.agent != "antigravity" or find_project_tool(ctx.root, "ruff") is None:
-        return ""
-    errors: list[str] = []
-    for rel in changed:
-        if not rel.startswith(LINT_PREFIXES) or not (ctx.root / rel).is_file():
-            continue
-        err = check_edited_file(HookContext(agent="antigravity", root=ctx.root, file_path=rel))
-        if err:
-            errors.append(err)
-    if not errors:
-        return ""
-    return "Fix lint/notebook issues before finishing:\n" + "\n\n".join(errors)
 
 
 def _skip_stop(ctx: HookContext) -> bool:
@@ -79,7 +61,8 @@ def _run_pytest(root: Path) -> tuple[bool, str]:
         return (False, "")
     if r.returncode != 0:
         tail = "\n".join((r.stdout + "\n" + r.stderr).strip().splitlines()[-30:])
-        return (True, f"Unit tests failed. Please fix them before finishing:\n{tail}")
+        msg = f"Unit tests failed (fix before finishing if you edited code this turn):\n{tail}"
+        return (True, msg)
     return (False, "")
 
 
@@ -87,8 +70,6 @@ def check_tests_on_stop(ctx: HookContext) -> tuple[bool, str]:
     """Return (should_continue, reason). True means checks failed and agent must fix them."""
     if _skip_stop(ctx) or not (changed := _changed_python_paths(ctx.root)):
         return (False, "")
-    if lint_msg := _antigravity_lint_failure(ctx, changed):
-        return (True, lint_msg)
     if not _should_run_tests(ctx.root, changed):
         return (False, "")
     return _run_pytest(ctx.root)

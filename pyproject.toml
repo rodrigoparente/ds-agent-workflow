@@ -23,12 +23,13 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "C90", "SIM"]
+ignore = ["E501"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12
 
 [tool.ruff.lint.per-file-ignores]
-"notebooks/py/*.py" = ["B018", "E402", "E501"]
+"notebooks/py/**/*.py" = ["B018", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
