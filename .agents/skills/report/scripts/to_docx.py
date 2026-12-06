@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert a Markdown report to a Word (.docx) document using Pandoc.
 
-Usage: uv run --no-sync python .agents/tools/export_docx.py docs/reports/<NN-name>.md
+Usage: uv run --no-sync python .agents/skills/report/scripts/to_docx.py docs/reports/<NN-name>.md
 Requires `pypandoc-binary` (installed via `uv sync --extra docs`).
 """
 
@@ -15,7 +15,7 @@ def main(paths: list[str]) -> None:
     except ImportError:
         sys.exit(
             "pypandoc-binary is not installed. Run `uv sync --extra docs` first, then run "
-            "`uv run --no-sync python .agents/tools/export_docx.py ...`."
+            "`uv run --no-sync python .agents/skills/report/scripts/to_docx.py ...`."
         )
 
     for arg in paths:

@@ -96,5 +96,5 @@ Skills live in `.agents/skills/` (linked at `.claude/skills`); full agent rules 
 
 - **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` edits (`ruff format`, `ruff check`, `# # %pip` + `importlib.metadata` package checks, `ROOT`-anchored path checks, first-cell markdown header, `.ipynb` sync) and `ruff format` + `ruff check` on all other `.py` edits.
 - **`stop_check.py` (`Stop`):** Catches unresolved Python/notebook lint issues on `Stop` in Antigravity and runs `pytest -x -q` before finishing when Python files under `src/` or `tests/` changed.
-- **`session_start.py` (`SessionStart`):** Injects active Git branch, spec statuses (`draft | approved | done`), living `specs/context.md` presence, and next `NN-` prefix, installs the `nbstripout` Git filter, and warns if workspace tooling is missing.
+- **`session_start.py` (`SessionStart`):** Installs the `nbstripout` Git filter if missing and warns if workspace tooling (`ruff`, `jupytext`, `pytest`) is not installed.
 - **Permissions (`.claude/settings.json`):** Keeps shell execution open for fast data inspection and focused `pytest` checks while denying direct `Read`/`Edit` access to `.env*`, `~/.ssh/**`, and raw `notebooks/*.ipynb` (Claude Code covers all file edits under `Edit`).

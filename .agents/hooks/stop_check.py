@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stop hook: catches unresolved lint/notebook issues (Antigravity) and runs pytest."""
+"""Stop hook: catches unresolved lint/notebook issues and runs pytest."""
 
 from __future__ import annotations
 

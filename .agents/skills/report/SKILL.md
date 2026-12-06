@@ -32,7 +32,7 @@ Turns observed notebook, pipeline, or module outputs into a verified, decision-f
    - Verify all `## Tasks & Verification` items in `specs/<NN-name>.md` are addressed.
 
 4. **Optional Word (`.docx`) export:**
-   If requested (requires `uv sync --extra docs`), run `uv run --no-sync python .agents/tools/export_docx.py docs/reports/<NN-name>.md` (Markdown remains the source of truth).
+   If requested (requires `uv sync --extra docs`), run `uv run --no-sync python .agents/skills/report/scripts/to_docx.py docs/reports/<NN-name>.md` (Markdown remains the source of truth).
 
 ## Red Flags — STOP
 
