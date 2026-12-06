@@ -16,7 +16,7 @@ from common import (
     parse_payload,
     run_project_tool,
 )
-from lint import check_edited_file
+from post_edit import check_edited_file
 
 PYTEST_TIMEOUT = 120  # keep below the Stop hook timeout in settings.json / hooks.json
 LINT_PREFIXES = ("notebooks/py/", "src/", "tests/", ".agents/")
@@ -38,14 +38,14 @@ def _changed_python_paths(root: Path) -> list[str]:
 
 def _select_test_targets(root: Path, changed: list[str]) -> list[str]:
     has_project_tests = (root / "tests").exists() and any((root / "tests").rglob("test_*.py"))
-    has_hook_tests = (root / ".agents" / "hooks" / "test_hooks.py").exists()
+    has_agent_tests = (root / ".agents").exists() and any((root / ".agents").rglob("test_*.py"))
     targets: list[str] = []
     if has_project_tests and any(p.startswith(("src/", "tests/")) for p in changed):
         targets.append("tests")
-    if has_hook_tests and any(
+    if has_agent_tests and any(
         p.startswith((".agents/hooks/", ".agents/tools/", ".agents/skills/")) for p in changed
     ):
-        targets.append(".agents/hooks/test_hooks.py")
+        targets.append(".agents")
     return targets
 
 

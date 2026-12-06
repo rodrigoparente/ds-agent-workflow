@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ./hooks/lint.py",
+            "command": "python3 ./hooks/post_edit.py",
             "timeout": 90
           }
         ]
@@ -14,7 +14,7 @@
     ],
     "Stop": [
       {
-        "command": "python3 ./hooks/stop_tests.py",
+        "command": "python3 ./hooks/stop_check.py",
         "timeout": 150
       }
     ],

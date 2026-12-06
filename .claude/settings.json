@@ -17,7 +17,7 @@
           {
             "type": "command",
             "timeout": 90,
-            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/lint.py\""
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/post_edit.py\""
           }
         ]
       }
@@ -28,7 +28,7 @@
           {
             "type": "command",
             "timeout": 150,
-            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/stop_tests.py\""
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/stop_check.py\""
           }
         ]
       }
