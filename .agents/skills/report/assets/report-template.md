@@ -1,6 +1,6 @@
 # <NN-name>
 
-Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or src/ / pipelines/ / apps/) · Date: YYYY-MM-DD
+Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or src/) · Date: YYYY-MM-DD
 
 ## TL;DR
 - **Summary:** ... (key finding, observation, or what was built)

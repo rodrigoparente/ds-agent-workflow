@@ -30,7 +30,7 @@ PIP_NAME = {
     "docx": "python-docx",
     "dateutil": "python-dateutil",
 }
-PROVIDED = {"IPython", "src", "pipelines", "apps"}
+PROVIDED = {"IPython", "src"}
 IMPLICIT = {
     ".to_markdown(": "tabulate",
     "_parquet(": "pyarrow",
@@ -122,8 +122,6 @@ def _is_local_module(name: str, path: str) -> bool:
         ROOT / name,
         ROOT / "src" / f"{name}.py",
         ROOT / "src" / name,
-        ROOT / "pipelines" / f"{name}.py",
-        ROOT / "pipelines" / name,
     ]
     return any(p.exists() for p in here)
 

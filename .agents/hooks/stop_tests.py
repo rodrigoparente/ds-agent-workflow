@@ -39,9 +39,7 @@ def _select_test_targets(root: Path, changed: list[str]) -> list[str]:
     has_project_tests = (root / "tests").exists() and any((root / "tests").rglob("test_*.py"))
     has_hook_tests = (root / ".agents" / "hooks" / "test_hooks.py").exists()
     targets: list[str] = []
-    if has_project_tests and any(
-        p.startswith(("src/", "pipelines/", "apps/", "tests/")) for p in changed
-    ):
+    if has_project_tests and any(p.startswith(("src/", "tests/")) for p in changed):
         targets.append("tests")
     if has_hook_tests and any(
         p.startswith((".agents/hooks/", ".agents/tools/", ".agents/skills/")) for p in changed

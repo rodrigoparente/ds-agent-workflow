@@ -19,7 +19,7 @@ Turns observed notebook, pipeline, or module outputs into a verified, decision-f
      - Complete outputs: continue.
      - Missing/partial/error outputs **while charts or models for `<NN-name>` already exist**: the `.ipynb` on disk is likely unsaved—ask the user to save (`Ctrl+S`) in JupyterLab rather than assuming missing packages or an unrun notebook.
      - No outputs and no artifacts: stop and ask the user to run the notebook in JupyterLab first.
-   - *Modules, pipelines, or apps (`src/`, `pipelines/`, `apps/`):* Run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, run logs/metrics in `data/`, or saved charts in `docs/figures/`.
+   - *Modules, scripts, or apps (`src/`):* Run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, run logs/metrics in `data/`, or saved charts in `docs/figures/`.
 
 2. **Draft or update `docs/reports/<NN-name>.md`:**
    Populate `assets/report-template.md` concisely (target under ~2 pages):
@@ -42,5 +42,5 @@ Turns observed notebook, pipeline, or module outputs into a verified, decision-f
 
 ## Exit Gate
 
-- When closing out a completed initiative, set `specs/<NN-name>.md` to `Status: done` and create/update `specs/context.md` (per `AGENTS.md`).
+- When closing out a completed initiative, set `specs/<NN-name>.md` to `Status: done` and create or refresh `specs/context.md` in place (removing obsolete details so it matches current specs and code, per `AGENTS.md`).
 - Share the TL;DR, key observations, and link to `docs/reports/<NN-name>.md` in plain text, note that `.docx` export is available on request, and **stop**.

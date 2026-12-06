@@ -10,7 +10,7 @@ Interactive discovery partner for DS, MLE, and DE work. Unstated assumptions sil
 ## Process
 
 1. **Ground in real context first:**
-   Read `specs/context.md`, existing `specs/`, `docs/research/`, and relevant code (`src/`, `pipelines/`, `apps/`). Run fast, lightweight inspection on relevant `data/` inputs (e.g., schemas, volume, missingness, distributions, small samples—whatever fits the data) before asking questions. Never ask what the repo or `data/` already answers; bring observed facts into the conversation.
+   Read `specs/context.md`, existing `specs/`, `docs/research/`, and relevant code (`src/`). Run fast, lightweight inspection on relevant `data/` inputs (e.g., schemas, volume, missingness, distributions, small samples—whatever fits the data) before asking questions. Never ask what the repo or `data/` already answers; bring observed facts into the conversation.
 
 2. **Iterate through focused dialogue (multi-turn):**
    Treat brainstorming as a genuine conversation, not a one-shot questionnaire.

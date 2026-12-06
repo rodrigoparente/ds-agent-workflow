@@ -1,6 +1,6 @@
 ---
 name: code
-description: "Use when asked to implement, update, or fix code in notebooks, src/, pipelines/, apps/, or tests/ for a spec that already has explicit prior approval (Status: approved)."
+description: "Use when asked to implement, update, or fix code in notebooks, src/, or tests/ for a spec that already has explicit prior approval (Status: approved)."
 ---
 
 # Code
@@ -23,18 +23,18 @@ Implements an approved spec (`specs/<NN-name>.md`) into clean, simple, auditable
    - **Plot hygiene (when generating figures):** Save key figures to `FIGURES / f"{NAME}_<what>.png"` with clear titles, labeled axes/units, and legible legends (for matplotlib, save before `plt.show()` with `dpi=150, bbox_inches="tight"`).
    - **Match repo roles & dependencies:**
      - *Notebooks (`notebooks/py/<NN-name>.py`):* Start from `assets/skeleton.py` and adapt sections to the spec. Keep experiment code self-contained top-to-bottom—never move experiment logic to `src/` just to shorten a notebook; extract to `src/` only when reused across 2+ files or explicitly productionizing.
-     - *`src/`, `pipelines/`, `apps/`:* Put reusable, importable logic in `src/`; keep `pipelines/` and `apps/` (e.g., Streamlit/FastAPI) thin by importing from `src/`.
+     - *`src/`:* Put reusable, importable logic in clean modules (e.g., `src/features.py`); keep runnable scripts, pipelines, or apps (e.g., `src/train.py`, `src/app.py`) thin by importing from those modules.
      - *Dependencies:* Add third-party packages to `[project].dependencies` in `pyproject.toml` (and cell 1 `# # %pip install -q ...` in notebooks).
    - **Pragmatic testing (DS/DE/MLE — high signal, low volume):**
      - *Notebooks:* Use inline fail-fast `assert`s and `check_notebook.py` — do **not** add unit tests for notebook experiments.
-     - *`src/`, `pipelines/`, `apps/`:* Add only a few focused contract/smoke tests in `tests/test_<name>.py` covering core logic, pinned failure modes, or API request/response contracts — no TDD ritual and no exhaustive/trivial tests (skip constants, getters, framework mechanics).
-     - *Keep tests honest:* Use tiny hand-checked fixtures (e.g., 3–5 row DataFrame or minimal payload) with independently derived expected values—never compute `expected` using the transform under test, and assert real behavior rather than mocks. For non-trivial bug fixes in `src/`/`pipelines/`/`apps/`, add one focused regression test for the broken case.
+     - *`src/`:* Add only a few focused contract/smoke tests in `tests/test_<name>.py` covering core logic, pinned failure modes, or API request/response contracts — no TDD ritual and no exhaustive/trivial tests (skip constants, getters, framework mechanics).
+     - *Keep tests honest:* Use tiny hand-checked fixtures (e.g., 3–5 row DataFrame or minimal payload) with independently derived expected values—never compute `expected` using the transform under test, and assert real behavior rather than mocks. For non-trivial bug fixes in `src/`, add one focused regression test for the broken case.
    - **Keep spec synced & surface calls:** Update `specs/<NN-name>.md` in the same turn if an empirical detail adjusts a minor implementation parameter or step order without altering scope or contracts, and surface any non-trivial judgment calls (plus their cost if wrong) at handoff—never deviate silently.
 
 3. **Verify & self-audit (never execute entrypoints):**
    - **Fresh verification after final edit:** Run `python3 .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (notebooks), `uv run --no-sync ruff check`, and the **full** `uv run --no-sync pytest` suite (when `tests/` exists), reading complete output—never extrapolate from earlier runs or a single test file.
    - **3-strikes stop:** If a check or test fails, trace the root cause before editing; if 2–3 targeted fixes fail, stop and surface the issue to the user rather than guessing.
-   - Check off completed `- [x]` items in `specs/<NN-name>.md` and audit the diff for `(a)` spec contracts & failure modes, `(b)` simplicity (no dead code or extra abstractions), and `(c)` auditability (`ROOT`-anchored paths, seeds, config, fail-fast checks).
+   - Sync `specs/<NN-name>.md` (check off completed `- [x]` items and record any minor empirical calls) and audit the diff for `(a)` spec contracts, step order & pinned failure modes, `(b)` DS/DE/MLE traps (leakage, join fan-out/grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew, non-`ROOT` paths, silent `except Exception: pass`, missing deps), and `(c)` simplicity & auditability (no dead code, extra abstractions, or unnecessary test bloat; centralized config/seeds and fail-fast checks).
 
 ## Red Flags — STOP
 

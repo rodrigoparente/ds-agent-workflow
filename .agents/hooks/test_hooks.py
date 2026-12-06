@@ -160,7 +160,7 @@ def test_stop_tests_routing_and_antigravity_lint(
     assert called == [("pytest", "-x", "-q", "tests")]
 
     called.clear()
-    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["pipelines/etl.py"])
+    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["tests/test_helpers.py"])
     monkeypatch.setattr(
         stop_tests, "run_project_tool", lambda _r, *a, **_kw: called.append(a) or FakeRun(0)
     )
@@ -225,17 +225,15 @@ def test_check_notebook_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     skel = ROOT / ".agents" / "skills" / "code" / "assets" / "skeleton.py"
     assert check_notebook.problems_in(skel.read_text(encoding="utf-8")) == []
 
-    # Classes, try/except, long notebooks, and local src/pipelines imports are permitted
+    # Classes, try/except, long notebooks, and local src imports are permitted
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "features.py").write_text("def f(): pass\n")
-    (tmp_path / "pipelines").mkdir()
-    (tmp_path / "pipelines" / "job.py").write_text("def run(): pass\n")
     monkeypatch.setattr(check_notebook, "ROOT", tmp_path)
 
     body = "\n".join(f"x_{i} = {i}" for i in range(250))
     clean = (
         "# %% [markdown]\n# # Title\n# %%\n# # %pip install -q pandas\n"
-        "# %%\nimport pandas as pd\nimport features\nimport job\nfrom src import helpers\n"
+        "# %%\nimport pandas as pd\nimport features\nfrom src import helpers\n"
         "class Foo:\n    pass\n"
         "def long_fn():\n" + "\n".join(f"    v_{i} = {i}" for i in range(25)) + "\n"
         "try:\n    x = 1\nexcept ValueError:\n    x = 2\n" + body + "\n"

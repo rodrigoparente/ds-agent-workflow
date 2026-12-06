@@ -16,7 +16,9 @@ Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`)
 1. **Inspect context & choose extend vs. new:**
    Read `specs/context.md` (if present), existing `specs/`, relevant outputs (`nb_summary.py` or `data/` logs), and lightweight `data/` profiles.
    - **Extend `<NN-name>` (default for follow-ups & fixes, even if `done`):** Adding or comparing models, features, metrics, slices, plots, or bug fixes on the same setup stays in `<NN-name>` (reopening it as `Status: draft`).
-   - **Start `<(NN+1)-name>`:** Only for the first initiative, a distinct phase/setup (e.g., EDA → modeling), or productionizing notebook work into `src/`/`pipelines/`/`apps/` (`Builds on: <NN-name>`).
+   - **Start `<(NN+1)-name>`:** Only for the first initiative, a distinct phase/setup (e.g., EDA → modeling), or productionizing notebook work into `src/` (`Builds on: <NN-name>`).
+   - **Closeout & `context.md` sync check:** When starting `<(NN+1)-name>` while a prior spec is still `Status: approved` (or was reopened and never re-closed) or `specs/context.md` looks stale relative to existing specs/code, ask whether that prior initiative is finished so we can mark it `Status: done` and refresh `specs/context.md` in place.
+   - **Bug fixes & anomalies (evidence first):** Before drafting a fix in `specs/<NN-name>.md`, trace the root cause using observed evidence (full traceback, `nb_summary.py`, `data/` profiling, or a quick read-only local Python probe)—never guess or patch symptoms. Record the confirmed root cause (`file:line` / observed data), minimal source fix, and one lightweight safeguard (inline `assert` for notebooks; one focused regression test for `src/`) in the spec; if 2–3 hypotheses fail or underlying data assumptions look broken, stop and surface the evidence to the user before drafting a fix.
 
 2. **Close narrow gaps:**
    If 1–2 concrete details are still missing (e.g., scope boundary, acceptance bar, key parameters), clarify them before drafting. Answering scoping questions **never** counts as approval to code.
