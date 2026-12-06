@@ -382,6 +382,22 @@ def test_presentation_deck_and_validation(
     import deck
     from pptx.oxml.ns import qn
 
+    assert deck.default_output_path(Path("docs/presentations/json/q4-review.json")) == Path(
+        "docs/presentations/q4-review.pptx"
+    )
+    assert deck.default_output_path(Path("docs/presentations/q4-review/slides.json")) == Path(
+        "docs/presentations/q4-review/q4-review.pptx"
+    )
+    assert deck.default_output_path(Path("custom/demo.json")) == Path("custom/demo.pptx")
+
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "x"\n')
+    fig = tmp_path / "docs" / "figures" / "01_roc.png"
+    fig.parent.mkdir(parents=True)
+    fig.write_bytes(b"png")
+    json_dir = tmp_path / "docs" / "presentations" / "json"
+    json_dir.mkdir(parents=True)
+    assert deck._resolve_image(json_dir, "docs/figures/01_roc.png") == fig
+
     example_path = ROOT / ".agents" / "skills" / "presentation" / "assets" / "example.json"
     spec = json.loads(example_path.read_text(encoding="utf-8"))
     deck.check(spec, example_path.parent)

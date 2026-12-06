@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build an executive blue-and-white deck from a JSON spec.
 
-Usage: uv run --no-sync python .agents/skills/presentation/scripts/deck.py slides.json [out.pptx]
+Usage: uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/json/<name>.json [out.pptx]
 Requires `python-pptx` (installed via `uv sync --extra docs`).
 
 The look lives here and nowhere else, so every deck looks the same.
@@ -139,6 +139,19 @@ def image(s, path, x, y, w, h):
     pic.top = Inches(y) + (Inches(h) - pic.height) // 2
 
 
+def _resolve_image(base: Path, rel: str) -> Path:
+    if (direct := base / rel).exists():
+        return direct
+    if (cwd_path := Path(rel)).exists():
+        return cwd_path
+    for parent in base.parents:
+        if (cand := parent / rel).exists():
+            return cand
+        if (parent / "pyproject.toml").exists():
+            break
+    return direct
+
+
 def images(s, items, x, y, w, h, base):
     if not items:
         return
@@ -151,7 +164,7 @@ def images(s, items, x, y, w, h, base):
         else:
             rel, cap = item["path"], item.get("caption", "")
         cx = x + i * (cw + gap)
-        image(s, base / rel, cx, y, cw, img_h)
+        image(s, _resolve_image(base, rel), cx, y, cw, img_h)
         if cap:
             textbox(s, cx, y + img_h + 0.08, cw, 0.4, cap, 14, MUTED, align=CENTER)
 
@@ -394,7 +407,9 @@ def code(s, spec_code, x, y, w, compact=False):
 
 
 RENDERERS = {
-    "image": lambda s, d, base: image(s, base / d["image"], LEFT, BODY_TOP, WIDTH, BODY_H),
+    "image": lambda s, d, base: image(
+        s, _resolve_image(base, d["image"]), LEFT, BODY_TOP, WIDTH, BODY_H
+    ),
     "images": lambda s, d, base: images(s, d["images"], LEFT, BODY_TOP, WIDTH, BODY_H, base),
     "bullets": lambda s, d, _b: bullets(s, d["bullets"], LEFT, BODY_TOP, WIDTH),
     "table": lambda s, d, _b: table(s, d["table"], LEFT, BODY_TOP, WIDTH),
@@ -412,7 +427,7 @@ RENDERERS = {
 def evidence(s, d, base):
     if "image" in d and "bullets" in d:
         bullets(s, d["bullets"], LEFT, BODY_TOP, 5.2, 22)
-        image(s, base / d["image"], LEFT + 5.6, BODY_TOP, WIDTH - 5.6, BODY_H)
+        image(s, _resolve_image(base, d["image"]), LEFT + 5.6, BODY_TOP, WIDTH - 5.6, BODY_H)
     elif "code" in d and "bullets" in d:
         code(s, d["code"], LEFT, BODY_TOP, 7.1, compact=True)
         bullets(s, d["bullets"], LEFT + 7.5, BODY_TOP, WIDTH - 7.5, size=20, space=14)
@@ -443,7 +458,7 @@ def _check_image_paths(name, d, base):
     paths = [d["image"]] if "image" in d else []
     paths += [it if isinstance(it, str) else it["path"] for it in d.get("images", [])]
     for rel in paths:
-        if not (base / rel).exists():
+        if not _resolve_image(base, rel).exists():
             print(f"WARNING {name}: missing image {rel}")
 
 
@@ -581,15 +596,19 @@ def build(spec, base):
     return prs
 
 
+def default_output_path(spec_path: Path) -> Path:
+    if spec_path.parent.name == "json":
+        return spec_path.parent.parent / f"{spec_path.stem}.pptx"
+    if spec_path.stem == "slides":
+        return spec_path.with_name(spec_path.parent.name + ".pptx")
+    return spec_path.with_suffix(".pptx")
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     spec_path = Path(sys.argv[1])
-    out = (
-        Path(sys.argv[2])
-        if len(sys.argv) > 2
-        else spec_path.with_name(spec_path.parent.name + ".pptx")
-    )
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else default_output_path(spec_path)
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     check(spec, spec_path.parent)
     build(spec, spec_path.parent).save(out)

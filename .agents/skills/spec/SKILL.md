@@ -37,6 +37,13 @@ Turns a chosen direction into a crisp, auditable contract (`specs/<NN-name>.md`)
    - Verify contracts, step order, failure modes, and `## Tasks & Verification` checkboxes match without contradiction.
    - *Optional fresh-eyes check (multi-file / complex specs only):* When a spec spans multiple files or components and a subagent tool is available, you may run one fast read-only subagent reading *only* the spec to flag places where an implementer would have to guess and a wrong guess would matter; fold answers in or add to `[OPEN]`.
 
+## Red Flags — STOP
+
+- Drafting a spec when the goal or approach is still open (should brainstorm first).
+- Leaving non-decisions (*"TBD"*, *"handle edge cases"*, *"appropriate validation"*) in a draft spec.
+- Proposing a bug fix without root-cause evidence from tracebacks, `nb_summary.py`, or `data/`.
+- Treating scoping answers as `Status: approved` and jumping straight to `code`.
+
 ## Exit Gate
 
 - Save new or revised specs as `Status: draft`.

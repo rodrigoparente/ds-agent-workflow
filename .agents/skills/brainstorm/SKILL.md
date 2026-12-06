@@ -32,8 +32,10 @@ Interactive discovery partner for DS, MLE, and DE work. Unstated assumptions sil
 - Offering a menu of options before knowing *why* the user wants this.
 - Silently filling in defaults without labeling them as your proposal.
 - Treating casual agreement (*"sounds good"*) as approval to draft a spec or write code.
+- Overwriting `specs/context.md` silently or wiping existing closeout facts/artifacts when saving an overview.
 
 ## Exit Gate
 
-- Write **no spec and no code** during `brainstorm`.
-- Ask in plain text whether the user wants to keep exploring, adjust an option, or lock in a direction for a spec, then **stop**.
+- Write **no numbered spec (`specs/<NN-name>.md`) and no code** during `brainstorm`.
+- Ask in plain text whether the user wants to keep exploring, adjust an option, lock in a direction for a spec, or—for project-level / multi-step brainstorms—save the high-level overview (architecture, 1-line-per-phase roadmap, observed `data/` facts, settled decisions & rejected options) into `specs/context.md`.
+- Only write `specs/context.md` when explicitly requested, updating in place so existing closeout facts/artifacts are preserved (each future `specs/<NN-name>.md` remains the source of truth for its phase), then **stop**.
