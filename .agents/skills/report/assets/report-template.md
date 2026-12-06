@@ -3,8 +3,8 @@
 Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or src/) · Date: YYYY-MM-DD
 
 ## TL;DR
-- **Summary:** ... (key finding, observation, or what was built)
-- **Key Takeaway:** ... (core number, pattern, or outcome)
+- **Summary:** ... (e.g., key finding, observation, or what was built)
+- **Key Takeaway:** ... (e.g., core number, pattern, or outcome)
 - **Recommendation / Next:** ... (what to do next or explore further)
 
 ## Setup

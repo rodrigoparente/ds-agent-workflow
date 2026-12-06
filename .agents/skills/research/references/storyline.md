@@ -1,10 +1,10 @@
 # Storyline guide
 
-The brief should read like a well-built explanation, not a pile of findings. Knowledge is constructed and situated: the reader starts from where they are and is walked, step by step, to what they asked about.
+The brief should read like a clear explanation, not a pile of findings. Start from where the reader is and walk them step by step to what they asked about.
 
 ## Structure
 
-Treat the outline below as a reference pattern—adapt the sections to the user's goal (for example, foundations -> mechanics -> open questions for a conceptual deep-dive; criteria -> trade-offs -> decision guidance for a tool/method comparison; or just the 3–4 sections needed for a `quick` brief). Keep the progression from context to specifics.
+Use the outline below as a starting pattern and adapt sections to the user's goal (e.g., foundations -> mechanics -> open questions for a concept deep-dive; criteria -> trade-offs -> recommendation for a comparison; or just 3–4 sections for a `quick` brief). Always move from broad context to specifics.
 
 ```
 # Title
@@ -38,7 +38,7 @@ Key reading path and search vocabulary.
 
 - Make each section's purpose clear up front and transition smoothly to the next.
 - Define a term at first use. Use concrete examples, numbers, or analogies for hard ideas.
-- Use a table or a small diagram when it clarifies (comparisons, pipelines), not as decoration.
+- Use a table or a small diagram when it clarifies (e.g., comparisons, pipelines), not as decoration.
 - Separate what the sources say (cited) from your own interpretation (say so).
 - If you state something from your own knowledge without a source, say so.
 - Be honest about uncertainty and disagreement between sources.

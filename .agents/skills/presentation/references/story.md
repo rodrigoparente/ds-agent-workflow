@@ -12,11 +12,11 @@ A deck is a story the audience can follow without reading ahead. Build it from t
 | Results | What did we find? | Lead with the strongest finding |
 | Conclusion | So what? | What it means, and what comes next if the user wants it |
 
-Adapt section names and count to the story. Each section divider carries a one-line subtitle: the question that section answers. On full decks, the TL;DR (right after the title) gives the whole story in 3–5 lines and the conclusion repeats it with the "so what", followed by a closing `thanks` slide; omit `agenda` and section dividers on short updates.
+Adapt section names and count to fit the story. Give each section divider a one-line subtitle: the question that section answers. For full decks, put a 3–5 line TL;DR right after the title, repeat the takeaway with the "so what" in the conclusion, and end with a `thanks` slide. Skip `agenda` and section dividers on short updates.
 
 ## One idea per slide
 
-- **Title = informative topic label:** State concisely *what the slide shows* (typically 2–6 words; 1 line preferred, 2 max)—neither forced commentary nor a vague generic word. Let the slide's evidence and presenter notes deliver the commentary.
+- **Title = clear topic label:** State *what the slide shows* in 2–6 words (1 line preferred, 2 max)—neither forced commentary nor a vague word. Let the evidence and presenter notes deliver the commentary.
   - Good: *"Application HTTP Statuses"*, *"Accuracy by Title Length"*, *"Multimodal Embedding Pipeline"*
   - Bad: *"Each status is triggered by a different condition"* (filler commentary) or *"Results"* (too vague)
 - **One piece of evidence** backs it: pick the single layout that shows the idea best (only `image` + `bullets` or a single `code` block + `bullets` may be combined).
@@ -34,7 +34,7 @@ Adapt section names and count to the story. Each section divider carries a one-l
 | `stats` | 2–4 headline KPIs (optional `delta` line per card) | Conversion, p95 latency, error rate with deltas |
 | `callout` | One hero verdict/metric card + 3–4 supporting bullets | `-42% query cost` headline + key caveats |
 | `bars` | Horizontal ranked comparison (max 8 bars, `highlight` winner) | Benchmark comparison across engines or models |
-| `compare` | 2–3 side-by-side cards (baseline vs. candidate, pros vs. cons) | Batch ETL vs. streaming; simple baseline vs. candidate |
+| `compare` | 2–3 side-by-side cards (e.g., baseline vs. candidate, pros vs. cons) | Batch ETL vs. streaming; simple baseline vs. candidate |
 | `table` | Exact cross-cuts across a few rows and columns | Metrics broken down by region, segment, or tier |
 | `flow` | A 3–5 step pipeline, architecture, or modeling process | Ingest -> validate -> transform -> publish |
 | `timeline` | 3–5 sequential iterations, milestones, or rollout phases | Prototype -> shadow run -> staged rollout -> cutover |
@@ -45,7 +45,7 @@ Adapt section names and count to the story. Each section divider carries a one-l
 **Layout selection guardrails:**
 - **Match slots to items:** Never cram 3 distinct models or techniques into a 2-column `compare`—use a 3-column `compare`, a 3-card `grid` (`3x1`), or 1 slide per technique when each needs explanation.
 - **Keep code readable:** Trim snippets to the 6–14 lines that matter and highlight only the 1–3 critical line numbers.
-- **Give datasets & concepts text context:** Use `image` + `bullets` (or a context/`stats` slide before the chart) when introducing a dataset, split, or unfamiliar concept; reserve bare `image` slides for self-explanatory charts whose takeaway is clear from the title alone.
+- **Give datasets & concepts text context:** Use `image` + `bullets` (or a context/`stats` slide before the chart) when introducing a dataset, split, or unfamiliar concept. Save bare `image` slides for self-explanatory charts whose message is clear from the title alone.
 
 ## Presenter notes
 
@@ -69,7 +69,7 @@ Reuse saved experiment figures whenever they carry the message better than text 
 See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `callout`, `stats`, `bars`, `table`, `grid`, `timeline`, `conclusion`, and `thanks`.
 
 - **Deck order:** Typical full order is `title` → `[tldr]` → `[agenda]` → (`[section]` → content slides) × N → `conclusion` → `thanks` (keep `tldr`/`agenda`/`section` optional for short decks).
-- **Section titles:** Do not prefix section titles with numbers (`1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
+- **Section titles:** Do not prefix section titles with numbers (e.g., `1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
 - **Localization:** For non-English decks, override `title` on `tldr`, `agenda`, `conclusion`, and `thanks` (e.g., `"Obrigado"`).
 
 Additional/optional fields:

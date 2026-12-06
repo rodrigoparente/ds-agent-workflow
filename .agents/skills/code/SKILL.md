@@ -5,45 +5,53 @@ description: "Use when asked to implement, update, or fix code in notebooks/, sr
 
 # Code
 
-Implements an approved spec (`specs/<NN-name>.md`) into clean, simple, auditable code (Python by default, or the language specified in the spec) following `AGENTS.md`.
+Implements an approved spec (`specs/<NN-name>.md`) as clean, simple, verifiable code (Python by default, or the language set in the spec) following `AGENTS.md`.
 
 ## Precondition
 
-- Confirm **prior explicit user approval** for `specs/<NN-name>.md` covering this request (if the user explicitly approved a `Status: draft` spec, update it to `Status: approved` before editing code).
-- If no approved spec exists—or the request changes scope, contracts, or parameters not yet approved (or reopens a `Status: done` spec)—stop and ask the user to draft or extend the spec first. Clear implementation defects violating an already-`approved` spec are in scope. Never draft/revise a spec and implement code in the same turn.
+- Confirm the user has already **explicitly approved** `specs/<NN-name>.md` for this work. If they just approved a `Status: draft` spec in chat, update it to `Status: approved` before editing code.
+- Stop and ask to draft or update the spec first if:
+  - no approved spec exists,
+  - the request changes unapproved scope, contracts, or parameters, or
+  - it reopens a `Status: done` spec.
+- Clear bugs that violate an approved spec are in scope. Never draft or revise a spec and write code in the same turn.
 
 ## Process
 
 1. **Load full context:**
-   Read `specs/context.md` (if present), `specs/<NN-name>.md`, existing target files, and prior outputs (`nb_summary.py` or `data/` logs) when iterating.
+   Read `specs/context.md` (if present), `specs/<NN-name>.md`, existing target files, and prior outputs (e.g., `nb_summary.py` or `data/` logs) when iterating.
 
-2. **Implement clean, auditable code:**
-   - **Simplicity & scope:** Write flat, direct, readable code strictly within spec scope—no speculative abstractions, extra config layers, or unrequested flags. Classes and targeted error handling at I/O or API boundaries are fine when clearer; never use silent `except Exception: pass`.
-   - **Auditability & fail-fast checks:** Centralize config, random seeds (when used), and `ROOT`-anchored paths (`DATA`, `MODELS`, `FIGURES`) at the top—never scatter magic numbers or bare relative paths. Add fail-fast checks (`assert` or explicit validation) for the spec's invariants and `## Failure Modes & Edge Cases`. When saving figures, write to `FIGURES / f"{NAME}_<what>.png"` with clear titles/labels (for matplotlib, save before `plt.show()` with `dpi=150, bbox_inches="tight"`).
-   - **Repo roles & dependencies (Python default; adapt tooling for other languages per spec):**
-     - *Notebooks (`notebooks/py/<NN-name>.py`):* Start from `assets/skeleton.py` and keep experiment code self-contained top-to-bottom (extract to `src/` only when reused across 2+ files or explicitly productionizing).
-     - *`src/`:* Put reusable, importable logic in clean modules (e.g., `src/features.py`); keep runnable scripts, pipelines, or apps (e.g., `src/train.py`, `src/app.py`) thin by importing from them.
-     - *Dependencies:* Install Python third-party packages already approved in `specs/<NN-name>.md` via `uv add <pkg>` (if network is blocked/sandboxed, hand off `uv add <pkg>` to the user instead of editing `pyproject.toml` manually), and list notebook imports in cell 1 (`# # %pip install -q ...`).
-   - **Pragmatic testing (high signal, low volume):**
-     - *Notebooks:* Use inline fail-fast `assert`s and `check_notebook.py`—do **not** add unit tests for notebook experiments.
-     - *`src/`:* Add only a few focused contract/smoke tests in `tests/test_<name>.py` covering core logic, pinned failure modes, or API contracts (plus one regression test for non-trivial bug fixes)—no TDD ritual or trivial/mock-heavy tests. Use tiny hand-checked fixtures with independently derived expected values (never compute `expected` with the transform under test).
-   - **Spec immutability & judgment calls:** Edit `specs/<NN-name>.md` **only** to set `Status: approved` (when explicitly approved by the user) and check off completed `- [x]` items. If implementation hits a real spec, contract, or parameter mismatch, **stop** and ask the user to revise `specs/<NN-name>.md` first. For non-trivial implementation choices not pinned by the spec, leave the spec untouched and list them (with their cost if wrong) at handoff.
+2. **Implement clean, readable code:**
+   - **Keep it simple and in scope:** Write flat, direct code strictly within spec scope—no speculative abstractions, extra config layers, or unrequested flags. Use classes or targeted error handling at I/O and API boundaries when clearer, and never swallow errors with `except Exception: pass`.
+   - **Clear setup & fail-fast checks:** Put config, random seeds (when used), and `ROOT`-anchored paths (`DATA`, `MODELS`, `FIGURES`) at the top—no scattered magic numbers or bare relative paths. Add `assert` or explicit validation checks for the spec's invariants and `## Failure Modes & Edge Cases`. Save figures to `FIGURES / f"{NAME}_<what>.png"` with clear titles and labels (for matplotlib, save before `plt.show()` with `dpi=150, bbox_inches="tight"`).
+   - **Repo roles & packages** (Python default; adapt tooling if the spec uses another language):
+     - *Notebooks (`notebooks/py/<NN-name>.py`):* Start from `assets/skeleton.py` and keep experiment code self-contained top-to-bottom. Extract to `src/` only when reused across 2+ files or explicitly productionizing.
+     - *`src/`:* Put reusable, importable logic in clean modules (e.g., `src/features.py`), and keep runnable scripts, pipelines, or apps (e.g., `src/train.py`, `src/app.py`) thin by importing from them.
+     - *Packages:* Install Python packages already approved in `specs/<NN-name>.md` with `uv add <pkg>`. If network access is blocked or sandboxed, hand off `uv add <pkg>` to the user instead of editing `pyproject.toml` by hand. List notebook imports in cell 1 (`# # %pip install -q ...`).
+   - **Focused testing (high signal, low volume):**
+     - *Notebooks:* Use inline fail-fast `assert`s and `check_notebook.py`. Do **not** add unit tests for notebook experiments.
+     - *`src/`:* Write a few focused contract or smoke tests in `tests/test_<name>.py` covering core logic, listed failure modes, or API contracts (plus one regression test for non-trivial bug fixes). Skip trivial or mock-heavy tests. Use tiny hand-checked fixtures with independently worked-out expected values—never compute `expected` using the code under test.
+   - **Keep the spec fixed & flag judgment calls:** Edit `specs/<NN-name>.md` **only** to set `Status: approved` (on explicit user approval) and check off completed `- [x]` tasks. If you hit a real spec, contract, or parameter mismatch, **stop** and ask the user to revise `specs/<NN-name>.md` first. For non-trivial implementation choices the spec left open, leave the spec untouched and list them (with their cost if wrong) at handoff.
 
-3. **Check & audit (never execute entrypoints):**
-   - **Fresh verification after final edit:** For Python, run `uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (notebooks), `uv run --no-sync ruff check`, and the **full** `uv run --no-sync pytest` suite (when `tests/` exists), reading complete output (for other languages, run the static/test checks specified in the spec).
-   - **3-strikes stop:** Trace root causes before editing; if 2–3 targeted fixes fail, stop and surface the issue to the user rather than guessing.
-   - **Final diff audit:** Check off completed `- [x]` items in `specs/<NN-name>.md` and audit the diff against spec contracts/failure modes, DS/DE/MLE traps (leakage, join fan-out/grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew), and YAGNI/simplicity. For multi-file or higher-stakes changes (when a read-only subagent tool is available), you may run one fresh read-only subagent reading *only* `specs/<NN-name>.md` and the diff to flag contract drift or DS/DE/MLE traps.
+3. **Check & review (never run entrypoints):**
+   - **Fresh checks after the final edit:** For Python, run:
+     - `uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (notebooks),
+     - `uv run --no-sync ruff check`, and
+     - the **full** `uv run --no-sync pytest` suite (when `tests/` exists).
+     Read the full output. For other languages, run the static and test checks listed in the spec.
+   - **3-strikes stop:** Trace root causes before editing. If 2–3 targeted fixes fail, stop and share the issue with the user instead of guessing.
+   - **Final diff review:** Check off completed `- [x]` items in `specs/<NN-name>.md`. Review your diff against the spec's contracts and failure modes, common DS/DE/MLE traps (e.g., leakage, join fan-out, row-grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew), and simplicity. For multi-file or higher-stakes changes, if a read-only subagent tool is available, you can run one fresh read-only subagent reading *only* `specs/<NN-name>.md` and the diff to flag mismatches or traps.
 
 ## Red Flags — STOP
 
-- Skipping fresh checks after a "one-line tweak."
-- Editing `specs/<NN-name>.md` (beyond `Status: approved` on explicit approval and `- [x]` checkboxes) instead of stopping on a spec mismatch.
-- Writing unit-test suites for notebooks or trivial/mock-heavy tests for `src/`.
-- Making non-trivial judgment calls silently without listing them at handoff.
+- Skipping fresh checks after a "one-line tweak".
+- Editing `specs/<NN-name>.md` (beyond `Status: approved` and `- [x]` checkboxes) instead of stopping on a spec mismatch.
+- Writing unit-test suites for notebooks, or trivial/mock-heavy tests for `src/`.
+- Making non-trivial judgment calls silently instead of listing them at handoff.
 
 ## Exit Gate
 
-Respond in plain text with these three parts in order, then **stop**:
-1. **Changes & judgment calls:** Concise summary of files changed, plus any non-trivial judgment calls (and their cost if wrong).
+Reply in plain text with these three parts in order, then **stop**:
+1. **Changes & judgment calls:** Short summary of changed files, plus any non-trivial judgment calls (and their cost if wrong).
 2. **Verification:** Exact commands run after the final edit and their observed results.
-3. **Run command:** Exact command for the user (`uv run jupyter lab`, `uv run python ...`, `uv run streamlit run ...`, or `uv run uvicorn ...`, prefixed with `uv add <pkg> && ` if approved packages could not be installed here).
+3. **Run command:** Exact command for the user (e.g., `uv run jupyter lab`, `uv run python ...`, `uv run streamlit run ...`, or `uv run uvicorn ...`; prefix with `uv add <pkg> && ` if approved packages could not be installed here).
