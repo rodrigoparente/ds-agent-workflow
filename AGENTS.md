@@ -5,22 +5,22 @@
 Core lifecycle: **Brainstorm → Spec ↔ Code → Run** (`.agents/skills/`).
 Optional add-on skills: `report` (`docs/reports/<NN-name>.md`), `research` (`docs/research/<name>.md`), `presentation` (`docs/presentations/<name>.pptx`).
 
-- **Skill routing (invoke before acting):** Before replying, asking questions, or exploring files, match the user's request to a skill—even if they don't name it. Skip this only for simple read-only Q&A or brief chat closeouts. If a `Skill` tool is available, call it by name (never `Read` or shell on `SKILL.md`); otherwise read `.agents/skills/<name>/SKILL.md`. Once loaded, start with one short line: `Using <skill> — <purpose>.`
+- **Skill routing (invoke before acting):** Before replying, asking questions, or exploring files, match the user's request to a skill—even if they don't name it. Skip this only for simple read-only Q&A, brief chat replies, or explicit spec status updates (approving or closing out a spec). If a `Skill` tool is available, call it by name (never `Read` or shell on `SKILL.md`); otherwise read `.agents/skills/<name>/SKILL.md`. Once loaded, start with one short line: `Using <skill> — <purpose>.`
   - Understand the project, explore ideas, plan improvements, or decide what/how to build → `brainstorm`
   - Define, extend, or revise a concrete plan or contract (including bug fixes) before coding → `spec`
-  - Implement or update code for an already-approved spec (`Status: approved`) → `code`
-  - Summarize observed outputs, share findings, or close out a run → `report`
+  - Implement or update code for an approved spec (`Status: approved`, or just approved in chat) → `code`
+  - Summarize observed outputs or write up findings → `report`
   - Learn about or compare external concepts, methods, or tools (outside this repo) → `research`
   - Build slides, a deck, or a talk → `presentation`
 - **One stage per turn (hard stop):** Finish only the active skill's deliverable, summarize it in plain text, and stop. Never auto-advance or chain skills until the user asks for the next step.
-- **Strict spec gate:** Never write or edit project code before `specs/<NN-name>.md` has `Status: approved` from explicit user approval. (When the user explicitly approves a `Status: draft` spec in chat, update it to `Status: approved`.) Clear bugs that violate an approved spec can be fixed directly in `code`. Follow-ups, contract or parameter changes, and fixes after `Status: done` must update the spec in place (backed by root-cause evidence for bugs) and get approval again.
+- **Strict spec gate:** Never write or edit project code before `specs/<NN-name>.md` has `Status: approved` from explicit user approval. Approval handling: (1) approval only (*"Approved"*) → update `Status: draft` → `Status: approved` and stop; (2) approval + implement (with no `[OPEN]` items or requested spec edits) → `code` sets `Status: approved` first, then implements; (3) approval + edits or `[OPEN]` answers → `spec` updates the spec as `Status: draft` and stops for approval. Clear bugs that violate an approved spec can be fixed directly in `code`. Follow-ups, contract/parameter changes, and post-`done` fixes must update the spec in place (resetting `Status: approved` or `Status: done` → `Status: draft`, backed by root-cause evidence for bugs) and get approval again.
 - **Clarify before producing:** If the goal, scope, or mode is unstated, ask instead of silently assuming defaults. Use structured questions (recommended option first) for open choices, and plain text for confirmations or approvals.
 - **Honesty & evidence:**
   - *Evidence before claims:* Never claim checks pass, a bug is fixed, or a metric holds without fresh output from this turn. Avoid unsupported claims (e.g., *"should pass"*, *"looks good"*) or numbers from memory.
   - *Technical honesty over flattery:* Skip empty praise (e.g., *"You're absolutely right!"*, *"Great point!"*). Check assumptions and suggestions against the code and `data/`, and push back with technical reasons when something conflicts with the spec, the data, or simplicity.
 - **Project context & closeout (`specs/context.md`):** Keep `specs/context.md` as a short snapshot of the *current* state, not a history log. Include four short sections: *Project & Current State* (add a 1-line-per-phase roadmap for multi-step work), *Data & Inputs*, *Settled Rules & Decisions*, and *Shared Code & Artifacts*.
   - Create or update it when the user asks after a project-level `brainstorm`.
-  - Refresh it—and mark `specs/<NN-name>.md` as `Status: done`—when the user confirms an initiative is finished (e.g., via `report`, in chat, or before starting the next spec).
+  - Close out an initiative once the user confirms it is finished (in chat, via `report`, or before starting the next spec): inspect observed outputs if summarizing outcomes, check off `- [x] End-to-end run (user)` (when run), set `Status: done` in `specs/<NN-name>.md`, and refresh `specs/context.md` in place. Delete discarded unbuilt `draft` specs; mark dropped `approved` experiments `Status: done` and note why in `specs/context.md`.
   - For any active initiative, `specs/<NN-name>.md` is always the source of truth.
 
 **Red Flags — STOP:**

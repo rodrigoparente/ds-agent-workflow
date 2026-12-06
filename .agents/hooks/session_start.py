@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SessionStart hook: ensures nbstripout is installed and warns if workspace tools are missing."""
+"""SessionStart hook: ensures nbstripout is installed, checks tools, and lists open specs."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from common import (  # noqa: E402
     emit_session_start,
     find_project_tool,
     git_stdout,
+    open_spec_summaries,
     parse_payload,
     run_project_tool,
 )
@@ -52,7 +53,10 @@ def _toolchain_warnings(root: Path) -> list[str]:
 def main() -> None:
     ctx = parse_payload()
     ensure_nbstripout_installed(ctx.root)
-    emit_session_start(ctx, "\n".join(_toolchain_warnings(ctx.root)))
+    messages = _toolchain_warnings(ctx.root)
+    if open_specs := open_spec_summaries(ctx.root):
+        messages.append(f"Open specs: {', '.join(open_specs)}")
+    emit_session_start(ctx, "\n".join(messages))
 
 
 if __name__ == "__main__":

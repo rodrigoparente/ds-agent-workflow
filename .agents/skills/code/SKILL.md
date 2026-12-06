@@ -1,6 +1,6 @@
 ---
 name: code
-description: "Use when asked to implement, update, or fix code in notebooks/, src/, or tests/ for a spec that already has explicit prior approval (Status: approved)."
+description: "Use when asked to implement, update, or fix code in notebooks/, src/, or tests/ for a spec with explicit user approval (Status: approved, or just approved in chat with no open edits)."
 ---
 
 # Code
@@ -9,8 +9,8 @@ Implements an approved spec (`specs/<NN-name>.md`) as clean, simple, verifiable 
 
 ## Precondition
 
-- Confirm `specs/<NN-name>.md` has `Status: approved` covering this work (update `draft` → `approved` if the user just approved it in chat; clear bugs violating an approved spec are in scope).
-- Stop and ask to draft or update the spec first if no approved spec exists, scope/contracts/parameters changed, or the spec is `Status: done`. Never edit a spec and write code in the same turn.
+- Confirm `specs/<NN-name>.md` has `Status: approved` covering this work (if the user just explicitly approved a `Status: draft` spec and asked to implement it—with no `[OPEN]` items or requested spec edits—update `draft` → `approved` first; clear bugs violating an approved spec are in scope).
+- Stop and ask to draft or update the spec first if no approved spec exists, `[OPEN]` items or spec edits were requested, scope/contracts/parameters changed, or the spec is `Status: done`. Never revise a spec's scope, contracts, or parameters and write code in the same turn.
 
 ## Process
 

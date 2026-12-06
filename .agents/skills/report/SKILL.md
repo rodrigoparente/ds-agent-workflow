@@ -1,6 +1,6 @@
 ---
 name: report
-description: "Use when asked to summarize observed run outputs, analyze executed results, write up findings, or close out a completed initiative."
+description: "Use when asked to summarize observed run outputs, analyze executed results, or write up findings (and optionally close out the initiative once confirmed)."
 ---
 
 # Report
@@ -42,5 +42,5 @@ Turns observed notebook, pipeline, or module outputs into a short, verified, dec
 
 ## Exit Gate
 
-- Only when the user confirms the initiative is complete, set `specs/<NN-name>.md` to `Status: done` and create or refresh `specs/context.md` in place (dropping outdated details). For interim reports or missed targets, leave spec status unchanged and ask whether to iterate or close out.
+- Only when the user confirms the initiative is complete, check off `- [x] End-to-end run (user)` (when run), set `specs/<NN-name>.md` to `Status: done`, and create or refresh `specs/context.md` in place (dropping outdated details). For interim reports or missed targets, leave spec status unchanged and ask whether to iterate or close out.
 - Share the TL;DR, key observations, and link to `docs/reports/<NN-name>.md` in plain text, mention that `.docx` export is available on request, and **stop**.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PostToolUse hook: formats/lints edited Python files and syncs Jupytext notebooks."""
+"""PostToolUse hook: formats/lints edited Python files, syncs notebooks, and checks specs."""
 
 from __future__ import annotations
 
@@ -12,20 +12,29 @@ from common import (  # noqa: E402
     HookContext,
     emit_post_tool_feedback,
     find_project_tool,
+    is_numbered_spec_rel,
     parse_payload,
     run_ruff,
+    validate_spec_text,
 )
 
 
 def check_edited_file(ctx: HookContext) -> str:
-    """Run static checks on an edited Python file and return error output (or empty string)."""
+    """Run static checks on edited Python or spec files and return error output."""
     if ctx.tool_error:
         return ""
     rel = ctx.rel_path()
-    if not rel or not rel.endswith(".py"):
+    if not rel:
         return ""
     target = ctx.root / rel
     if not target.exists():
+        return ""
+
+    if is_numbered_spec_rel(rel):
+        errs = validate_spec_text(target.read_text(encoding="utf-8"), rel)
+        return "Spec validation failed:\n" + "\n".join(f"- {e}" for e in errs) if errs else ""
+
+    if not rel.endswith(".py"):
         return ""
 
     if rel.startswith("notebooks/py/"):

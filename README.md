@@ -73,11 +73,11 @@ Skills live in `.agents/skills/` (linked at `.claude/skills`); full agent rules 
 | Stage | Skill | Deliverable | Owner |
 |---|---|---|---|
 | **1. Brainstorm** | `brainstorm` | Multi-turn discovery grounded in `data/`, clarified decisions, 2–3 compared approaches | Collaborative |
-| **2. Spec** | `spec` | Auditable `specs/<NN-name>.md` (`draft` → `approved`) | Collaborative |
+| **2. Spec** | `spec` | Auditable `specs/<NN-name>.md` (`draft`, approved explicitly by user) | Collaborative |
 | **3. Code** | `code` | Simple, auditable `notebooks/py/<NN-name>.py` ↔ `.ipynb`, `src/`, `tests/` | Agent |
 | **4. Run** | *User executes* | Full runs in `notebooks/`, `src/`, `models/`, `data/` | **User** |
 
-Closeout (`Status: done` and `specs/context.md` refresh) is handled by the agent once you confirm an initiative is complete (via `report`, in chat, or before starting the next spec).
+Approval (`draft` → `approved`) and closeout (`Status: done`, verification checkbox, and `specs/context.md` refresh) are handled once you explicitly confirm (in chat, via `report`, or before starting the next spec).
 
 ### Optional Add-On Skills
 
@@ -92,6 +92,6 @@ Closeout (`Status: done` and `specs/context.md` refresh) is handled by the agent
 ## Lifecycle Hooks & Permissions
 
 - **`pre_tool.py` (`PreToolUse` in Antigravity) & `.claude/settings.json` (Claude Code / Cursor):** Block direct `Read`/`Edit` access to `.env*` (except `.env.example`/`.env.template`), `~/.ssh/**`, and raw `notebooks/**/*.ipynb`.
-- **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` edits (`ruff check --fix`, `ruff format`, `# # %pip` + `importlib.metadata` package checks, `ROOT`-anchored path checks, first-cell markdown header, `.ipynb` sync) and `ruff check --fix` + `ruff format` on all other `.py` edits, surfacing failures immediately in both Claude Code and Antigravity.
+- **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` edits (`ruff check --fix`, `ruff format`, `# # %pip` + `importlib.metadata` package checks, `ROOT`-anchored path checks, first-cell markdown header, `.ipynb` sync), `ruff check --fix` + `ruff format` on all other `.py` edits, and `Status:` / `[OPEN]` validation on `specs/<NN-name>.md` edits, surfacing failures immediately in both Claude Code and Antigravity.
 - **`stop_check.py` (`Stop`):** Runs `pytest -x -q` before finishing when Python files under `src/` or `tests/` changed.
-- **`session_start.py` (`SessionStart`):** Installs the `nbstripout` Git filter if missing and warns if workspace tooling (`ruff`, `jupytext`, `pytest`, `nbstripout`) is not installed.
+- **`session_start.py` (`SessionStart`):** Installs the `nbstripout` Git filter if missing, warns if workspace tooling (`ruff`, `jupytext`, `pytest`, `nbstripout`) is not installed, and reports any open specs (`draft` / `approved`) in `specs/`.
