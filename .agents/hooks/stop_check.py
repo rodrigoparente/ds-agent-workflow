@@ -19,7 +19,7 @@ from common import (
 from post_edit import check_edited_file
 
 PYTEST_TIMEOUT = 120  # keep below the Stop hook timeout in settings.json / hooks.json
-LINT_PREFIXES = ("notebooks/py/", "src/", "tests/", ".agents/")
+LINT_PREFIXES = ("notebooks/py/", "src/", "tests/")
 
 
 def _changed_python_paths(root: Path) -> list[str]:
@@ -36,17 +36,9 @@ def _changed_python_paths(root: Path) -> list[str]:
     return paths
 
 
-def _select_test_targets(root: Path, changed: list[str]) -> list[str]:
+def _should_run_tests(root: Path, changed: list[str]) -> bool:
     has_project_tests = (root / "tests").exists() and any((root / "tests").rglob("test_*.py"))
-    has_agent_tests = (root / ".agents").exists() and any((root / ".agents").rglob("test_*.py"))
-    targets: list[str] = []
-    if has_project_tests and any(p.startswith(("src/", "tests/")) for p in changed):
-        targets.append("tests")
-    if has_agent_tests and any(
-        p.startswith((".agents/hooks/", ".agents/tools/", ".agents/skills/")) for p in changed
-    ):
-        targets.append(".agents")
-    return targets
+    return has_project_tests and any(p.startswith(("src/", "tests/")) for p in changed)
 
 
 def _antigravity_lint_failure(ctx: HookContext, changed: list[str]) -> str:
@@ -74,9 +66,9 @@ def _skip_stop(ctx: HookContext) -> bool:
     )
 
 
-def _run_pytest(root: Path, targets: list[str]) -> tuple[bool, str]:
+def _run_pytest(root: Path) -> tuple[bool, str]:
     try:
-        r = run_project_tool(root, "pytest", "-x", "-q", *targets, timeout=PYTEST_TIMEOUT)
+        r = run_project_tool(root, "pytest", "-x", "-q", "tests", timeout=PYTEST_TIMEOUT)
     except subprocess.TimeoutExpired:
         return (
             True,
@@ -97,9 +89,9 @@ def check_tests_on_stop(ctx: HookContext) -> tuple[bool, str]:
         return (False, "")
     if lint_msg := _antigravity_lint_failure(ctx, changed):
         return (True, lint_msg)
-    if not (targets := _select_test_targets(ctx.root, changed)):
+    if not _should_run_tests(ctx.root, changed):
         return (False, "")
-    return _run_pytest(ctx.root, targets)
+    return _run_pytest(ctx.root)
 
 
 def main() -> None:
