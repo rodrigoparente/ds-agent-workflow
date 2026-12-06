@@ -9,12 +9,8 @@ Implements an approved spec (`specs/<NN-name>.md`) as clean, simple, verifiable 
 
 ## Precondition
 
-- Confirm the user has already **explicitly approved** `specs/<NN-name>.md` for this work. If they just approved a `Status: draft` spec in chat, update it to `Status: approved` before editing code.
-- Stop and ask to draft or update the spec first if:
-  - no approved spec exists,
-  - the request changes unapproved scope, contracts, or parameters, or
-  - it reopens a `Status: done` spec.
-- Clear bugs that violate an approved spec are in scope. Never draft or revise a spec and write code in the same turn.
+- Confirm `specs/<NN-name>.md` has `Status: approved` covering this work (update `draft` → `approved` if the user just approved it in chat; clear bugs violating an approved spec are in scope).
+- Stop and ask to draft or update the spec first if no approved spec exists, scope/contracts/parameters changed, or the spec is `Status: done`. Never edit a spec and write code in the same turn.
 
 ## Process
 
@@ -27,7 +23,7 @@ Implements an approved spec (`specs/<NN-name>.md`) as clean, simple, verifiable 
    - **Repo roles & packages** (Python default; adapt tooling if the spec uses another language):
      - *Notebooks (`notebooks/py/<NN-name>.py`):* Start from `assets/skeleton.py` and keep experiment code self-contained top-to-bottom. Extract to `src/` only when reused across 2+ files or explicitly productionizing.
      - *`src/`:* Put reusable, importable logic in clean modules (e.g., `src/features.py`), and keep runnable scripts, pipelines, or apps (e.g., `src/train.py`, `src/app.py`) thin by importing from them.
-     - *Packages:* Install Python packages already approved in `specs/<NN-name>.md` with `uv add <pkg>`. If network access is blocked or sandboxed, hand off `uv add <pkg>` to the user instead of editing `pyproject.toml` by hand. List notebook imports in cell 1 (`# # %pip install -q ...`).
+     - *Packages:* Install spec-approved Python packages with `uv add <pkg>` (if blocked, hand off the command—never edit `pyproject.toml` by hand). List notebook imports in cell 1 (`# # %pip install -q ...`).
    - **Focused testing (high signal, low volume):**
      - *Notebooks:* Use inline fail-fast `assert`s and `check_notebook.py`. Do **not** add unit tests for notebook experiments.
      - *`src/`:* Write a few focused contract or smoke tests in `tests/test_<name>.py` covering core logic, listed failure modes, or API contracts (plus one regression test for non-trivial bug fixes). Skip trivial or mock-heavy tests. Use tiny hand-checked fixtures with independently worked-out expected values—never compute `expected` using the code under test.

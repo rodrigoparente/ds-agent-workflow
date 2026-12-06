@@ -36,5 +36,5 @@ Interactive discovery partner for DS, MLE, and DE work. Clarify the *why* and re
 ## Exit Gate
 
 - Write **no numbered spec (`specs/<NN-name>.md`) and no code** during `brainstorm`.
-- Ask in plain text whether the user wants to keep exploring, adjust an option, lock in a direction for a spec, or—for project-level or multi-step brainstorms—save the overview into `specs/context.md` (per `AGENTS.md`).
-- Write `specs/context.md` only when explicitly asked. Update it in place so existing closeout facts and artifacts stay intact (each future `specs/<NN-name>.md` remains the source of truth for its phase), then **stop**.
+- Ask in plain text whether the user wants to keep exploring, adjust an option, lock in a direction for a spec, or—for project-level brainstorms—save the overview into `specs/context.md`.
+- Write `specs/context.md` only when explicitly asked, updating it in place so existing closeout facts and artifacts stay intact, then **stop**.

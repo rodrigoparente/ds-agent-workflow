@@ -15,22 +15,20 @@ Turns a chosen direction into a clear, verifiable contract (`specs/<NN-name>.md`
 
 1. **Inspect context & choose extend vs. new:**
    Read `specs/context.md` (if present), existing `specs/`, relevant outputs (e.g., `nb_summary.py` or `data/` logs), and lightweight `data/` checks.
-   - **Extend `<NN-name>` in place** (follow-ups, contract/parameter changes, or fixes after `done`): Edit affected sections directly so the spec stays a compact snapshot of the current plan—never append a changelog. Add only new `- [ ]` tasks. For bug fixes, note the root cause and safeguard under `## Failure Modes & Edge Cases` or `## Decisions & Open Questions`, and set `Status: done` back to `Status: draft`. Clear bugs that violate an approved spec go straight to `code`.
+   - **Extend `<NN-name>` in place** (e.g., follow-ups, contract/parameter changes, or fixes after `done`): Edit affected sections directly—never append a changelog—and add only new `- [ ]` tasks. For bug fixes, note the root cause and safeguard under `## Failure Modes & Edge Cases` or `## Decisions & Open Questions` and reopen `Status: done` as `Status: draft`. (Clear bugs violating an approved spec go straight to `code`.)
    - **Start `<(NN+1)-name>`:** Use a new spec only for the first initiative, a distinct phase (e.g., EDA → modeling), or moving notebook work into `src/` (`Builds on: <NN-name>`).
-   - **Closeout & `context.md` check:** Before starting `<(NN+1)-name>`, if a prior spec is still `Status: approved` (or was reopened) or `specs/context.md` looks stale, ask whether that prior work is done so we can mark it `Status: done` and refresh `specs/context.md` in place.
+   - **Closeout check:** Before starting `<(NN+1)-name>`, if a prior spec is still open or `specs/context.md` looks stale, ask whether that work is done so we can mark it `Status: done` and refresh `specs/context.md` in place.
    - **Bug fixes & anomalies (evidence first):** Trace the root cause before drafting a fix—use full tracebacks, `nb_summary.py`, `data/` checks, or a quick read-only Python probe. Never guess or patch symptoms. Record three things in the spec: the confirmed root cause (`file:line` or observed data), the minimal fix, and one small safeguard (an inline `assert` for notebooks, or one regression test for `src/`). If 2–3 hypotheses fail or core data assumptions look broken, stop and share the evidence before drafting a fix.
 
 2. **Close small gaps:**
    If 1–2 concrete details are still missing (e.g., scope boundary, acceptance bar, key parameters), ask before drafting. Answers to scoping questions **never** count as approval to code.
 
 3. **Draft or update `specs/<NN-name>.md`:**
-   Start from `assets/spec-template.md`, keep only the specialized block(s) that apply, and delete the rest. Make the contract clear and testable:
-   - **Goal & success bar:** Exact objective or hypothesis and how success is judged (e.g., baseline to beat, checks, or deliverables) *before* coding.
-   - **Inputs, outputs & packages:** Inputs, expected outputs/artifacts, any new third-party packages to install via `uv add`, and key rules (e.g., schema, row grain, join keys, write/idempotency behavior, or API format).
-   - **Step order & invariants:** Exact step sequence where order matters, plus rules that must hold (e.g., leakage boundaries, split order, join fan-out, idempotent writes, train/serving parity).
-   - **Failure modes & edge cases:** Under `## Failure Modes & Edge Cases`, list the top 3–5 bad real-world inputs or conditions (e.g., empty partition, all-NaN column, duplicate join key, unseen category at scoring, single-class fold, malformed API input), the expected behavior, and a lightweight check (`assert` or focused test).
-   - **Scope, layout & defaults:** Clear `Out of scope` boundaries, any justified exception to the `AGENTS.md` layout, and any defaults you proposed under `Assumed / proposed:` in `## Decisions & Open Questions`.
-   - **Verifiable tasks:** Concrete `- [ ]` items under `## Tasks & Verification` naming target files/modules and checks.
+   Fill in `assets/spec-template.md` so the contract is concrete and verifiable before coding:
+   - Keep only the specialized block(s) that apply and delete the rest.
+   - Pin the top 3–5 failure modes in `## Failure Modes & Edge Cases` with expected behavior and a lightweight check (`assert` or focused test).
+   - Record any layout exceptions from `AGENTS.md` and any agent-proposed defaults under `Assumed / proposed:` in `## Decisions & Open Questions`.
+   - Keep `## Tasks & Verification` checkboxes concrete, naming target files/modules and checks.
 
 4. **Self-review before handing off:**
    - Replace vague placeholders (e.g., *"TBD"*, *"handle edge cases"*, *"appropriate validation"*, *"tune model"*) with concrete choices or mark them `[OPEN]`.

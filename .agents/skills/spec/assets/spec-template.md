@@ -11,12 +11,12 @@ Research: docs/research/<name>.md (optional, delete if none)
 - **Out of scope:** Explicit boundaries to prevent scope creep and over-engineering.
 
 ## Data & Contracts
-- **Inputs:** Sources, files, tables, or interfaces consumed and key rules (e.g., schema, row grain, filters, target).
+- **Inputs:** Sources, files, tables, or interfaces consumed and key rules (e.g., schema, row grain, join keys, filters, target).
 - **Outputs / Artifacts:** Exact files, tables, models, endpoints, or figures produced and their contract (e.g., schema, format, write behavior).
 - **Packages / Dependencies:** New third-party packages to install via `uv add` (or `none`).
 
 ## Approach & Execution Order
-Ordered steps (state *what* happens *when*, key parameters, and any rules that must hold):
+Ordered steps (state *what* happens *when*, key parameters, and rules that must hold, e.g., leakage boundaries, split order, join fan-out, idempotent writes, train/serving parity):
 1. ...
 2. ...
 3. ...
