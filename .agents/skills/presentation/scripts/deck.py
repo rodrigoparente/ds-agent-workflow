@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build an executive blue-and-white deck from a JSON spec.
 
-Usage: uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/json/<name>.json [out.pptx]
+Usage:
+  uv run --no-sync python .agents/skills/presentation/scripts/deck.py \
+    docs/presentations/json/<name>.json [out.pptx]
 Requires `python-pptx` (installed via `uv sync --extra docs`).
 
 The look lives here and nowhere else, so every deck looks the same.
@@ -174,7 +176,7 @@ def table(s, rows, x, y, w):
         return
     n_rows, n_cols = len(rows), len(rows[0])
     shape = s.shapes.add_table(
-        n_rows, n_cols, Inches(x), Inches(y), Inches(w), Inches(0.7 * n_rows)
+        n_rows, n_cols, Inches(x), Inches(y), Inches(w), Inches(min(0.7 * n_rows, BODY_H))
     )
     t = shape.table
     for i, row in enumerate(rows):
@@ -451,6 +453,7 @@ LIMITS = {
     "compare": (3, "columns"),
     "timeline": (5, "steps"),
     "bars": (8, "bars"),
+    "table": (6, "table rows"),
 }
 
 
@@ -611,5 +614,6 @@ if __name__ == "__main__":
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else default_output_path(spec_path)
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     check(spec, spec_path.parent)
+    out.parent.mkdir(parents=True, exist_ok=True)
     build(spec, spec_path.parent).save(out)
     print(f"Saved {out}")

@@ -19,6 +19,7 @@ from common import (
 from lint import check_edited_file
 
 PYTEST_TIMEOUT = 120  # keep below the Stop hook timeout in settings.json / hooks.json
+LINT_PREFIXES = ("notebooks/py/", "src/", "tests/", ".agents/")
 
 
 def _changed_python_paths(root: Path) -> list[str]:
@@ -53,7 +54,7 @@ def _antigravity_lint_failure(ctx: HookContext, changed: list[str]) -> str:
         return ""
     errors: list[str] = []
     for rel in changed:
-        if not (ctx.root / rel).is_file():
+        if not rel.startswith(LINT_PREFIXES) or not (ctx.root / rel).is_file():
             continue
         err = check_edited_file(HookContext(agent="antigravity", root=ctx.root, file_path=rel))
         if err:

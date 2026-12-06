@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 import urllib.error
 from pathlib import Path
@@ -204,6 +205,13 @@ def test_stop_tests_routing_and_antigravity_lint(
     agy_ok = stop_tests.check_tests_on_stop(common.HookContext("antigravity", tmp_path))
     assert agy_ok == (False, "")
 
+    (tmp_path / "scratch").mkdir()
+    (tmp_path / "scratch" / "junk.py").write_text("x=1\n")
+    monkeypatch.setattr(stop_tests, "_changed_python_paths", lambda _r: ["scratch/junk.py"])
+    monkeypatch.setattr(stop_tests, "check_edited_file", lambda _c: "Lint issues")
+    ctx_agy = common.HookContext("antigravity", tmp_path)
+    assert stop_tests.check_tests_on_stop(ctx_agy) == (False, "")
+
 
 def test_stop_tests_reports_timeout_and_missing_pytest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -239,6 +247,14 @@ def test_check_notebook_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         "try:\n    x = 1\nexcept ValueError:\n    x = 2\n" + body + "\n"
     )
     assert check_notebook.problems_in(clean, "notebooks/py/01-ok.py") == []
+
+    class VenvRes:
+        returncode, stdout, stderr = 0, '{"my_mod": ["my-pkg"]}', ""
+
+    check_notebook._dist_map.cache_clear()
+    monkeypatch.setattr(check_notebook, "run", lambda *_a: VenvRes())
+    assert check_notebook._dist_map() == {"my_mod": ["my-pkg"]}
+    check_notebook._dist_map.cache_clear()
 
     dists = {"custom_mod": ["custom-pkg"], "sklearn": ["scikit-learn"]}
     monkeypatch.setattr(check_notebook, "_dist_map", lambda: dists)
@@ -290,7 +306,7 @@ def test_nb_summary_and_export_docx(tmp_path: Path, monkeypatch: pytest.MonkeyPa
             {
                 "cell_type": "code",
                 "execution_count": 3,
-                "source": ["x = 1"],
+                "source": ["\n\nx = 1"],
                 "outputs": [
                     {"output_type": "display_data", "data": {"application/vnd.plotly.v1+json": {}}}
                 ],
@@ -313,6 +329,7 @@ def test_nb_summary_and_export_docx(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     nb_file = tmp_path / "test.ipynb"
     nb_file.write_text(json.dumps(nb_data))
     out = nb_summary.summarize_notebook(str(nb_file))
+    assert "[code 1 (exec #3)] x = 1 ..." in out
     assert "[plotly output]" in out and "ERROR ZeroDivisionError: division by zero" in out
     assert "\x1b" not in out and "out of order" in out and "Ctrl+S" in out
 
@@ -448,6 +465,7 @@ def test_presentation_deck_and_validation(
                 "compare": [{"title": str(i)} for i in range(4)],
                 "grid": [{"title": str(i)} for i in range(5)],
                 "code": [{"lines": [str(i) for i in range(15)], "tone": "warn"}, {"snippet": "x"}],
+                "table": [["a"]] * 7,
                 "bullets": ["a"] * 6,
                 "notes": "n",
             },
@@ -469,19 +487,21 @@ def test_presentation_deck_and_validation(
         "combine bullets with a single code block only",
         "code block has more than 14 lines",
         "unknown code tone 'warn'",
+        "more than 6 table rows",
         "more than 5 bullets",
     ):
         assert msg in warn
 
 
 def test_skill_frontmatter_valid() -> None:
-    yaml = pytest.importorskip("yaml")
     skill_files = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
     assert skill_files
     for path in skill_files:
         text = path.read_text(encoding="utf-8")
         parts = text.split("---\n", 2)
         assert text.startswith("---\n") and len(parts) == 3, f"{path}: invalid frontmatter"
-        meta = yaml.safe_load(parts[1])
-        assert isinstance(meta, dict) and meta.get("name") == path.parent.name
-        assert isinstance(meta.get("description"), str) and meta["description"].strip()
+        fm = parts[1]
+        name_m = re.search(r"^name:\s*(.+)$", fm, re.M)
+        desc_m = re.search(r"^description:\s*(.+)$", fm, re.M)
+        assert name_m and name_m.group(1).strip().strip("\"'") == path.parent.name
+        assert desc_m and desc_m.group(1).strip().strip("\"'")

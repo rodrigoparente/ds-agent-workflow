@@ -83,7 +83,7 @@ def _format_code_cell(
     was_run = ec is not None or bool(cell_outputs)
     has_error = any(out.get("output_type") == "error" for out in cell_outputs)
     tag = f" (exec #{ec})" if ec is not None else (" [UNRUN]" if not cell_outputs else "")
-    first = src.splitlines()[0] if src.strip() else ""
+    first = src.strip().splitlines()[0] if src.strip() else ""
     header = f"\n[code {idx}{tag}]\n{src}" if show_code else f"\n[code {idx}{tag}] {first} ..."
     lines = [header]
     for out in cell_outputs:

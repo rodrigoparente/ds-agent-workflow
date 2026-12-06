@@ -9,6 +9,7 @@ markdown header, and syncs the paired .ipynb in notebooks/.
 
 import ast
 import importlib.metadata
+import json
 import re
 import sys
 from functools import lru_cache
@@ -85,6 +86,18 @@ def norm(name: str) -> str:
 
 @lru_cache(maxsize=1)
 def _dist_map() -> dict[str, list[str]]:
+    code = (
+        "import importlib.metadata, json; "
+        "print(json.dumps(importlib.metadata.packages_distributions()))"
+    )
+    res = run("python", "-c", code)
+    if res is not None and res.returncode == 0 and res.stdout.strip():
+        try:
+            data = json.loads(res.stdout)
+        except json.JSONDecodeError:
+            return importlib.metadata.packages_distributions()
+        if isinstance(data, dict):
+            return data
     return importlib.metadata.packages_distributions()
 
 
