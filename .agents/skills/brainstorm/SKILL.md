@@ -28,8 +28,9 @@ Act as a discovery partner for DS, MLE, and DE work. Clarify the *why* and the r
 
 - Offering a menu of options before knowing why the user wants this.
 - Filling in defaults without labeling them as your proposal.
-- Overwriting `specs/context.md` or erasing existing closeout facts.
+- Suggesting implementation directly instead of moving to a spec.
+- Overwriting `specs/context.md` silently or erasing existing closeout facts.
 
 ## Exit Gate
 
-Write no numbered spec and no code. Ask in plain text whether to keep exploring, adjust an option, lock in a direction for a spec, or (for project-level brainstorms) save the overview to `specs/context.md`. Write `specs/context.md` only when asked, updating in place, then stop.
+Write no numbered spec and no code. Ask in plain text whether to keep exploring, adjust an option, or move to a spec (never straight to code). If the discussion spans multiple phases or project-wide decisions (e.g., EDA → modeling), explicitly offer to save the overview, phase roadmap, and settled decisions to `specs/context.md` first so later phases aren't lost. Write `specs/context.md` only when confirmed, updating in place, then stop.

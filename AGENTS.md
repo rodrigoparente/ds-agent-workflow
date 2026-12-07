@@ -30,7 +30,7 @@ Core lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons.
 
 `specs/context.md` is a short snapshot of the *current* state, not a history log. Sections: *Project & Current State* (one line per phase for multi-step work), *Data & Inputs*, *Settled Rules & Decisions*, *Shared Code & Artifacts*.
 
-- Create or update it on closeout, or when the user asks (e.g., after a project-level `brainstorm`), editing in place.
+- Create or update it on closeout, or when the user confirms (e.g., after a multi-phase `brainstorm` or when splitting work across multiple specs), editing in place.
 - Close out an initiative once the user confirms it is finished: inspect observed outputs if summarizing outcomes, check off `- [x] End-to-end run (user)` if it was run, set `Status: done` in the spec, and refresh `specs/context.md`. Delete unbuilt `draft` specs that were discarded; mark dropped `approved` experiments `Status: done` and note why in `specs/context.md`.
 - For any active initiative, `specs/<NN-name>.md` is the source of truth.
 

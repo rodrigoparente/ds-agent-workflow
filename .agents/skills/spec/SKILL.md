@@ -41,4 +41,4 @@ A concrete direction is chosen, or an existing spec is being extended or revised
 
 ## Exit Gate
 
-Save the spec as `Status: draft`. Share in plain text a short summary, any `Assumed / proposed` calls, and the path to `specs/<NN-name>.md`. Stop until the user explicitly approves.
+Save the spec as `Status: draft`. Share in plain text a short summary, any `Assumed / proposed` calls, and the path to `specs/<NN-name>.md`. If this spec is the first phase of a larger multi-phase plan and `specs/context.md` does not yet capture the roadmap and shared decisions, also offer to save them to `specs/context.md` (write it only if confirmed). Stop until the user explicitly approves.
