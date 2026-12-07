@@ -526,7 +526,7 @@ def check(spec, base=None):
     """Warn when a slide drifts from the rules: one idea, one piece of evidence, notes."""
     if not spec.get("notes"):
         print("WARNING slide 1 (title): no presenter notes")
-    for n, d in enumerate(spec["slides"], 2):
+    for n, d in enumerate(spec.get("slides", []), 2):
         name = f"slide {n} ({d.get('title') or d.get('type', 'unknown')})"
         _check_slide_meta(name, d)
         kinds = {k for k in RENDERERS if k in d}
@@ -543,7 +543,7 @@ def _add_stripes(s):
 
 
 def _add_title_slide(prs, spec):
-    s = new_slide(prs, spec["title"], 0.9, 1.6, 7.4, 2.6, 40, MSO_ANCHOR.BOTTOM)
+    s = new_slide(prs, spec.get("title", ""), 0.9, 1.6, 7.4, 2.6, 40, MSO_ANCHOR.BOTTOM)
     textbox(s, 0.9, 4.4, 7.4, 1.0, spec.get("subtitle", ""), 22, BLUE)
     meta = " · ".join(filter(None, [spec.get("author"), spec.get("date")]))
     textbox(s, 0.9, 5.6, 7.4, 0.5, meta, 16, MUTED)
@@ -553,7 +553,7 @@ def _add_title_slide(prs, spec):
 
 
 def _add_section_slide(prs, d, count):
-    s = new_slide(prs, d["title"], 5.4, 2.4, 7.2, 1.4, 38, MSO_ANCHOR.BOTTOM)
+    s = new_slide(prs, d.get("title", ""), 5.4, 2.4, 7.2, 1.4, 38, MSO_ANCHOR.BOTTOM)
     box(s, 0, 0, 4.6, H, LIGHT)
     textbox(s, 0.6, 2.6, 3.4, 2.2, f"{count:02d}", 96, BLUE, True, CENTER, MSO_ANCHOR.MIDDLE)
     textbox(s, 5.4, 3.95, 7.0, 1.0, d.get("subtitle", ""), 20, MUTED)
@@ -573,7 +573,7 @@ def _add_agenda_slide(prs, d, sections):
 
 
 def _add_content_slide(prs, d, base):
-    s = new_slide(prs, d.get("title", TITLES.get(d["type"], "")))
+    s = new_slide(prs, d.get("title", TITLES.get(d.get("type", ""), "")))
     evidence(s, d, base)
     chrome(s)
     return s
@@ -596,10 +596,10 @@ def build(spec, base):
     prs.slide_width, prs.slide_height = Inches(W), Inches(H)
     _add_title_slide(prs, spec)
 
-    sections = [d["title"] for d in spec["slides"] if d["type"] == "section"]
+    sections = [d.get("title", "") for d in spec.get("slides", []) if d.get("type") == "section"]
     count = 0
-    for d in spec["slides"]:
-        kind = d["type"]
+    for d in spec.get("slides", []):
+        kind = d.get("type", "content")
         if kind == "section":
             count += 1
             s = _add_section_slide(prs, d, count)

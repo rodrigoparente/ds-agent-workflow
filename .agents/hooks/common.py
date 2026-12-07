@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -19,8 +18,6 @@ class HookContext:
     agent: str  # "antigravity" | "claude"
     root: Path
     file_path: str = ""
-    stop_active: bool = False
-    termination_reason: str = ""
     tool_error: bool = False
 
     def rel_path(self) -> str:
@@ -85,15 +82,13 @@ def parse_payload(stream: Any = None) -> HookContext:
         data = {}
 
     root = _detect_root(data)
-    if any(k in data for k in ("toolCall", "workspacePaths", "continuationActive")):
+    if any(k in data for k in ("toolCall", "workspacePaths", "hookEventName")):
         tool_call = data.get("toolCall")
         args = tool_call.get("args") if isinstance(tool_call, dict) else None
         return HookContext(
             agent="antigravity",
             root=root,
             file_path=_extract_path(args, "Path", "TargetFile", "AbsolutePath"),
-            stop_active=bool(data.get("continuationActive", False)),
-            termination_reason=str(data.get("terminationReason", "")),
             tool_error=bool(data.get("error")),
         )
 
@@ -101,7 +96,6 @@ def parse_payload(stream: Any = None) -> HookContext:
         agent="claude",
         root=root,
         file_path=_extract_path(data.get("tool_input"), "file_path", "notebook_path", "path"),
-        stop_active=bool(data.get("stop_hook_active", False)),
     )
 
 
@@ -139,6 +133,18 @@ def run_ruff(root: Path, target: str) -> tuple[bool, list[str]]:
     return False, []
 
 
+def emit_pre_tool_decision(ctx: HookContext, reason: str = "") -> None:
+    """Emit PreToolUse decision (deny/block when `reason` is non-empty) and exit."""
+    if ctx.agent == "antigravity":
+        payload = {"decision": "deny", "reason": reason} if reason else {"decision": "allow"}
+        print(json.dumps(payload))
+        sys.exit(0)
+    if reason:
+        print(reason, file=sys.stderr)
+        sys.exit(2)
+    sys.exit(0)
+
+
 def emit_post_tool_feedback(ctx: HookContext, problem_text: str = "") -> None:
     """Emit PostToolUse result (feedback on lint failures) and exit."""
     if ctx.agent == "antigravity":
@@ -150,20 +156,6 @@ def emit_post_tool_feedback(ctx: HookContext, problem_text: str = "") -> None:
         sys.exit(0)
     if problem_text:
         print(problem_text, file=sys.stderr)
-        sys.exit(2)
-    sys.exit(0)
-
-
-def emit_stop_decision(ctx: HookContext, should_continue: bool, reason: str = "") -> None:
-    """Emit Stop hook result (block stop & force retry when checks fail) and exit."""
-    if ctx.agent == "antigravity":
-        payload = (
-            {"decision": "continue", "reason": reason} if should_continue else {"decision": "allow"}
-        )
-        print(json.dumps(payload))
-        sys.exit(0)
-    if should_continue:
-        print(reason, file=sys.stderr)
         sys.exit(2)
     sys.exit(0)
 
@@ -180,81 +172,3 @@ def emit_session_start(ctx: HookContext, message: str) -> None:
         sys.exit(0)
     print(msg)
     sys.exit(0)
-
-
-VALID_SPEC_STATUSES = ("draft", "approved", "done")
-SPEC_FILE_RE = re.compile(r"^\d{2}-.+\.md$")
-SPEC_STATUS_LINE_RE = re.compile(r"^\s*Status:\s*(.+?)\s*$")
-
-
-def is_numbered_spec_rel(rel: str) -> bool:
-    """Return True if `rel` is a numbered spec file directly under `specs/`."""
-    parts = Path(rel).parts
-    return len(parts) == 2 and parts[0] == "specs" and bool(SPEC_FILE_RE.match(parts[1]))
-
-
-def spec_header_statuses(text: str) -> list[str]:
-    """Extract `Status:` values from the spec header (before the first `## ` heading)."""
-    statuses: list[str] = []
-    for line in text.splitlines():
-        if line.startswith("## "):
-            break
-        if m := SPEC_STATUS_LINE_RE.match(line):
-            statuses.append(m.group(1).strip())
-    return statuses
-
-
-def has_unresolved_open_marker(text: str) -> bool:
-    """Return True if `[OPEN]` appears outside fenced code blocks."""
-    in_fence = False
-    for line in text.splitlines():
-        if line.lstrip().startswith(("```", "~~~")):
-            in_fence = not in_fence
-            continue
-        if not in_fence and "[OPEN]" in line:
-            return True
-    return False
-
-
-def validate_spec_text(text: str, rel: str = "") -> list[str]:
-    """Validate spec `Status:` header and `[OPEN]` markers. Return error messages."""
-    statuses = spec_header_statuses(text)
-    label = f"{rel}: " if rel else ""
-    if not statuses:
-        return [
-            f"{label}missing `Status:` header line "
-            "(expected `Status: draft`, `Status: approved`, or `Status: done`)."
-        ]
-    if len(statuses) > 1:
-        return [f"{label}multiple `Status:` header lines found; keep exactly one."]
-    status = statuses[0]
-    if status not in VALID_SPEC_STATUSES:
-        valid = ", ".join(VALID_SPEC_STATUSES)
-        return [f"{label}invalid `Status: {status}` (expected one of: {valid})."]
-    if status == "approved" and has_unresolved_open_marker(text):
-        return [
-            f"{label}`Status: approved` cannot have unresolved `[OPEN]` items — "
-            "resolve them or keep `Status: draft`."
-        ]
-    return []
-
-
-def open_spec_summaries(root: Path) -> list[str]:
-    """Return `stem (status)` labels for non-done numbered specs under `specs/`."""
-    specs_dir = root / "specs"
-    if not specs_dir.is_dir():
-        return []
-    summaries: list[str] = []
-    for path in sorted(specs_dir.glob("*.md")):
-        if not SPEC_FILE_RE.match(path.name):
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except OSError:
-            continue
-        statuses = spec_header_statuses(text)
-        if len(statuses) != 1 or statuses[0] not in VALID_SPEC_STATUSES:
-            summaries.append(f"{path.stem} (invalid status)")
-        elif statuses[0] != "done":
-            summaries.append(f"{path.stem} ({statuses[0]})")
-    return summaries

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""SessionStart hook: ensures nbstripout is installed, checks tools, and lists open specs."""
+"""SessionStart hook (read-only): checks tools, nbstripout filter, and lists open specs."""
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -12,26 +13,16 @@ from common import (  # noqa: E402
     emit_session_start,
     find_project_tool,
     git_stdout,
-    open_spec_summaries,
     parse_payload,
-    run_project_tool,
 )
+
+SPEC_FILE_RE = re.compile(r"^\d{2}-.+\.md$")
+SPEC_STATUS_RE = re.compile(r"^\s*(?:\*\*)?Status:(?:\*\*)?\s*`?(draft|approved|done)`?\s*$", re.I)
 
 
 def _has_nbstripout_filter(root: Path) -> bool:
     out = git_stdout(root, "config", "--get", "filter.nbstripout.clean")
     return bool(out and out.strip())
-
-
-def ensure_nbstripout_installed(root: Path) -> None:
-    """Idempotently register nbstripout git filter in `.git/config`."""
-    if (
-        (root / ".git").exists()
-        and shutil.which("git")
-        and not _has_nbstripout_filter(root)
-        and find_project_tool(root, "nbstripout") is not None
-    ):
-        run_project_tool(root, "nbstripout", "--install")
 
 
 def _toolchain_warnings(root: Path) -> list[str]:
@@ -50,11 +41,34 @@ def _toolchain_warnings(root: Path) -> list[str]:
     return warnings
 
 
+def _open_spec_summaries(root: Path) -> list[str]:
+    """Return `stem (status)` labels for draft or approved numbered specs under `specs/`."""
+    specs_dir = root / "specs"
+    if not specs_dir.is_dir():
+        return []
+    summaries: list[str] = []
+    for path in sorted(specs_dir.glob("*.md")):
+        if not SPEC_FILE_RE.match(path.name):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            if line.startswith("## "):
+                break
+            if m := SPEC_STATUS_RE.match(line):
+                status = m.group(1).lower()
+                if status in ("draft", "approved"):
+                    summaries.append(f"{path.stem} ({status})")
+                break
+    return summaries
+
+
 def main() -> None:
     ctx = parse_payload()
-    ensure_nbstripout_installed(ctx.root)
     messages = _toolchain_warnings(ctx.root)
-    if open_specs := open_spec_summaries(ctx.root):
+    if open_specs := _open_spec_summaries(ctx.root):
         messages.append(f"Open specs: {', '.join(open_specs)}")
     emit_session_start(ctx, "\n".join(messages))
 

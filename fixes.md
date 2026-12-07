@@ -1,1 +1,0 @@
-Can you explain a little better the "Removing Antigravity-specific hook code"

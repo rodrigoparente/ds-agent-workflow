@@ -5,15 +5,17 @@
 Core lifecycle: **Brainstorm → Spec ↔ Code → Run** (`.agents/skills/`).
 Optional add-on skills: `report` (`docs/reports/<NN-name>.md`), `research` (`docs/research/<name>.md`), `presentation` (`docs/presentations/<name>.pptx`).
 
-- **Skill routing (invoke before acting):** Before replying, asking questions, or exploring files, match the user's request to a skill—even if they don't name it. Skip this only for simple read-only Q&A, brief chat replies, or explicit spec status updates (approving or closing out a spec). If a `Skill` tool is available, call it by name (never `Read` or shell on `SKILL.md`); otherwise read `.agents/skills/<name>/SKILL.md`. Once loaded, start with one short line: `Using <skill> — <purpose>.`
+- **Skill routing (load before acting):** Quick read-only inspection (`specs/`, relevant code/error, or lightweight `data/` peek) is fine when needed to pick the right skill—for example, checking whether a bug belongs to `code` or `spec`. Load the matched skill before asking discovery questions, editing files, or producing deliverables. Skip skill loading only for simple read-only Q&A, brief chat replies, or explicit spec status updates. If a `Skill` tool is available, call it by name (never `Read` or shell on `SKILL.md`); otherwise read `.agents/skills/<name>/SKILL.md`. Once loaded, start with one short line: `Using <skill> — <purpose>.`
   - Understand the project, explore ideas, plan improvements, or decide what/how to build → `brainstorm`
-  - Define, extend, or revise a concrete plan or contract (including bug fixes) before coding → `spec`
-  - Implement or update code for an approved spec (`Status: approved`, or just approved in chat) → `code`
+  - Define, extend, or revise a concrete plan or contract before coding → `spec`
+  - Implement or update code for an approved spec (or clear spec bugs / tiny non-contract tweaks) → `code`
   - Summarize observed outputs or write up findings → `report`
   - Learn about or compare external concepts, methods, or tools (outside this repo) → `research`
   - Build slides, a deck, or a talk → `presentation`
 - **One stage per turn (hard stop):** Finish only the active skill's deliverable, summarize it in plain text, and stop. Never auto-advance or chain skills until the user asks for the next step.
-- **Strict spec gate:** Never write or edit project code before `specs/<NN-name>.md` has `Status: approved` from explicit user approval. Approval handling: (1) approval only (*"Approved"*) → update `Status: draft` → `Status: approved` and stop; (2) approval + implement (with no `[OPEN]` items or requested spec edits) → `code` sets `Status: approved` first, then implements; (3) approval + edits or `[OPEN]` answers → `spec` updates the spec as `Status: draft` and stops for approval. Clear bugs that violate an approved spec can be fixed directly in `code`. Follow-ups, contract/parameter changes, and post-`done` fixes must update the spec in place (resetting `Status: approved` or `Status: done` → `Status: draft`, backed by root-cause evidence for bugs) and get approval again.
+- **Strict spec gate:** Never start new work or change scope, contracts, or parameters before `specs/<NN-name>.md` has explicit user approval (`Status: approved`).
+  - **Approval handling:** (1) Approval only (*"Approved"*) → update `Status: draft` → `Status: approved` and stop; (2) Approval + implement (including settling remaining `[OPEN]` item(s) and asking to build it) → `code` records any settled `[OPEN]` answer, sets `Status: approved`, and implements in one turn; (3) Requested redesign, contract edits, or unresolved `[OPEN]` items → `spec` updates `specs/<NN-name>.md` as `Status: draft` and stops for approval.
+  - **Direct fixes in `code`:** Clear bugs violating an approved spec and tiny user-requested tweaks that do not change inputs, outputs, evaluation, or key parameters (e.g., plot labels, formatting, typos) can go straight to `code`. Real contract, scope, or parameter changes (including after `done`) update the spec in place (`Status: draft`, backed by root-cause evidence for bugs) and wait for approval.
 - **Clarify before producing:** If the goal, scope, or mode is unstated, ask instead of silently assuming defaults. Use structured questions (recommended option first) for open choices, and plain text for confirmations or approvals.
 - **Honesty & evidence:**
   - *Evidence before claims:* Never claim checks pass, a bug is fixed, or a metric holds without fresh output from this turn. Avoid unsupported claims (e.g., *"should pass"*, *"looks good"*) or numbers from memory.
@@ -25,9 +27,9 @@ Optional add-on skills: `report` (`docs/reports/<NN-name>.md`), `research` (`doc
 
 **Red Flags — STOP:**
 
-- *"Inspect files or ask questions first, then check skills"* → Match and load the skill before exploring or replying.
-- *"Small tweak / unapproved change — skip the spec"* → Contract, parameter, or post-`done` changes must update the spec and wait for approval.
-- *"They answered scoping questions / said 'sounds good'"* → Answers and casual agreement are not `Status: approved`.
+- *"Ask discovery questions or edit files first, then check skills"* → Match and load the skill before asking questions or editing.
+- *"Scope or parameter change — skip the spec"* → New work and real contract/parameter changes must update the spec and wait for approval.
+- *"They answered scoping questions / said 'sounds good'"* → Scoping answers and casual agreement are not `Status: approved`.
 - *"Should pass / looks clean — skip re-running checks"* → Confidence is not evidence. Re-run checks and read the full output.
 
 ## Standard Layout & Naming

@@ -9,8 +9,8 @@ Implements an approved spec (`specs/<NN-name>.md`) as clean, simple, verifiable 
 
 ## Precondition
 
-- Confirm `specs/<NN-name>.md` has `Status: approved` covering this work (if the user just explicitly approved a `Status: draft` spec and asked to implement it—with no `[OPEN]` items or requested spec edits—update `draft` → `approved` first; clear bugs violating an approved spec are in scope).
-- Stop and ask to draft or update the spec first if no approved spec exists, `[OPEN]` items or spec edits were requested, scope/contracts/parameters changed, or the spec is `Status: done`. Never revise a spec's scope, contracts, or parameters and write code in the same turn.
+- Confirm `specs/<NN-name>.md` has `Status: approved` covering this work — or the user explicitly approved a `Status: draft` spec (including settling any remaining `[OPEN]` item(s)) and asked to implement it (record settled `[OPEN]` answers and set `Status: approved` first). Clear bugs violating an approved spec and tiny user-requested non-contract tweaks are also in scope.
+- Stop and ask to draft or update the spec first if no approved spec exists, unresolved `[OPEN]` items remain, or real scope, contract, or parameter changes were requested. Never revise a spec's scope, contracts, or parameters and write code in the same turn.
 
 ## Process
 
@@ -27,11 +27,11 @@ Implements an approved spec (`specs/<NN-name>.md`) as clean, simple, verifiable 
    - **Focused testing (high signal, low volume):**
      - *Notebooks:* Use inline fail-fast `assert`s and `check_notebook.py`. Do **not** add unit tests for notebook experiments.
      - *`src/`:* Write a few focused contract or smoke tests in `tests/test_<name>.py` covering core logic, listed failure modes, or API contracts (plus one regression test for non-trivial bug fixes). Skip trivial or mock-heavy tests. Use tiny hand-checked fixtures with independently worked-out expected values—never compute `expected` using the code under test.
-   - **Keep the spec fixed & flag judgment calls:** Edit `specs/<NN-name>.md` **only** to set `Status: approved` (on explicit user approval) and check off completed `- [x]` tasks. If you hit a real spec, contract, or parameter mismatch, **stop** and ask the user to revise `specs/<NN-name>.md` first. For non-trivial implementation choices the spec left open, leave the spec untouched and list them (with their cost if wrong) at handoff.
+   - **Keep the spec fixed & flag judgment calls:** Edit `specs/<NN-name>.md` **only** to set `Status: approved` (plus recording explicit user-settled `[OPEN]` answers on approval) and check off completed `- [x]` tasks. If you hit a real spec, contract, or parameter mismatch, **stop** and ask the user to revise `specs/<NN-name>.md` first. For non-trivial implementation choices the spec left open, leave the spec untouched and list them (with their cost if wrong) at handoff.
 
 3. **Check & review (never run entrypoints):**
    - **Fresh checks after the final edit:** For Python, run:
-     - `uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (notebooks),
+     - `uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (notebooks — fix errors and review any `WARNING:` lines),
      - `uv run --no-sync ruff check`, and
      - the **full** `uv run --no-sync pytest` suite (when `tests/` exists).
      Read the full output. For other languages, run the static and test checks listed in the spec.
@@ -41,7 +41,7 @@ Implements an approved spec (`specs/<NN-name>.md`) as clean, simple, verifiable 
 ## Red Flags — STOP
 
 - Skipping fresh checks after a "one-line tweak".
-- Editing `specs/<NN-name>.md` (beyond `Status: approved` and `- [x]` checkboxes) instead of stopping on a spec mismatch.
+- Editing `specs/<NN-name>.md` (beyond `Status: approved`, explicit `[OPEN]` answers on approval, and `- [x]` checkboxes) instead of stopping on a spec mismatch.
 - Writing unit-test suites for notebooks, or trivial/mock-heavy tests for `src/`.
 - Making non-trivial judgment calls silently instead of listing them at handoff.
 

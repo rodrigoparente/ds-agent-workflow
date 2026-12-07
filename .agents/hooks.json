@@ -24,12 +24,6 @@
         ]
       }
     ],
-    "Stop": [
-      {
-        "command": "python3 ./hooks/stop_check.py",
-        "timeout": 150
-      }
-    ],
     "SessionStart": [
       {
         "command": "python3 ./hooks/session_start.py",

@@ -29,7 +29,7 @@ Turns observed notebook, pipeline, or module outputs into a short, verified, dec
 
 3. **Check every claim:**
    - Tie every number, percentage lift, and comparison to a specific observed source read in this turn (e.g., a notebook cell from `nb_summary.py`, a log/artifact in `data/`, or a chart in `docs/figures/`). Remove unsupported or speculative claims.
-   - Confirm all `## Tasks & Verification` items in `specs/<NN-name>.md` are addressed.
+   - Confirm all implementation tasks in `specs/<NN-name>.md` are addressed (leave `- [ ] End-to-end run (user)` unchecked until closeout).
 
 4. **Optional Word (`.docx`) export:**
    If requested (requires `uv sync --extra docs`), run `uv run --no-sync python .agents/skills/report/scripts/to_docx.py docs/reports/<NN-name>.md`. Markdown stays the source of truth.

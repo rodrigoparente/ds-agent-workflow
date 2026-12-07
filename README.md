@@ -13,9 +13,9 @@ $$\textbf{Brainstorm} \longrightarrow \textbf{Spec} \longleftrightarrow \textbf{
 - **3-Layer Control Architecture:** Clear separation between mechanical guardrails (`.agents/hooks/` and `.agents/tools/`), a single-source-of-truth contract ([AGENTS.md](AGENTS.md)), and craft-focused skills (`.agents/skills/`) with no redundant cross-skill boilerplate.
 - **2-Tier Execution Control:** Agents may freely inspect `data/`, run read-only probes, run static checks and focused `pytest` contract tests in `tests/`, and install spec-approved packages via `uv add`—while **you control** running entrypoints, training/sweeps, mutating external calls, unapproved dependency changes, and destructive git/filesystem ops (full boundary rules in [AGENTS.md](AGENTS.md)).
 - **Predictable Layout with Explicit Exceptions:** Separates code cleanly by role into lazy folders created only as needed (`notebooks/`, `src/`, `tests/`, `specs/`). Standard layout is the default so work stays auditable; if a task genuinely doesn't fit, exceptions are proposed explicitly in `specs/<NN-name>.md` for your approval.
-- **Self-Contained, Git-Friendly Notebooks ([Jupytext](https://jupytext.readthedocs.io/) + [nbstripout](https://github.com/kynan/nbstripout) + [uv](https://docs.astral.sh/uv/)):** Agents edit flat Python percent files in `notebooks/py/<NN-name>.py` synced to `notebooks/<NN-name>.ipynb` via `check_notebook.py` (enforcing formatting, `ROOT`-anchored paths, `# # %pip install` completeness, and markdown headers). `nbstripout` strips outputs on Git commit/diff while keeping executed outputs on disk for `nb_summary.py`.
+- **Self-Contained, Git-Friendly Notebooks ([Jupytext](https://jupytext.readthedocs.io/) + [nbstripout](https://github.com/kynan/nbstripout) + [uv](https://docs.astral.sh/uv/)):** Agents edit flat Python percent files in `notebooks/py/<NN-name>.py` synced to `notebooks/<NN-name>.ipynb` via `check_notebook.py` (enforcing Ruff formatting/lint, opening markdown header, and `.ipynb` sync, and warning on missing `# # %pip install` entries or bare relative paths). `nbstripout` strips outputs on Git commit/diff while keeping executed outputs on disk for `nb_summary.py`.
 - **Stage-Gated, Contract-First Workflow:** One stage per turn (`brainstorm` → `spec` → `code` → `run`, plus optional `research`, `report`, `presentation`), with explicit user approval between stages, evidence-first checks, and `specs/context.md` kept as a short living snapshot (see `Workflow & Skills` below).
-- **Cross-Agent Lifecycle Hooks:** Shared `.agents/hooks/` run across **Google Antigravity** (`.agents/hooks.json`), **Claude Code** (`.claude/settings.json`), and **Cursor** (which imports `.claude/settings.json` and `.agents/skills/`).
+- **Cross-Agent Lifecycle Hooks:** Shared `.agents/hooks/` run across **Google Antigravity** (`.agents/hooks.json`) and **Claude Code** (`.claude/settings.json`), with `.agents/skills/` also discovered by Cursor.
 
 ---
 
@@ -33,9 +33,10 @@ rm -rf .git && git init
 # 2. Install base workspace tooling (JupyterLab, Jupytext, nbstripout, Ruff, Pytest)
 uv sync
 # Optional: include --extra docs if you want python-pptx & pypandoc-binary for reports/decks
+# (Note: `uv add <pkg>` re-syncs default deps, so re-run `uv sync --extra docs` afterward if needed)
 # uv sync --extra docs
 
-# 3. Activate the nbstripout Git filter (also runs automatically on agent SessionStart)
+# 3. Activate the nbstripout Git filter
 uv run nbstripout --install
 
 # 4. Launch JupyterLab to run notebooks interactively
@@ -91,7 +92,6 @@ Approval (`draft` → `approved`) and closeout (`Status: done`, verification che
 
 ## Lifecycle Hooks & Permissions
 
-- **`pre_tool.py` (`PreToolUse` in Antigravity) & `.claude/settings.json` (Claude Code / Cursor):** Block direct `Read`/`Edit` access to `.env*` (except `.env.example`/`.env.template`), `~/.ssh/**`, and raw `notebooks/**/*.ipynb`.
-- **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` edits (`ruff check --fix`, `ruff format`, `# # %pip` + `importlib.metadata` package checks, `ROOT`-anchored path checks, first-cell markdown header, `.ipynb` sync), `ruff check --fix` + `ruff format` on all other `.py` edits, and `Status:` / `[OPEN]` validation on `specs/<NN-name>.md` edits, surfacing failures immediately in both Claude Code and Antigravity.
-- **`stop_check.py` (`Stop`):** Runs `pytest -x -q` before finishing when Python files under `src/` or `tests/` changed.
-- **`session_start.py` (`SessionStart`):** Installs the `nbstripout` Git filter if missing, warns if workspace tooling (`ruff`, `jupytext`, `pytest`, `nbstripout`) is not installed, and reports any open specs (`draft` / `approved`) in `specs/`.
+- **`pre_tool.py` (`PreToolUse` in Antigravity and Claude Code):** Blocks direct read/edit/write access to `.env*` (except `.env.example`/`.env.template`), `~/.ssh/**`, and raw `notebooks/**/*.ipynb`.
+- **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` and `ruff check --fix` + `ruff format` on all other `.py` edits, surfacing failures immediately in both Claude Code and Antigravity (skips quietly if tools aren't installed yet).
+- **`session_start.py` (`SessionStart`, read-only):** Warns if workspace tooling (`ruff`, `jupytext`, `pytest`, `nbstripout`) or the `nbstripout` Git filter is missing, and lists any open specs (`draft` / `approved`) in `specs/`.

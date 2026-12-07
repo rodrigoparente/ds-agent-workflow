@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PostToolUse hook: formats/lints edited Python files, syncs notebooks, and checks specs."""
+"""PostToolUse hook: formats/lints edited Python files and syncs notebooks."""
 
 from __future__ import annotations
 
@@ -12,32 +12,28 @@ from common import (  # noqa: E402
     HookContext,
     emit_post_tool_feedback,
     find_project_tool,
-    is_numbered_spec_rel,
     parse_payload,
     run_ruff,
-    validate_spec_text,
 )
 
 
 def check_edited_file(ctx: HookContext) -> str:
-    """Run static checks on edited Python or spec files and return error output."""
+    """Run static checks on edited Python files and return error output."""
     if ctx.tool_error:
         return ""
     rel = ctx.rel_path()
-    if not rel:
+    if not rel or not rel.endswith(".py"):
         return ""
     target = ctx.root / rel
     if not target.exists():
         return ""
 
-    if is_numbered_spec_rel(rel):
-        errs = validate_spec_text(target.read_text(encoding="utf-8"), rel)
-        return "Spec validation failed:\n" + "\n".join(f"- {e}" for e in errs) if errs else ""
-
-    if not rel.endswith(".py"):
-        return ""
-
     if rel.startswith("notebooks/py/"):
+        if (
+            find_project_tool(ctx.root, "jupytext") is None
+            and find_project_tool(ctx.root, "ruff") is None
+        ):
+            return ""
         python_exe = find_project_tool(ctx.root, "python") or sys.executable
         r = subprocess.run(
             [python_exe, str(ctx.root / ".agents/tools/check_notebook.py"), str(target)],
@@ -47,6 +43,8 @@ def check_edited_file(ctx: HookContext) -> str:
         )
         return (r.stdout + "\n" + r.stderr).strip() if r.returncode != 0 else ""
 
+    if find_project_tool(ctx.root, "ruff") is None:
+        return ""
     _, errs = run_ruff(ctx.root, str(target))
     return f"Lint issues in {rel}:\n" + "\n".join(errs) if errs else ""
 

@@ -15,9 +15,9 @@ Turns a chosen direction into a clear, verifiable contract (`specs/<NN-name>.md`
 
 1. **Inspect context & choose extend vs. new:**
    Read `specs/context.md` (if present), existing `specs/`, relevant outputs (e.g., `nb_summary.py` or `data/` logs), and lightweight `data/` checks.
-   - **Extend `<NN-name>` in place** (e.g., follow-ups, contract/parameter changes, or fixes after `done`): Edit affected sections directly—never append a changelog—reset `Status: approved` or `Status: done` back to `Status: draft`, add new `- [ ]` tasks, and uncheck affected tasks plus both `**Verification:**` checkboxes (`- [ ]`). For bug fixes, note the root cause and safeguard under `## Failure Modes & Edge Cases` or `## Decisions & Open Questions`. (Clear bugs violating an approved spec go straight to `code`.)
+   - **Extend `<NN-name>` in place** (e.g., follow-ups, contract/parameter changes, or substantive fixes after `done`): Edit affected sections directly—never append a changelog—reset `Status: approved` or `Status: done` back to `Status: draft`, add new `- [ ]` tasks, and uncheck affected tasks plus both `**Verification:**` checkboxes (`- [ ]`). For bug fixes, note the root cause and safeguard under `## Failure Modes & Edge Cases` or `## Decisions & Open Questions`. (Clear bugs violating an approved spec and tiny non-contract tweaks go straight to `code`.)
    - **Start `<(NN+1)-name>`:** Use a new spec only for the first initiative, a distinct phase (e.g., EDA → modeling), or moving notebook work into `src/` (`Builds on: <NN-name>`).
-   - **Closeout check:** Before starting `<(NN+1)-name>`, if a prior `approved` spec is still open or `specs/context.md` looks stale, ask whether to close it out (per the `AGENTS.md` closeout checklist: verify observed outputs, check off `- [x] End-to-end run (user)`, set `Status: done`, and refresh `specs/context.md` in place); if a prior `draft` spec was abandoned, ask whether to delete or keep it.
+   - **Closeout check:** Before starting `<(NN+1)-name>`, if a prior `approved` spec is still open or `specs/context.md` looks stale, ask whether to close it out (following the `AGENTS.md` closeout rules); if a prior `draft` spec was abandoned, ask whether to delete or keep it.
    - **Bug fixes & anomalies (evidence first):** Trace the root cause before drafting a fix—use full tracebacks, `nb_summary.py`, `data/` checks, or a quick read-only Python probe. Never guess or patch symptoms. Record three things in the spec: the confirmed root cause (`file:line` or observed data), the minimal fix, and one small safeguard (an inline `assert` for notebooks, or one regression test for `src/`). If 2–3 hypotheses fail or core data assumptions look broken, stop and share the evidence before drafting a fix.
 
 2. **Close small gaps:**
@@ -45,4 +45,4 @@ Turns a chosen direction into a clear, verifiable contract (`specs/<NN-name>.md`
 ## Exit Gate
 
 - Save new or revised specs as `Status: draft`.
-- Share a short summary, any `Assumed / proposed` calls, and a link to `specs/<NN-name>.md` in **plain text** (no question dialog for approval). Then **stop** until the user explicitly approves (at which point flip `Status: draft` → `Status: approved`, and only move to `code` if the user also asks to implement with no `[OPEN]` items or edits remaining).
+- Share a short summary, any `Assumed / proposed` calls, and a link to `specs/<NN-name>.md` in **plain text** (no question dialog for approval). Then **stop** until the user explicitly approves (per the `AGENTS.md` approval rules).
