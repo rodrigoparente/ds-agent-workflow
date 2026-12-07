@@ -58,7 +58,7 @@ specs/          <NN-name>.md (draft | approved | done) & context.md (living snap
 notebooks/      self-contained experiments (notebooks/py/<NN-name>.py ↔ notebooks/<NN-name>.ipynb)
 src/            reusable Python code & thin runnable scripts/apps (features, training, ETL, APIs)
 tests/          focused contract, smoke & regression tests (test_<name>.py)
-models/         saved model weights & artifacts, e.g. .joblib/.pt/.onnx (git-ignored)
+models/         saved model weights & artifacts, e.g., .joblib/.pt/.onnx (git-ignored)
 data/           local datasets, run logs, & outputs (git-ignored)
 docs/           figures/ (plus optional reports/, presentations/, research/)
 ```
@@ -78,7 +78,7 @@ Skills live in `.agents/skills/` (linked at `.claude/skills`); full agent rules 
 | **3. Code** | `code` | Simple, auditable `notebooks/py/<NN-name>.py` ↔ `.ipynb`, `src/`, `tests/` | Agent |
 | **4. Run** | *User executes* | Full runs in `notebooks/`, `src/`, `models/`, `data/` | **User** |
 
-Approval (`draft` → `approved`) and closeout (`Status: done`, verification checkbox, and `specs/context.md` refresh) are handled once you explicitly confirm (in chat, via `report`, or before starting the next spec).
+Approval (`draft` → `approved`) and closeout (`Status: done` and `specs/context.md` refresh) are handled once you explicitly confirm (in chat, via `report`, or before starting the next spec).
 
 ### Optional Add-On Skills
 

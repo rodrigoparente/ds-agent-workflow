@@ -66,7 +66,7 @@ Reuse saved experiment figures whenever they carry the message better than text 
 
 ## JSON quick reference
 
-See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `callout`, `stats`, `bars`, `table`, `grid`, `timeline`, `conclusion`, and `thanks`.
+See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `code`, `callout`, `stats`, `bars`, `table`, `grid`, `timeline`, `conclusion`, and `thanks`.
 
 - **Deck order:** Typical full order is `title` → `[tldr]` → `[agenda]` → (`[section]` → content slides) × N → `conclusion` → `thanks` (keep `tldr`/`agenda`/`section` optional for short decks).
 - **Section titles:** Do not prefix section titles with numbers (e.g., `1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
