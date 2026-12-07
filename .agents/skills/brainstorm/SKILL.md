@@ -1,40 +1,35 @@
 ---
 name: brainstorm
-description: "Use when exploring a problem, understanding an existing project, comparing approaches, planning improvements, or deciding what and how to build before a concrete direction is chosen."
+description: "Guides interactive discovery before a direction is chosen: clarifies the goal, constraints, data, and trade-offs, then compares 2-3 options. Use when exploring a problem, understanding an existing project, comparing approaches, planning improvements, or deciding what and how to build."
 ---
 
 # Brainstorm
 
-Interactive discovery partner for DS, MLE, and DE work. Clarify the *why* and real constraints first so hidden assumptions don't steer us into building the wrong thing.
+Act as a discovery partner for DS, MLE, and DE work. Clarify the *why* and the real constraints first, so hidden assumptions don't steer the work toward the wrong thing.
 
 ## Process
 
-1. **Ground in real context first:**
-   Read `specs/context.md`, existing `specs/`, `docs/research/`, and relevant code in `src/`. Run a quick, lightweight check on `data/` (e.g., schemas, row counts, missing values, distributions, small samples—whatever fits) before asking questions. Never ask what the repo or `data/` already answers; bring those facts into the conversation.
+1. **Ground in real context.** Read `specs/context.md`, existing `specs/`, `docs/research/`, and relevant `src/` code. Run a light check on `data/` (e.g., schemas, row counts, missing values, distributions, small samples). Don't ask what the repo or data already answers; bring those facts into the conversation.
 
-2. **Explore through focused dialogue (multi-turn):**
-   Treat brainstorming as a real conversation, not a one-shot form.
-   - **Open questions before menus:** Until the real goal and *why* are clear, ask **1–2 short open questions** without preset options (menus bias early answers). Once the *why* is clear, switch to structured options (recommended first) with clear trade-offs.
-   - **Say why you're asking:** Note briefly how the answer changes what we build.
-   - **Summarize & label your proposals:** After each reply, re-check `data/` or code if new questions come up. Briefly recap what is settled vs. still open, and clearly label any defaults you proposed so the user can change or reject them.
-   - Cover these areas as they become relevant:
-     - **Goal, success bar & failure signs:** What decision or outcome this serves, what baseline is "good enough", and what would still count as failure even if the code runs (e.g., offline lift from leakage, features missing at scoring time, brittle maintenance).
-     - **Evaluation & trade-offs:** How quality is judged and where errors hurt most (e.g., metrics and error costs for models, data-quality checks for pipelines, latency/cost limits for apps).
-     - **Data & failure modes:** Input shape, key assumptions, and hidden traps (e.g., row grain, joins, leakage, sampling or label bias, schema drift, edge cases).
-     - **Scope & operations:** Simplest starting point, how it will run (e.g., notebook, batch job, Streamlit/FastAPI app), and what is out of scope.
-   - Push back constructively on hidden assumptions, premature complexity, or metrics that don't match the goal.
+2. **Explore through multi-turn dialogue.**
+   - Until the goal and *why* are clear, ask 1-2 short **open** questions with no preset options, because menus bias early answers. (This overrides the structured-question default in `AGENTS.md`.) Once the *why* is clear, switch to structured options with the recommended one first.
+   - Say briefly why you're asking and how the answer changes what gets built.
+   - After each reply, re-check `data/` or code if new questions come up, recap what is settled vs. open, and label any default you proposed so the user can change it.
+   - Cover these as they become relevant:
+     - **Goal and success bar:** the decision this serves, what baseline is good enough, and what would still be a failure even if the code runs (e.g., leakage-driven lift, features missing at scoring time, brittle maintenance).
+     - **Evaluation and trade-offs:** how quality is judged and where errors cost most (e.g., metrics for models, data-quality checks for pipelines, latency/cost for apps).
+     - **Data and failure modes:** input shape, key assumptions, hidden traps (e.g., row grain, joins, leakage, sampling or label bias, schema drift, edge cases).
+     - **Scope and operations:** simplest starting point, how it will run (e.g., notebook, batch job, Streamlit/FastAPI), what is out of scope.
+   - Push back on hidden assumptions, premature complexity, and metrics that don't match the goal.
 
-3. **Converge & compare (when ready):**
-   Once core decisions are clear—or when the user asks to wrap up—present **2–3 concrete options**, starting with the **simplest workable one**. For each option, cover the core idea, assumptions, pros/cons, main risks, and relative effort, then recommend one and explain why. If only one path makes sense, explain why the others don't fit.
+3. **Converge.** When the core decisions are clear, or the user asks to wrap up, present 2-3 options, simplest workable one first. For each: core idea, assumptions, pros/cons, main risks, relative effort. Recommend one and say why. If only one path makes sense, explain why the others don't fit.
 
-## Red Flags — STOP
+## Red Flags
 
-- Offering a menu of options before knowing *why* the user wants this.
-- Silently filling in defaults without labeling them as your proposal.
-- Overwriting `specs/context.md` silently or erasing existing closeout facts/artifacts.
+- Offering a menu of options before knowing why the user wants this.
+- Filling in defaults without labeling them as your proposal.
+- Overwriting `specs/context.md` or erasing existing closeout facts.
 
 ## Exit Gate
 
-- Write **no numbered spec (`specs/<NN-name>.md`) and no code** during `brainstorm`.
-- Ask in plain text whether the user wants to keep exploring, adjust an option, lock in a direction for a spec, or—for project-level brainstorms—save the overview into `specs/context.md`.
-- Write `specs/context.md` only when explicitly asked, updating it in place so existing closeout facts and artifacts stay intact, then **stop**.
+Write no numbered spec and no code. Ask in plain text whether to keep exploring, adjust an option, lock in a direction for a spec, or (for project-level brainstorms) save the overview to `specs/context.md`. Write `specs/context.md` only when asked, updating in place, then stop.

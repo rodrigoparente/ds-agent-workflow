@@ -1,46 +1,41 @@
 ---
 name: report
-description: "Use when asked to summarize observed run outputs, analyze executed results, or write up findings (and optionally close out the initiative once confirmed)."
+description: "Turns observed run outputs into a short, decision-first report in docs/reports/<NN-name>.md and closes out the initiative once the user confirms. Use when asked to summarize results, analyze executed outputs, or write up findings."
 ---
 
 # Report
 
-Turns observed notebook, pipeline, or module outputs into a short, verified, decision-first report in `docs/reports/<NN-name>.md`, and closes out the initiative once the user confirms it is complete.
+Write a short, verified report from observed notebook, pipeline, or module outputs, and close out the initiative when the user confirms it is complete.
 
 ## Precondition
 
-- Observed run outputs exist for `<NN-name>`. Never report unrun code, estimated numbers, or metrics from memory.
+Observed run outputs exist for `<NN-name>`. Never report unrun code, estimated numbers, or metrics from memory.
 
 ## Process
 
-1. **Verify observed inputs & outputs:**
-   Read `specs/<NN-name>.md`, list saved charts in `docs/figures/<NN-name>_*.png` (and any artifacts in `models/`), and inspect the actual outputs:
-   - *Notebooks (`notebooks/<NN-name>.ipynb`):* Run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`:
+1. **Verify observed inputs and outputs.** Read `specs/<NN-name>.md`, list `docs/figures/<NN-name>_*.png` and any `models/` artifacts, and inspect the real outputs:
+   - **Notebooks:** run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`.
      - Complete outputs: continue.
-     - Missing, partial, or failed outputs **while charts or models for `<NN-name>` already exist**: the `.ipynb` on disk is likely unsaved. Ask the user to save (`Ctrl+S`) in JupyterLab instead of assuming missing packages or an unrun notebook.
-     - No outputs and no artifacts: stop and ask the user to run the notebook in JupyterLab first.
-   - *Modules, scripts, or apps (`src/`):* Run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, logs/metrics in `data/`, or saved charts in `docs/figures/`.
+     - Missing, partial, or failed outputs *while charts or models for `<NN-name>` already exist*: the `.ipynb` on disk is probably unsaved. Ask the user to save (`Ctrl+S`) in JupyterLab rather than assuming a missing package or an unrun notebook.
+     - No outputs and no artifacts: stop and ask the user to run the notebook first.
+   - **Modules, scripts, apps (`src/`):** run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, `data/` logs and metrics, and `docs/figures/`.
 
-2. **Draft or update `docs/reports/<NN-name>.md`:**
-   Fill in `assets/report-template.md` concisely (aim for under ~2 pages):
-   - **Decision-first TL;DR:** Lead with the main answer or outcome, headline evidence (e.g., key finding, metric vs. baseline, or deliverable status), and concrete next step.
-   - **Honest analysis:** Compare against the spec's success criteria or baseline, and state plainly when a target was **not** met (never spin a miss as a win). Give raw counts alongside relative figures. Give failure modes and caveats equal weight to wins, and separate observed patterns from causal claims.
-   - **Visuals & tables:** Keep tables compact and embed saved charts as `../figures/<NN-name>_<what>.png` when figures exist.
+2. **Draft or update `docs/reports/<NN-name>.md`** from `assets/report-template.md`, in under ~2 pages:
+   - **Decision-first TL;DR:** the main answer, headline evidence (e.g., finding, metric vs. baseline, or deliverable status), and a concrete next step.
+   - **Honest analysis:** compare against the spec's success criteria or baseline and say plainly when a target was not met. Give raw counts next to relative figures, give failure modes and caveats equal weight to wins, and separate observed patterns from causal claims.
+   - **Visuals and tables:** compact tables; embed saved charts as `../figures/<NN-name>_<what>.png`.
 
-3. **Check every claim:**
-   - Tie every number, percentage lift, and comparison to a specific observed source read in this turn (e.g., a notebook cell from `nb_summary.py`, a log/artifact in `data/`, or a chart in `docs/figures/`). Remove unsupported or speculative claims.
-   - Confirm all implementation tasks in `specs/<NN-name>.md` are addressed (leave `- [ ] End-to-end run (user)` unchecked until closeout).
+3. **Check every claim.** Tie each number, percentage lift, and comparison to a source read this turn (e.g., a `nb_summary.py` cell, a `data/` log, a chart). Remove anything unsupported. Confirm every implementation task in the spec is addressed, leaving `- [ ] End-to-end run (user)` unchecked until closeout.
 
-4. **Optional Word (`.docx`) export:**
-   If requested (requires `uv sync --extra docs`), run `uv run --no-sync python .agents/skills/report/scripts/to_docx.py docs/reports/<NN-name>.md`. Markdown stays the source of truth.
+4. **Optional `.docx` export**, only if requested (needs `uv sync --extra docs`): `uv run --no-sync python .agents/skills/report/scripts/to_docx.py docs/reports/<NN-name>.md`. Markdown stays the source of truth.
 
-## Red Flags — STOP
+## Red Flags
 
-- Citing numbers from memory or reading code instead of fresh observed output.
-- Ignoring an unsaved `.ipynb` when figures or models for `<NN-name>` already exist on disk.
+- Citing numbers from memory or from reading code instead of fresh output.
+- Ignoring an unsaved `.ipynb` when figures or models already exist.
 - Soft-pedaling missed baselines, failed checks, or data caveats.
 
 ## Exit Gate
 
-- Only when the user confirms the initiative is complete, check off `- [x] End-to-end run (user)` (when run), set `specs/<NN-name>.md` to `Status: done`, and create or refresh `specs/context.md` in place (dropping outdated details). For interim reports or missed targets, leave spec status unchanged and ask whether to iterate or close out.
-- Share the TL;DR, key observations, and link to `docs/reports/<NN-name>.md` in plain text, mention that `.docx` export is available on request, and **stop**.
+- Close out only when the user confirms the initiative is complete, following the closeout rules in `AGENTS.md`. Otherwise (including interim reports or missed targets), leave the spec status unchanged and ask in plain text whether to iterate or close out.
+- Share the TL;DR, key observations, and the report path in plain text, mention that `.docx` export is available on request, and stop.
