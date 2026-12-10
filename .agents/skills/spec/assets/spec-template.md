@@ -1,44 +1,32 @@
 # <NN-name>
 
 Status: draft | approved | done
-Type: eda | modeling | pipeline | serving | other
-Builds on: <NN-name> (optional, delete if none)
-Research: docs/research/<name>.md (optional, delete if none)
+Code: notebooks/py/<NN-name>.py (and/or src/<module>.py, tests/test_<module>.py)
+Builds on: <NN-name> · Research: docs/research/<name>.md (optional, delete if none)
+
+<!-- Write decisions inline where they apply ("— because ..."). Mark unresolved points as
+[OPEN: ...] and agent-filled defaults as *(proposed)*. No [OPEN] may remain at approval. -->
 
 ## Goal & Scope
-- **Objective:** Question to answer or model/pipeline/system to build, and why.
-- **Success criteria:** Baseline to beat, acceptance checks, or concrete deliverables.
+- **Objective:** Question to answer or model/pipeline/system to build, and the decision it serves.
+- **Success criteria:** Baseline to beat, acceptance bar, or concrete deliverable.
 - **Out of scope:** Explicit boundaries to prevent scope creep.
 
 ## Data & Contracts
 - **Inputs:** Sources, files, tables, or interfaces and key rules (e.g., schema, row grain, join keys, filters, target).
-- **Outputs / Artifacts:** Exact files, tables, models, endpoints, or figures produced and their contract (e.g., schema, format, write mode).
+- **Outputs:** Exact files, tables, models, endpoints, or figures produced and their contract (e.g., schema, format, write mode).
 - **Packages:** New third-party packages to install via `uv add` (or `none`).
 
-## Approach & Execution Order
-Ordered steps with key parameters and invariants (e.g., leakage boundaries, split order, join fan-out, idempotent writes, train/serving parity):
+## Approach
+Ordered steps with key parameters and invariants. Include as relevant —
+modeling: split & leakage boundary, seeds, baseline & candidates, tuning budget, metrics & error slices;
+pipelines/services: run mode & trigger, idempotent writes & backfill, interfaces, train/serving parity, latency/resource limits.
 1. ...
 2. ...
 
-## Failure Modes & Edge Cases
-Top 3–5 bad inputs or conditions and how code checks or handles them:
-- `<e.g., empty partition / all-NaN column / duplicate join key / unseen category>` -> `<expected behavior and inline assert or test>`
-
-<!-- Keep ONLY the specialized block(s) below that apply; delete the rest -->
-
-## Modeling & Evaluation (if training/evaluating models)
-- **Validation & leakage control:** Split strategy, cutoffs/folds, seeds, and leakage boundaries.
-- **Baseline & candidates:** Simplest baseline, candidates, key parameters, and compute/tuning budget.
-- **Metrics & slices:** Primary/secondary metrics, target bar, and key error slices.
-
-## System & Operational Specs (if building pipelines or services)
-- **Execution & storage:** Run mode (e.g., batch, streaming, CLI, API), trigger/schedule, write/idempotency rules, and backfill/recovery.
-- **Interfaces & reliability:** Contracts/configs, train/serving parity, failure/retry handling, and latency/resource limits.
-
-## Tasks
-- [ ] ... (name target files/modules and key checks)
-
-## Decisions & Open Questions
-- **Settled:** Key choices, brief rationale, and any layout exceptions from `AGENTS.md`.
-- **Proposed defaults:** Choices filled in by the agent for review (confirm or override before approving).
-- **[OPEN]:** Unresolved questions to settle before coding. (Delete once resolved.)
+## Checks
+Definition of done: every deliverable and the top 3–5 risks, each as `what must be true · where · how verified`
+(inline `assert`, `tests/test_<name>.py::<test>`, or `user run` for results only a full run shows):
+- `<e.g., train/test windows don't overlap>` · `<notebooks/py/NN-name.py §2>` · `<assert max(train.date) < min(test.date)>`
+- `<e.g., join keeps row count>` · `<src/features.py>` · `<tests/test_features.py::test_no_fanout>`
+- `<e.g., beats naive baseline MAE>` · `<notebooks/py/NN-name.py §3>` · `<user run: printed metrics table>`

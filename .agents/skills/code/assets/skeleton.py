@@ -33,7 +33,7 @@ SEED = 42  # remove or pass to RNGs as needed
 
 # %% [markdown]
 # ## 1. Load & Validate Inputs
-# Load inputs from `DATA / ...` or the target source and assert key spec contracts.
+# Load inputs from `DATA / ...` or the target source and assert the spec's `## Checks`.
 
 # %%
 # Load inputs and verify expected invariants

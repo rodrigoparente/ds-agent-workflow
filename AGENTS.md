@@ -7,8 +7,8 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
 | Request | Skill |
 |---|---|
 | Explore a problem, understand the project, compare approaches | `brainstorm` |
-| Write or revise a contract before coding (`specs/<NN-name>.md`) | `spec` |
-| Implement or fix code against a spec (`notebooks/`, `src/`, `tests/`) | `code` |
+| Draft a new spec, or a rewrite the user asks for (`specs/<NN-name>.md`) | `spec` |
+| Implement or fix code against an approved spec (`notebooks/`, `src/`, `tests/`) | `code` |
 | Summarize observed run outputs (`docs/reports/<NN-name>.md`) | `report` |
 | Research an external concept, paper, or tool (`docs/research/<name>.md`) | `research` |
 | Build a slide deck (`docs/presentations/<name>.pptx`) | `presentation` |
@@ -17,14 +17,12 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
 
 - **Load the matched skill before acting.** Quick read-only peeks (e.g., `specs/`, code, `data/`) are fine to pick the right skill; skip loading only for simple read-only Q&A or status updates. Use the `Skill` tool if available (never `Read` or shell on `SKILL.md`); otherwise read `.agents/skills/<name>/SKILL.md`. Open with: `Using <skill> — <purpose>.`
 - **One stage per turn.** Finish the active skill's deliverable and stop. Never chain skills (e.g., `research` → `spec`, `spec` → `code`) without the user asking.
-- **Spec vs. code (one rule):**
-  - **New work or contract change** (scope, inputs, outputs, evaluation, or key parameters) → draft or update `specs/<NN-name>.md` as `Status: draft` and wait for explicit approval.
-  - **Contract unchanged** (bug fix against the spec, or tiny tweaks e.g., formatting, plot labels, typos — whether `approved` or `done`) → go straight to `code`. If debugging reveals the contract itself is wrong, stop and update the spec first.
-- **Approvals:** Scoping answers and casual agreement (e.g., *"sounds good"*) are not approval.
-  - *"Approved"* (with any settled `[OPEN]` answers) → record answers, set `Status: approved`, and stop.
-  - *"Approved, implement it"* (no unresolved `[OPEN]` items left) → `code` records answers, sets `Status: approved`, and implements.
-  - Edits to the contract or unresolved `[OPEN]` items → `spec` updates as `Status: draft` and stops.
-- **Context & closeout:** `specs/context.md` is a short current-state snapshot (goal and phase roadmap, key data, settled decisions, shared artifacts) — not a history log. Update it in place on closeout, or when the user confirms (e.g., after a multi-phase `brainstorm` or when splitting work across specs). Close out an initiative once the user confirms it is finished: set `Status: done` in `specs/<NN-name>.md` and refresh `specs/context.md`.
+- **The spec is the agreement.** `specs/<NN-name>.md` records what the user agreed to; only the user changes it.
+  - **New work** → new spec as `Status: draft`; wait for explicit approval. On *"approved"*, write in any answers given with it, drop the `*(proposed)*` tags, set `Status: approved`, and stop (*"approved, implement it"* → also implement). Scoping answers and casual agreement (e.g., *"sounds good"*) are not approval, and a spec with unanswered `[OPEN]` items can't be approved.
+  - **Any change to an approved or done spec** — requested by the user, or because the code can't follow it (e.g., missing column, parameter doesn't work, better approach found) → propose the exact edit in chat (`Section: old → new`, one line of why) and stop. Apply it only after the user says yes: in place, no status reset, no skill switch. Never implement around the spec, and never edit it to match code already written.
+  - **Fixes that keep the spec true** (bugs, typos, plot labels, formatting) → just do them.
+- **Project overview.** `specs/context.md` is a one-to-two-page overview of the whole project (goal, data, architecture, key decisions, finished work) built from `.agents/skills/spec/assets/context-template.md`. Rewrite it in place, never append history, and create or edit it only when the user confirms.
+- **Closeout.** When the user confirms an initiative is finished: set `Status: done` in the spec and update `specs/context.md` (add a one-sentence row to `Work So Far`; refresh other sections only if they changed).
 - **Clarify before producing.** Ask when goal, scope, or mode is unstated: open questions during early discovery, concise options (recommended first) for concrete choices, and plain text for approvals.
 - **Evidence & honesty.** Never claim checks pass, a bug is fixed, or a metric holds without fresh output from this turn. Skip flattery; push back with technical reasons when a suggestion conflicts with the spec, the data, or simplicity.
 

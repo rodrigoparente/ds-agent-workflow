@@ -14,7 +14,7 @@ $$\textbf{Brainstorm} \longrightarrow \textbf{Spec} \longleftrightarrow \textbf{
 - **2-Tier Execution Control:** Agents may freely inspect `data/`, run read-only probes, run static checks and focused `pytest` contract tests in `tests/`, and install spec-approved packages via `uv add`—while **you control** running entrypoints, training/sweeps, mutating external calls, unapproved dependency changes, and destructive git/filesystem ops (full boundary rules in [AGENTS.md](AGENTS.md)).
 - **Predictable Layout with Explicit Exceptions:** Separates code cleanly by role into lazy folders created only as needed (`notebooks/`, `src/`, `tests/`, `specs/`). Standard layout is the default so work stays auditable; if a task genuinely doesn't fit, exceptions are proposed explicitly in `specs/<NN-name>.md` for your approval.
 - **Self-Contained, Git-Friendly Notebooks ([Jupytext](https://jupytext.readthedocs.io/) + [nbstripout](https://github.com/kynan/nbstripout) + [uv](https://docs.astral.sh/uv/)):** Agents edit flat Python percent files in `notebooks/py/<NN-name>.py` synced to `notebooks/<NN-name>.ipynb` via `check_notebook.py` (enforcing Ruff formatting/lint, opening markdown header, and `.ipynb` sync, and warning on missing `# # %pip install` entries or bare relative paths). `nbstripout` strips outputs on Git commit/diff while keeping executed outputs on disk for `nb_summary.py`.
-- **Stage-Gated, Contract-First Workflow:** One stage per turn (`brainstorm` → `spec` → `code` → `run`, plus optional `research`, `report`, `presentation`), with explicit user approval between stages, evidence-first checks, and `specs/context.md` kept as a short living snapshot (see `Workflow & Skills` below).
+- **Stage-Gated, Contract-First Workflow:** One stage per turn (`brainstorm` → `spec` → `code` → `run`, plus optional `research`, `report`, `presentation`). The spec is the agreement: it is approved once, and any later change is proposed in chat (`Section: old → new`) and applied only after you say yes—the agent never edits it to match code it already wrote. Each code handoff walks the spec's `## Checks` (✅ verified, ⏳ needs your run, ❌ not done, ⚠️ differs from spec), and `specs/context.md` gives a one-to-two-page project overview (see `Workflow & Skills` below).
 - **Cross-Agent Lifecycle Hooks:** Shared `.agents/hooks/` run across **Google Antigravity** (`.agents/hooks.json`) and **Claude Code** (`.claude/settings.json`), with `.agents/skills/` also discovered by Cursor.
 
 ---
@@ -54,7 +54,7 @@ Open the repository in your AI assistant and ask in plain language:
 ## Repository Layout
 
 ```text
-specs/          <NN-name>.md (draft | approved | done) & context.md (living snapshot)
+specs/          <NN-name>.md (draft | approved | done) & context.md (project overview)
 notebooks/      self-contained experiments (notebooks/py/<NN-name>.py ↔ notebooks/<NN-name>.ipynb)
 src/            reusable Python code & thin runnable scripts/apps (features, training, ETL, APIs)
 tests/          focused contract, smoke & regression tests (test_<name>.py)
@@ -74,11 +74,11 @@ Skills live in `.agents/skills/` (linked at `.claude/skills`); full agent rules 
 | Stage | Skill | Deliverable | Owner |
 |---|---|---|---|
 | **1. Brainstorm** | `brainstorm` | Multi-turn discovery grounded in `data/`, clarified decisions, 2–3 compared approaches | Collaborative |
-| **2. Spec** | `spec` | Auditable `specs/<NN-name>.md` (`draft`, approved explicitly by user) | Collaborative |
-| **3. Code** | `code` | Simple, auditable `notebooks/py/<NN-name>.py` ↔ `.ipynb`, `src/`, `tests/` | Agent |
+| **2. Spec** | `spec` | Auditable `specs/<NN-name>.md` with 4 sections—Goal & Scope, Data & Contracts, Approach, Checks (`draft`, approved explicitly by user) | Collaborative |
+| **3. Code** | `code` | Simple, auditable `notebooks/py/<NN-name>.py` ↔ `.ipynb`, `src/`, `tests/`, plus a handoff that walks every spec check | Agent |
 | **4. Run** | *User executes* | Full runs in `notebooks/`, `src/`, `models/`, `data/` | **User** |
 
-Approval (`draft` → `approved`) and closeout (`Status: done` and `specs/context.md` refresh) are handled once you explicitly confirm (in chat, via `report`, or before starting the next spec).
+Approval (`draft` → `approved`) happens once; later spec changes are proposed in chat and applied only with your yes. Closeout (`Status: done` plus a one-sentence `Work So Far` row in `specs/context.md`) happens once you confirm the initiative is finished (in chat, via `report`, or before starting the next spec).
 
 ### Optional Add-On Skills
 

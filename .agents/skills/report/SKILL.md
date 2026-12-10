@@ -17,7 +17,7 @@ Write a short, verified report from observed outputs in `docs/reports/<NN-name>.
 
 2. **Draft `docs/reports/<NN-name>.md`** from `assets/report-template.md` (aim for under ~2 pages):
    - **Decision-first TL;DR:** main answer, headline evidence (e.g., finding, metric vs. baseline, deliverable status), and next step.
-   - **Honest analysis:** compare against the spec's success criteria or baseline and state plainly when a target was not met. Include raw counts next to relative figures, give caveats equal weight to wins, and separate observed patterns from causal claims.
+   - **Honest analysis:** compare against the spec's `Success criteria` and `## Checks` and state plainly when a target was not met. Include raw counts next to relative figures, give caveats equal weight to wins, and separate observed patterns from causal claims.
    - **Visuals & tables:** keep tables compact; embed saved charts as `../figures/<NN-name>_<what>.png`.
 
 3. **Verify every claim.** Tie every number, lift, and comparison to a source read this turn (e.g., a `nb_summary.py` cell, `data/` log, or chart) and remove anything unsupported.
@@ -26,4 +26,4 @@ Write a short, verified report from observed outputs in `docs/reports/<NN-name>.
 
 ## Handoff
 
-Share the TL;DR, key observations, and report path, and note that `.docx` export is available on request. If the user already confirmed the initiative is finished, close it out per `AGENTS.md` (`Status: done` + refresh `specs/context.md`); otherwise leave the spec status unchanged and ask whether to iterate or close out, then stop.
+Share the TL;DR, key observations, and report path, and note that `.docx` export is available on request. Ask whether to iterate or close out; close out per `AGENTS.md` only once the user confirms the initiative is finished, then stop.

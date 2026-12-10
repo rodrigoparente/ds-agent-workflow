@@ -25,4 +25,4 @@ Act as a discovery partner for DS, MLE, and DE work. Clarify the *why* and real 
 
 ## Handoff
 
-Write no numbered spec and no code, and never suggest jumping straight to code. Ask whether to keep exploring, adjust an option, or move to `spec`. If the plan spans multiple phases or project-wide decisions (e.g., EDA → modeling), explicitly offer to save the overview, phase roadmap, and settled decisions to `specs/context.md` first (write it in place only when confirmed, preserving existing facts), then stop.
+Write no numbered spec and no code, and never suggest jumping straight to code. Ask whether to keep exploring, adjust an option, or move to `spec`. If `specs/context.md` doesn't exist yet or the discussion changed the project's goal, data, architecture, or key decisions, offer to write or update it from `.agents/skills/spec/assets/context-template.md` (write in place only when confirmed, preserving existing facts), then stop.
