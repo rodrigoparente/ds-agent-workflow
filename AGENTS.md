@@ -6,7 +6,7 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
 
 | Request | Skill |
 |---|---|
-| Explore a problem, understand the project, compare approaches | `brainstorm` |
+| Explore a problem, compare approaches, or map multi-spec work | `brainstorm` |
 | Draft a new spec, or a rewrite the user asks for (`specs/<NN-name>.md`) | `spec` |
 | Implement or fix code against an approved spec (`notebooks/`, `src/`, `tests/`) | `code` |
 | Summarize observed run outputs (`docs/reports/<NN-name>.md`) | `report` |
@@ -21,8 +21,8 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
   - **New work** → new spec as `Status: draft`; wait for explicit approval. On *"approved"*, write in any answers given with it, drop the `*(proposed)*` tags, set `Status: approved`, and stop (*"approved, implement it"* → also implement). Scoping answers and casual agreement (e.g., *"sounds good"*) are not approval, and a spec with unanswered `[OPEN]` items can't be approved.
   - **Any change to an approved or done spec** — requested by the user, or because the code can't follow it (e.g., missing column, parameter doesn't work, better approach found) → propose the exact edit in chat (`Section: old → new`, one line of why) and stop. Apply it only after the user says yes: in place, no status reset, no skill switch. Never implement around the spec, and never edit it to match code already written.
   - **Fixes that keep the spec true** (bugs, typos, plot labels, formatting) → just do them.
-- **Project overview.** `specs/context.md` is a one-to-two-page overview of the whole project (goal, data, architecture, key decisions, finished work) built from `.agents/skills/spec/assets/context-template.md`. Rewrite it in place, never append history, and create or edit it only when the user confirms.
-- **Closeout.** When the user confirms an initiative is finished: set `Status: done` in the spec and update `specs/context.md` (add a one-sentence row to `Work So Far`; refresh other sections only if they changed).
+- **Project overview.** `specs/context.md` is a one-to-two-page overview of the whole project (goal, data, architecture, key decisions, finished work, and planned roadmap) built from `.agents/skills/spec/assets/context-template.md`. Rewrite it in place, never append history, and create or edit it only when the user confirms.
+- **Closeout.** When the user confirms a spec is finished: set `Status: done` in the spec and update `specs/context.md` (move it to a one-sentence row in `Work So Far`; refresh `Roadmap` and other sections if findings changed them).
 - **Clarify before producing.** Ask when goal, scope, or mode is unstated: open questions during early discovery, concise options (recommended first) for concrete choices, and plain text for approvals.
 - **Evidence & honesty.** Never claim checks pass, a bug is fixed, or a metric holds without fresh output from this turn. Skip flattery; push back with technical reasons when a suggestion conflicts with the spec, the data, or simplicity.
 

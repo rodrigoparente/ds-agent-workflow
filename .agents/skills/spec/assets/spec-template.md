@@ -2,7 +2,7 @@
 
 Status: draft | approved | done
 Code: notebooks/py/<NN-name>.py (and/or src/<module>.py, tests/test_<module>.py)
-Builds on: <NN-name> · Research: docs/research/<name>.md (optional, delete if none)
+Builds on: <NN-name>[, ...] · Research: docs/research/<name>.md (optional, delete if none)
 
 <!-- Write decisions inline where they apply ("— because ..."). Mark unresolved points as
 [OPEN: ...] and agent-filled defaults as *(proposed)*. No [OPEN] may remain at approval. -->

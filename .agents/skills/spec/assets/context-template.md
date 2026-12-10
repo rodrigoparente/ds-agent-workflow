@@ -39,11 +39,15 @@ Project-wide choices every spec follows (e.g., target definition, holdout period
 | ... | ... |
 
 ## Work So Far
-One row per finished spec (added at closeout).
+One row per finished spec (moved here from `Roadmap` at closeout).
 
 | Spec | Summary | Report |
 |---|---|---|
 | [NN-name](NN-name.md) | One-sentence outcome. | [NN](../docs/reports/NN-name.md) or — |
 
-## Next
-Planned phases and open directions, in 1–3 lines.
+## Roadmap
+Planned specs for the current initiative (or 1–3 lines of next directions if not using a multi-spec plan). Use descriptive slugs (`spec` assigns `NN` when drafted); move finished items to `Work So Far` at closeout and adjust downstream rows when earlier findings change them.
+
+| Planned Spec | Goal & Key Output | Depends On | Notes |
+|---|---|---|---|
+| `<slug>` | What this spec delivers / hands off. | — or `<slug / NN-name>` | `ready` / `planned` / `provisional (depends on ...)` |

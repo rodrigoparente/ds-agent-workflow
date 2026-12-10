@@ -73,12 +73,12 @@ Skills live in `.agents/skills/` (linked at `.claude/skills`); full agent rules 
 
 | Stage | Skill | Deliverable | Owner |
 |---|---|---|---|
-| **1. Brainstorm** | `brainstorm` | Multi-turn discovery grounded in `data/`, clarified decisions, 2–3 compared approaches | Collaborative |
+| **1. Brainstorm** | `brainstorm` | Multi-turn discovery grounded in `data/`, 2–3 compared approaches, and a multi-spec `Roadmap` in `specs/context.md` when work spans phases | Collaborative |
 | **2. Spec** | `spec` | Auditable `specs/<NN-name>.md` with 4 sections—Goal & Scope, Data & Contracts, Approach, Checks (`draft`, approved explicitly by user) | Collaborative |
 | **3. Code** | `code` | Simple, auditable `notebooks/py/<NN-name>.py` ↔ `.ipynb`, `src/`, `tests/`, plus a handoff that walks every spec check | Agent |
 | **4. Run** | *User executes* | Full runs in `notebooks/`, `src/`, `models/`, `data/` | **User** |
 
-Approval (`draft` → `approved`) happens once; later spec changes are proposed in chat and applied only with your yes. Closeout (`Status: done` plus a one-sentence `Work So Far` row in `specs/context.md`) happens once you confirm the initiative is finished (in chat, via `report`, or before starting the next spec).
+Approval (`draft` → `approved`) happens once; later spec changes are proposed in chat and applied only with your yes. Closeout (`Status: done`, moving the spec to `Work So Far` in `specs/context.md`, and refreshing `Roadmap` if findings changed it) happens once you confirm the spec is finished (in chat, via `report`, or before starting the next spec).
 
 ### Optional Add-On Skills
 

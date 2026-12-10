@@ -1,6 +1,6 @@
 ---
 name: report
-description: "Turns observed run outputs into a short, decision-first report in docs/reports/<NN-name>.md and closes out the initiative once the user confirms. Use when asked to summarize results, analyze executed outputs, or write up findings."
+description: "Turns observed run outputs into a short, decision-first report in docs/reports/<NN-name>.md and closes out the spec once the user confirms. Use when asked to summarize results, analyze executed outputs, or write up findings."
 ---
 
 # Report
@@ -26,4 +26,4 @@ Write a short, verified report from observed outputs in `docs/reports/<NN-name>.
 
 ## Handoff
 
-Share the TL;DR, key observations, and report path, and note that `.docx` export is available on request. Ask whether to iterate or close out; close out per `AGENTS.md` only once the user confirms the initiative is finished, then stop.
+Share the TL;DR, key observations, and report path, and note that `.docx` export is available on request. Ask whether to iterate or close out; close out per `AGENTS.md` only once the user confirms the spec is finished, then stop.

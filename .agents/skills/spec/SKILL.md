@@ -9,7 +9,9 @@ Turn a chosen direction into a short, verifiable agreement in `specs/<NN-name>.m
 
 ## Process
 
-1. **Inspect context.** Read `specs/context.md`, existing `specs/`, and relevant outputs (e.g., `nb_summary.py`, `data/` logs), and do light `data/` checks. Pick the next free `NN` (`Builds on: <NN-name>` for follow-ups, a new phase, or moving notebook work into `src/`). If a prior `approved` spec looks finished, ask whether to close it out.
+1. **Inspect context.** Read `specs/context.md` (especially `Key Decisions` and `Roadmap`), existing `specs/`, and relevant outputs (e.g., `nb_summary.py`, `data/` logs), and do light `data/` checks.
+   - If drafting from `## Roadmap`, check that upstream outputs and contracts still match; if earlier findings left this spec's design open or provisional, stop and suggest a focused `brainstorm` first.
+   - Draft one spec at a time and pick the next free `NN` (`Builds on:` lists upstream `<NN-name>` specs for follow-ups, new phases, or moving notebook work into `src/`). If a prior `approved` spec looks finished, ask whether to close it out.
 
 2. **Close small gaps.** If 1–2 concrete details are missing (e.g., scope boundary, success bar, key parameters), ask before drafting.
 
