@@ -1,6 +1,7 @@
 # <NN-name>
 
 Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or src/) · Date: YYYY-MM-DD
+<!-- Adapt or omit sections below to fit the initiative -->
 
 ## TL;DR
 - **Summary:** ... (e.g., key finding, observation, or what was built)
@@ -11,7 +12,6 @@ Spec: specs/<NN-name>.md · Code: notebooks/py/<NN-name>.py (or src/) · Date: Y
 Data sources, key parameters, or evaluation setup.
 
 ## Results & Findings
-<!-- Adapt or omit sections below to fit the initiative -->
 Summary of findings, metrics, or deliverables.
 
 | Item / Step | Outcome / Finding | Notes |

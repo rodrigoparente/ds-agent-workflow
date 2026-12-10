@@ -23,13 +23,13 @@ Implement or fix code for `specs/<NN-name>.md` as clean, simple, verifiable code
    - **Notebooks:** inline `assert`s plus `check_notebook.py` (no unit tests for notebook experiments).
    - **`src/`:** focused tests in `tests/test_<name>.py` for the checks that name them, plus a regression test for non-trivial bug fixes. Use tiny hand-checked fixtures with independently worked-out expected values.
 
-4. **Follow the spec; don't edit it.** If the spec can't be followed as written (e.g., missing column, failing parameter, better approach), stop and propose the edit per `AGENTS.md` instead of coding around it. Never change spec content to match what you built; edit the spec only to apply an approval or a change the user said yes to.
+4. **Follow the spec; don't edit it.** If the spec can't be followed as written, stop and propose the exact edit per `AGENTS.md` instead of coding around it. Edit the spec only to apply an approval or a change the user explicitly confirmed.
 
 5. **Review the diff.** Compare your diff against the spec and common DS/DE/MLE traps (e.g., leakage, join fan-out, row-grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew). For multi-file or high-stakes changes, optionally run one read-only subagent reading only the spec and the diff.
 
 6. **Verify after the final code edit (never run entrypoints).** For Python:
    - `uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (when notebooks exist — fix errors, review `WARNING:` lines)
-   - `uv run --no-sync ruff check`
+   - `uv run --no-sync ruff check && uv run --no-sync ruff format --check`
    - `uv run --no-sync pytest` (full suite, when `tests/` exists)
 
    Read the full output. For other languages, run the checks in the spec. Trace root causes before editing; if 2–3 targeted fixes fail, stop and share the issue.
@@ -38,6 +38,6 @@ Implement or fix code for `specs/<NN-name>.md` as clean, simple, verifiable code
 
 Reply with four parts, then stop:
 1. **Changes & judgment calls:** changed files, plus any non-trivial judgment calls and their cost if wrong.
-2. **Checks:** walk every item in the spec's `## Checks` — ✅ verified (how), ⏳ needs the user's run, ❌ not done, or ⚠️ differs from spec (what and why, with a proposed spec edit if needed). For bug fixes, list only the checks touched.
+2. **Checks:** walk every item in the spec's `## Checks` — ✅ verified (how), ⏳ needs the user's run, ❌ not done, or ⚠️ blocked (proposed spec edit or pre-existing drift). For bug fixes, list only the checks touched.
 3. **Verification:** exact commands run after the final edit and their observed results.
 4. **Run command:** exact command for the user (e.g., `uv run jupyter lab`, `uv run python ...`, `uv run streamlit run ...`, `uv run uvicorn ...`), prefixed with `uv add <pkg> && ` if approved packages couldn't be installed here.

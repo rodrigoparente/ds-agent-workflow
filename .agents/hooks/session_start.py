@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -12,17 +13,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (  # noqa: E402
     emit_session_start,
     find_project_tool,
-    git_stdout,
     parse_payload,
 )
 
 SPEC_FILE_RE = re.compile(r"^\d{2}-.+\.md$")
-SPEC_STATUS_RE = re.compile(r"^\s*(?:\*\*)?Status:(?:\*\*)?\s*`?(draft|approved|done)`?\s*$", re.I)
+SPEC_STATUS_RE = re.compile(
+    r"^\s*(?:[-*]\s+)?(?:\*\*)?Status:(?:\*\*)?\s*`?(draft|approved|done)`?(?:\s*(?:·|$))",
+    re.I,
+)
 
 
 def _has_nbstripout_filter(root: Path) -> bool:
-    out = git_stdout(root, "config", "--get", "filter.nbstripout.clean")
-    return bool(out and out.strip())
+    r = subprocess.run(
+        ["git", "config", "--get", "filter.nbstripout.clean"],
+        capture_output=True,
+        text=True,
+        cwd=root,
+    )
+    return r.returncode == 0 and bool(r.stdout.strip())
 
 
 def _toolchain_warnings(root: Path) -> list[str]:

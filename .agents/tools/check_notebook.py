@@ -13,8 +13,10 @@ import ast
 import importlib.metadata
 import io
 import json
+import os
 import re
 import sys
+import tempfile
 import tokenize
 from functools import lru_cache
 from pathlib import Path
@@ -54,11 +56,31 @@ REL_PATH_PREFIXES = (
     "../data",
     "../docs/figures",
 )
+LIVE_PIP_RE = re.compile(r"^\s*#\s*[%!]pip install\b")
+COMMENTED_PIP_RE = re.compile(r"^\s*#\s*#\s*[%!]pip install\b")
 
 
-def run(*cmd):
+def run(*cmd, env: dict[str, str] | None = None):
     """Run a tool through .venv/bin, venv/bin, VIRTUAL_ENV, or PATH."""
-    return run_project_tool(ROOT, *cmd)
+    return run_project_tool(ROOT, *cmd, env=env)
+
+
+def _jupytext_env() -> dict[str, str] | None:
+    """Return env with writable JUPYTER_DATA_DIR when default dir is read-only."""
+    if os.environ.get("JUPYTER_DATA_DIR"):
+        return None
+    if sys.platform == "darwin":
+        data_dir = Path.home() / "Library" / "Jupyter"
+    else:
+        xdg = os.environ.get("XDG_DATA_HOME")
+        base = Path(xdg) if xdg else Path.home() / ".local" / "share"
+        data_dir = base / "jupyter"
+    probe = data_dir
+    while not probe.exists() and probe.parent != probe:
+        probe = probe.parent
+    if os.access(probe, os.W_OK):
+        return None
+    return {**os.environ, "JUPYTER_DATA_DIR": str(Path(tempfile.gettempdir()) / "jupyter-data")}
 
 
 def parse_cells(text: str) -> list[tuple[str, list[str]]]:
@@ -176,11 +198,7 @@ def install_cell_problems(
 ) -> tuple[list[str], list[str]]:
     """Return `(errors, warnings)` for the cell-1 `# # %pip install -q ...` check."""
     for kind, lines in cells:
-        if kind != "code":
-            continue
-        if any(re.match(r"\s*#\s*#\s*%pip install\b", ln) for ln in lines):
-            return ([], [])
-        if any(re.match(r"\s*#\s*%pip install\b", ln) for ln in lines):
+        if kind == "code" and any(LIVE_PIP_RE.match(ln) for ln in lines):
             return (
                 [
                     "Use double-hash `# # %pip install -q <packages>` in cell 1 so Jupytext keeps it "
@@ -188,16 +206,18 @@ def install_cell_problems(
                 ],
                 [],
             )
-        if not has_external:
-            return ([], [])
-        return (
-            [],
-            [
-                "The first code cell does not list packages via `# # %pip install -q <packages>` "
-                "(recommended so the notebook can be shared standalone)."
-            ],
-        )
-    return ([], [])
+    first_code = next((lines for kind, lines in cells if kind == "code"), None)
+    if first_code is None or not has_external:
+        return ([], [])
+    if any(COMMENTED_PIP_RE.match(ln) for ln in first_code):
+        return ([], [])
+    return (
+        [],
+        [
+            "The first code cell does not list packages via `# # %pip install -q <packages>` "
+            "(recommended so the notebook can be shared standalone)."
+        ],
+    )
 
 
 def _str_prefix(node: ast.AST) -> str | None:
@@ -246,8 +266,9 @@ def _rel_path_msg(node: ast.AST, parent: ast.AST | None) -> str | None:
             "notebooks/. Use DATA, MODELS, or FIGURES (anchored to ROOT)."
         )
     if (p := _str_prefix(node)) and p.startswith(REL_PATH_PREFIXES):
+        suffix = "..." if isinstance(node, ast.JoinedStr) else ""
         return (
-            f"Relative path '{p}...' (line {node.lineno}) breaks when Jupyter runs from "
+            f"Relative path '{p}{suffix}' (line {node.lineno}) breaks when Jupyter runs from "
             "notebooks/. Use DATA / ..., MODELS / ..., or FIGURES / ... (anchored to ROOT)."
         )
     return None
@@ -291,7 +312,7 @@ def _sync_ipynb(nb_path: Path) -> list[str]:
     except ValueError:
         expected_ipynb = ROOT / "notebooks" / f"{nb_path.stem}.ipynb"
     expected_ipynb.parent.mkdir(parents=True, exist_ok=True)
-    sync_res = run("jupytext", "--sync", str(nb_path))
+    sync_res = run("jupytext", "--sync", str(nb_path), env=_jupytext_env())
     if sync_res is None:
         return ["jupytext is not installed or not found (run `uv sync`)."]
     if sync_res.returncode != 0:

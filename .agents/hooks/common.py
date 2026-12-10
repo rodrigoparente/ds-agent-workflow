@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared lifecycle hook helpers for Antigravity and Claude Code (plus Cursor via .claude/)."""
+"""Shared lifecycle hook helpers for Antigravity and Claude Code."""
 
 from __future__ import annotations
 
@@ -20,16 +20,22 @@ class HookContext:
     file_path: str = ""
     tool_error: bool = False
 
-    def rel_path(self) -> str:
-        """Return project-relative forward-slash path, or empty string."""
+    def abs_path(self) -> Path | None:
+        """Return resolved absolute path for `file_path`, or None if unset."""
         if not self.file_path:
-            return ""
+            return None
         expanded = os.path.expanduser(self.file_path)
-        abs_p = (
+        return (
             Path(expanded).resolve()
             if os.path.isabs(expanded)
             else (self.root / expanded).resolve()
         )
+
+    def rel_path(self) -> str:
+        """Return project-relative forward-slash path, or empty string."""
+        abs_p = self.abs_path()
+        if abs_p is None:
+            return ""
         try:
             return abs_p.relative_to(self.root.resolve()).as_posix()
         except ValueError:
@@ -73,9 +79,9 @@ def _extract_path(mapping: Any, *keys: str) -> str:
     return ""
 
 
-def parse_payload(stream: Any = None) -> HookContext:
+def parse_payload() -> HookContext:
     """Parse stdin JSON into a normalized HookContext."""
-    raw_text = (sys.stdin if stream is None else stream).read().strip()
+    raw_text = sys.stdin.read().strip()
     try:
         data = json.loads(raw_text) if raw_text else {}
     except json.JSONDecodeError:
@@ -99,23 +105,15 @@ def parse_payload(stream: Any = None) -> HookContext:
     )
 
 
-def git_stdout(root: Path, *args: str) -> str | None:
-    """Run `git <args>` in `root` and return stdout on success, else None."""
-    if not (root / ".git").exists() or not shutil.which("git"):
-        return None
-    r = subprocess.run(["git", *args], capture_output=True, text=True, cwd=root)
-    return r.stdout if r.returncode == 0 else None
-
-
 def run_project_tool(
-    root: Path, *args: str, timeout: int | None = None
+    root: Path, *args: str, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str] | None:
     """Run a CLI tool via `.venv/`, `venv/`, `VIRTUAL_ENV`, or PATH; None if missing."""
     exe = find_project_tool(root, args[0])
     if exe is None:
         return None
     cmd = (exe, *args[1:])
-    return subprocess.run(cmd, capture_output=True, text=True, cwd=root, timeout=timeout)
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=root, env=env)
 
 
 def run_ruff(root: Path, target: str) -> tuple[bool, list[str]]:

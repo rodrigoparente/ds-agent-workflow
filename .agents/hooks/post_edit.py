@@ -31,7 +31,7 @@ def check_edited_file(ctx: HookContext) -> str:
     if rel.startswith("notebooks/py/"):
         if (
             find_project_tool(ctx.root, "jupytext") is None
-            and find_project_tool(ctx.root, "ruff") is None
+            or find_project_tool(ctx.root, "ruff") is None
         ):
             return ""
         python_exe = find_project_tool(ctx.root, "python") or sys.executable

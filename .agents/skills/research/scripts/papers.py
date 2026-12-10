@@ -32,11 +32,14 @@ def _xml_text(elem: ET.Element, tag: str) -> str:
 
 
 def show(title, year, authors, extra, url, abstract):
-    print(f"- {title} ({year})")
+    year_str = f" ({year})" if year else ""
+    print(f"- {title}{year_str}")
     print(f"  {', '.join(authors[:4])}{' et al.' if len(authors) > 4 else ''}")
     print(f"  {extra} | {url}")
     if abstract:
-        print(f"  {abstract[:300].strip()}...")
+        clean = " ".join(abstract.split())
+        ellipsis = "..." if len(clean) > 300 else ""
+        print(f"  {clean[:300]}{ellipsis}")
     print()
 
 
@@ -44,6 +47,9 @@ def search_s2(query: str, limit: int) -> None:
     fields = "title,year,authors,citationCount,externalIds,abstract,url"
     params = urllib.parse.urlencode({"query": query, "limit": limit, "fields": fields})
     data = json.loads(get(f"{S2}?{params}")).get("data") or []
+    if not data:
+        print("No papers found.")
+        return
     for p in data:
         arxiv_id = (p.get("externalIds") or {}).get("ArXiv")
         cites = p.get("citationCount")
@@ -64,7 +70,11 @@ def search_arxiv(query: str, limit: int) -> None:
         {"search_query": terms, "max_results": limit, "sortBy": "relevance"}
     )
     root = ET.fromstring(get(f"{ARXIV}?{params}"))
-    for e in root.findall(f"{ATOM}entry"):
+    entries = root.findall(f"{ATOM}entry")
+    if not entries:
+        print("No papers found.")
+        return
+    for e in entries:
         url = _xml_text(e, f"{ATOM}id")
         authors = [
             name for a in e.findall(f"{ATOM}author") if (name := _xml_text(a, f"{ATOM}name"))

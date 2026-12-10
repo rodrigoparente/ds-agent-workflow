@@ -19,13 +19,10 @@ def _is_secret_env(name: str) -> bool:
 
 def denial_reason(ctx: HookContext) -> str:
     """Return a denial message if `ctx.file_path` is restricted, else empty string."""
-    if not ctx.file_path:
+    abs_p = ctx.abs_path()
+    if abs_p is None:
         return ""
-    expanded = os.path.expanduser(ctx.file_path)
-    raw_name = Path(expanded).name
-    abs_p = (
-        Path(expanded).resolve() if os.path.isabs(expanded) else (ctx.root / expanded).resolve()
-    )
+    raw_name = Path(os.path.expanduser(ctx.file_path)).name
 
     if _is_secret_env(raw_name) or _is_secret_env(abs_p.name):
         return f"Blocked access to secret file {raw_name} (per AGENTS.md)."

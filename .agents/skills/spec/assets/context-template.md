@@ -2,9 +2,9 @@
 
 <!-- Project overview: someone reading only this file should understand what the project is,
 how it is built, and where it stands, without implementation details.
-Rules: ~1–2 pages; outcomes and structure, never parameters or code; rewrite in place, never
-append history. Summary, Goal, Architecture, and Work So Far are required; adapt or drop the
-rest to fit the project. Prefer tables and mermaid diagrams where they read faster than prose.
+Rules: ~1–2 pages; rewrite in place, never append history. Keep Summary, Goal, and Architecture;
+include Data, Key Decisions, Work So Far, and Roadmap as they apply. Never include per-spec
+hyperparameters or code. Prefer tables and mermaid diagrams where they read faster than prose.
 Delete this comment once filled in. -->
 
 > One-paragraph summary: what this project does, for whom, and where it stands today.
@@ -50,4 +50,4 @@ Planned specs for the current initiative (or 1–3 lines of next directions if n
 
 | Planned Spec | Goal & Key Output | Depends On | Notes |
 |---|---|---|---|
-| `<slug>` | What this spec delivers / hands off. | — or `<slug / NN-name>` | `ready` / `planned` / `provisional (depends on ...)` |
+| `<slug>` | What this spec delivers / hands off. | — or `<slug / NN-name>` | `ready` / `blocked` / `provisional (depends on ...)` |

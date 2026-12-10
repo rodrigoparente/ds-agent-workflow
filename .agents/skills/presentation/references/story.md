@@ -35,7 +35,7 @@ Adapt section names and count to fit the story. Give each section divider a one-
 | `callout` | One hero verdict/metric card + 3–4 supporting bullets | `-42% query cost` headline + key caveats |
 | `bars` | Horizontal ranked comparison (max 8 bars, `highlight` winner) | Benchmark comparison across engines or models |
 | `compare` | 2–3 side-by-side cards (e.g., baseline vs. candidate, pros vs. cons) | Batch ETL vs. streaming; simple baseline vs. candidate |
-| `table` | Exact cross-cuts across a few rows and columns | Metrics broken down by region, segment, or tier |
+| `table` | Exact cross-cuts across a few rows and columns (max 6 rows) | Metrics broken down by region, segment, or tier |
 | `flow` | A 3–5 step pipeline, architecture, or modeling process | Ingest -> validate -> transform -> publish |
 | `timeline` | 3–5 sequential iterations, milestones, or rollout phases | Prototype -> shadow run -> staged rollout -> cutover |
 | `grid` | 2, 3, 4, or 6 structured cards (`2x1`, `3x1`, `2x2`, `3x2`, optional `tag`) | 3 architecture options (`3x1`), risks & mitigations (`2x2`) |
@@ -70,7 +70,7 @@ See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `c
 
 - **Deck order:** Typical full order is `title` → `[tldr]` → `[agenda]` → (`[section]` → content slides) × N → `conclusion` → `thanks` (keep `tldr`/`agenda`/`section` optional for short decks).
 - **Section titles:** Do not prefix section titles with numbers (e.g., `1.`, `01`, `Section 1:`)—`deck.py` auto-numbers section dividers and the agenda.
-- **Localization:** For non-English decks, override `title` on `tldr`, `agenda`, `conclusion`, and `thanks` (e.g., `"Obrigado"`).
+- **Localization:** For non-English decks, override `title` (and `kicker`, where shown) on `tldr`, `agenda`, `section`, `conclusion`, and `thanks` (e.g., `"title": "Obrigado"`, `"kicker": "Seção"`).
 
 Additional/optional fields:
 

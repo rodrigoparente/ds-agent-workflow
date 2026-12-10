@@ -9,8 +9,9 @@ Act as a discovery partner for DS, MLE, and DE work. Clarify the *why* and real 
 
 ## Process
 
-1. **Ground in context and size the work.** Read `specs/context.md`, existing `specs/`, `docs/research/`, and relevant `src/` code, and run a light check on `data/` (e.g., schemas, row counts, missing values, distributions, small samples). Bring those facts into the conversation instead of asking what the repo or data already answers.
-   - **Single-spec vs. multi-spec:** Treat the task as **single-spec** when one independently verifiable spec covers it (including when zooming into one item from `specs/context.md`'s `## Roadmap`, honoring `Key Decisions` and upstream outputs). Treat it as **multi-spec** when it spans distinct phases separated by a run/decision gate (e.g., EDA → modeling → serving) or separate pipeline/app components with their own contracts. If borderline, ask in one line whether to keep it as one spec or map a multi-spec roadmap first.
+1. **Ground in context and size the work.** Read `specs/context.md`, existing `specs/`, `docs/research/`, and relevant `src/` code (if present), and run a light check on `data/` (e.g., schemas, row counts, missing values, distributions, small samples). Bring those facts into the conversation instead of asking what the repo or data already answers.
+   - **Single-spec:** Use when one independently verifiable spec covers the work—including zooming into a `## Roadmap` item from `specs/context.md` (honoring `Key Decisions` and upstream outputs).
+   - **Multi-spec:** Use when work spans distinct run/decision gates (e.g., EDA → modeling → serving) or separate components with their own contracts. If borderline, ask in one line whether to keep one spec or map a roadmap first.
 
 2. **Explore through multi-turn dialogue.**
    - Start with 1–2 short **open** questions (no preset menus until the *why* is clear); say briefly how the answer changes what gets built. Switch to concise options (recommended first) once choices are concrete.
@@ -30,7 +31,7 @@ Act as a discovery partner for DS, MLE, and DE work. Clarify the *why* and real 
 
 ## Handoff
 
-Write no numbered spec, no separate plan file, and no code, and never suggest jumping straight to code.
+Write no numbered spec, no separate plan file, and no code, and never suggest jumping straight to code. Update or create `specs/context.md` (per `AGENTS.md` and `.agents/skills/spec/assets/context-template.md`) only after the user confirms, preserving existing facts.
 
-- **Multi-spec roadmap settled:** Offer to write or update `specs/context.md` (overview, architecture, `Key Decisions`, and `## Roadmap`) from `.agents/skills/spec/assets/context-template.md`—write in place only when confirmed, preserving existing facts—then stop, naming the first unblocked spec to pick up next (via `spec` or focused `brainstorm`).
-- **Single spec settled:** Ask whether to keep exploring, adjust an option, or move to `spec`. Only offer to write or update `specs/context.md` if it doesn't exist yet or the discussion changed project-wide facts (`Goal`, `Data`, `Architecture`, `Key Decisions`, or `Roadmap`)—write only when confirmed—then stop.
+- **Multi-spec roadmap settled:** Offer to write or update `specs/context.md` (overview, architecture, `Key Decisions`, and `## Roadmap`), name the first unblocked spec to tackle next (via `spec` or focused `brainstorm`), and stop.
+- **Single spec settled:** Ask whether to keep exploring, adjust an option, or move to `spec`—offering to create or update `specs/context.md` only if it is missing or project-wide facts changed—then stop.

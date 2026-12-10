@@ -89,8 +89,8 @@ PILL_TONES = {
     }.items()
 }
 
-CODE_BG, CODE_HDR, CODE_BORDER, CODE_FG, CODE_NUM = (
-    RGBColor.from_string(c) for c in ("0F172A", "1E293B", "334155", "E2E8F0", "64748B")
+CODE_BG, CODE_BORDER, CODE_FG, CODE_NUM = (
+    RGBColor.from_string(c) for c in ("0F172A", "334155", "E2E8F0", "64748B")
 )
 CODE_TONES = {
     name: tuple(RGBColor.from_string(c) for c in cols)
@@ -99,6 +99,41 @@ CODE_TONES = {
         "bug": ("F43F5E", "4C0519", "FDA4AF", "881337", "FECDD3"),
         "fix": ("10B981", "064E3B", "6EE7B7", "065F46", "A7F3D0"),
     }.items()
+}
+
+FRAME_PALETTE = {
+    False: {
+        "bg": CANVAS,
+        "panel": SURFACE_ALT,
+        "line": BORDER_STRONG,
+        "card": SURFACE,
+        "card_border": BORDER,
+        "soft": ACCENT_SOFT,
+        "soft_border": ACCENT_BORDER,
+        "title": INK,
+        "sub": TEXT,
+        "section_sub": MUTED,
+        "accent": ACCENT,
+        "meta": MUTED,
+        "meta_bold": INK,
+        "code": ACCENT_DARK,
+    },
+    True: {
+        "bg": DARK_BG,
+        "panel": DARK_PANEL,
+        "line": DARK_LINE,
+        "card": DARK_BG,
+        "card_border": DARK_LINE,
+        "soft": CODE_TONES["info"][1],
+        "soft_border": CODE_TONES["info"][3],
+        "title": WHITE,
+        "sub": DARK_MUTED,
+        "section_sub": DARK_MUTED,
+        "accent": DARK_ACCENT,
+        "meta": DARK_MUTED,
+        "meta_bold": WHITE,
+        "code": CODE_TONES["info"][2],
+    },
 }
 
 W, H = 13.333, 7.5  # 16:9, inches
@@ -123,7 +158,7 @@ def _zero_margins(tf):
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
 
 
-def _tokenize_inline(value, size, color, bold, font, bold_color, rich):
+def _tokenize_inline(value, size, color, bold, font, bold_color, code_color, rich):
     if not rich:
         return [(value, size, color, bold, font)]
     tokens = []
@@ -133,17 +168,28 @@ def _tokenize_inline(value, size, color, bold, font, bold_color, rich):
         if part.startswith("**") and part.endswith("**") and len(part) > 4:
             tokens.append((part[2:-2], size, bold_color or INK, True, font))
         elif part.startswith("`") and part.endswith("`") and len(part) > 2:
-            tokens.append((part[1:-1], max(9.0, size - 1.5), ACCENT_DARK, False, CODE_FONT))
+            tokens.append(
+                (part[1:-1], max(9.0, size - 1.5), code_color or ACCENT_DARK, False, CODE_FONT)
+            )
         else:
             tokens.append((part, size, color, bold, font))
     return tokens or [(value, size, color, bold, font)]
 
 
 def _add_runs(
-    p, value, size, color, bold=False, font=FONT, tracking=None, bold_color=None, rich=True
+    p,
+    value,
+    size,
+    color,
+    bold=False,
+    font=FONT,
+    tracking=None,
+    bold_color=None,
+    code_color=None,
+    rich=True,
 ):
     for text, r_size, r_color, r_bold, r_font in _tokenize_inline(
-        value, size, color, bold, font, bold_color, rich
+        value, size, color, bold, font, bold_color, code_color, rich
     ):
         r = p.add_run()
         r.text = text
@@ -168,6 +214,7 @@ def fill_text(
     line_spacing=None,
     tracking=None,
     bold_color=None,
+    code_color=None,
     rich=True,
 ):
     tf.word_wrap = True
@@ -175,7 +222,7 @@ def fill_text(
     p.alignment = align
     if line_spacing is not None:
         p.line_spacing = line_spacing
-    _add_runs(p, value, size, color, bold, font, tracking, bold_color, rich)
+    _add_runs(p, value, size, color, bold, font, tracking, bold_color, code_color, rich)
 
 
 def textbox(
@@ -193,6 +240,7 @@ def textbox(
     line_spacing=None,
     tracking=None,
     bold_color=None,
+    code_color=None,
     rich=True,
 ):
     tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -208,6 +256,7 @@ def textbox(
         line_spacing=line_spacing,
         tracking=tracking,
         bold_color=bold_color,
+        code_color=code_color,
         rich=rich,
     )
     return tb
@@ -217,11 +266,8 @@ def box(s, x, y, w, h, fill, shape=MSO_SHAPE.RECTANGLE, border=None, border_pt=0
     b = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
     if (style := b._element.find(qn("p:style"))) is not None:
         b._element.remove(style)  # drop theme style before setting flat fills/borders
-    if fill is None:
-        b.fill.background()
-    else:
-        b.fill.solid()
-        b.fill.fore_color.rgb = fill
+    b.fill.solid()
+    b.fill.fore_color.rgb = fill
     if border is None:
         b.line.fill.background()
     else:
@@ -241,6 +287,22 @@ def hairline(s, x, y, w, h=0.015, color=BORDER):
     return box(s, x, y, w, h, color)
 
 
+def _badge(s, x, y, w, h, label, size=12, fill=ACCENT_SOFT, fg=ACCENT_DARK, border=ACCENT_BORDER):
+    b = rounded_box(s, x, y, w, h, fill, border=border, border_pt=0.75, radius=0.08)
+    b.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    _zero_margins(b.text_frame)
+    fill_text(b.text_frame, label, size, fg, bold=True, align=CENTER, rich=False)
+    return b
+
+
+def _add_plain_table(s, n_rows, n_cols, x, y, w, h):
+    t = s.shapes.add_table(n_rows, n_cols, Inches(x), Inches(y), Inches(w), Inches(h)).table
+    t.first_row = t.horz_banding = t.vert_banding = False
+    if (style_id := t._tbl.tblPr.find(qn("a:tableStyleId"))) is not None:
+        t._tbl.tblPr.remove(style_id)
+    return t
+
+
 def pill(
     s,
     x,
@@ -251,7 +313,7 @@ def pill(
     h=0.30,
     max_w=2.4,
     uppercase=False,
-    align_right=False,
+    align="left",
     tracking=None,
     bg_override=None,
     fg_override=None,
@@ -260,7 +322,12 @@ def pill(
     display = text.upper() if uppercase else text
     char_w = (size / 72.0) * (0.64 if uppercase else 0.56)
     w = max(0.55, min(max_w, len(display) * char_w + 0.28))
-    px = x - w if align_right else x
+    if align == "right":
+        px = x - w
+    elif align == "center":
+        px = x - w / 2
+    else:
+        px = x
     tone_bg, tone_fg, tone_border = PILL_TONES.get(tone, PILL_TONES["info"])
     b = rounded_box(
         s,
@@ -399,27 +466,20 @@ def chrome(s, slide_num, kicker="", source="", deck_title="", header=True, dark=
     _add_slide_number(s, slide_num, num_color)
 
 
-def _add_swiss_panel(s, dark=False):
+def _add_swiss_panel(s, pal):
     """Architectural Swiss grid accent panel on the right side of cover/thanks slides."""
     px = 9.35
     pw = W - px
-    panel_bg = DARK_PANEL if dark else SURFACE_ALT
-    line_c = DARK_LINE if dark else BORDER_STRONG
-    card_bg = DARK_BG if dark else SURFACE
-    card_border = DARK_LINE if dark else BORDER
-    soft_bg = RGBColor.from_string("172554") if dark else ACCENT_SOFT
-    soft_border = RGBColor.from_string("1E3A8A") if dark else ACCENT_BORDER
-    accent_c = DARK_ACCENT if dark else ACCENT
 
-    box(s, px, 0, pw, H, panel_bg)
-    hairline(s, px, 0, 0.018, H, line_c)
-    hairline(s, px + pw * 0.42, 0, 0.012, H, line_c)
-    hairline(s, px, 2.45, pw, 0.012, line_c)
-    hairline(s, px, 5.05, pw, 0.012, line_c)
+    box(s, px, 0, pw, H, pal["panel"])
+    hairline(s, px, 0, 0.018, H, pal["line"])
+    hairline(s, px + pw * 0.42, 0, 0.012, H, pal["line"])
+    hairline(s, px, 2.45, pw, 0.012, pal["line"])
+    hairline(s, px, 5.05, pw, 0.012, pal["line"])
 
-    rounded_box(s, px + 0.55, 1.45, 2.85, 1.65, card_bg, border=card_border, radius=0.08)
-    rounded_box(s, px + 1.25, 3.35, 2.15, 1.40, soft_bg, border=soft_border, radius=0.08)
-    rounded_box(s, px + 0.55, 3.35, 0.52, 0.52, accent_c, radius=0.06)
+    rounded_box(s, px + 0.55, 1.45, 2.85, 1.65, pal["card"], border=pal["card_border"], radius=0.08)
+    rounded_box(s, px + 1.25, 3.35, 2.15, 1.40, pal["soft"], border=pal["soft_border"], radius=0.08)
+    rounded_box(s, px + 0.55, 3.35, 0.52, 0.52, pal["accent"], radius=0.06)
 
 
 # --- Evidence renderers ---
@@ -432,18 +492,16 @@ def bullets_list(
     size=16,
     space=14,
     h=BODY_H,
-    color=TEXT,
     bullet_color=ACCENT,
-    line_spacing=1.32,
 ):
     tf = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)).text_frame
     tf.word_wrap = True
     _zero_margins(tf)
     for i, item in enumerate(items):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.line_spacing = line_spacing
+        p.line_spacing = 1.32
         p.space_after = Pt(space)
-        _add_runs(p, item, size, color)
+        _add_runs(p, item, size, TEXT)
         ppr = p._p.get_or_add_pPr()
         ppr.set("marL", str(Inches(0.24)))
         ppr.set("indent", str(-Inches(0.24)))
@@ -468,27 +526,14 @@ def _takeaway_cards(s, items, x, y, w, h=BODY_H):
         cy = top_y + i * (card_h + gap)
         rounded_box(s, x, cy, w, card_h, SURFACE, border=BORDER, border_pt=0.75, radius=0.09)
         badge_y = cy + (card_h - badge_sz) / 2
-        badge = rounded_box(
+        _badge(
             s,
             x + 0.28,
             badge_y,
             badge_sz,
             badge_sz,
-            ACCENT_SOFT,
-            border=ACCENT_BORDER,
-            border_pt=0.75,
-            radius=0.08,
-        )
-        badge.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        _zero_margins(badge.text_frame)
-        fill_text(
-            badge.text_frame,
             f"{i + 1:02d}",
-            12 if n <= 4 else 11,
-            ACCENT_DARK,
-            bold=True,
-            align=CENTER,
-            rich=False,
+            size=12 if n <= 4 else 11,
         )
         text_x = x + 0.28 + badge_sz + 0.24
         textbox(
@@ -505,13 +550,13 @@ def _takeaway_cards(s, items, x, y, w, h=BODY_H):
         )
 
 
-def bullets(s, items, x, y, w, size=16, space=14, h=BODY_H, standalone=False):
+def bullets(s, items, x, y, w, size=16, space=14, standalone=False):
     if not items:
         return
     if standalone and 1 <= len(items) <= 5:
-        _takeaway_cards(s, items, x, y, w, h)
+        _takeaway_cards(s, items, x, y, w, BODY_H)
     else:
-        bullets_list(s, items, x, y, w, size=size, space=space, h=h)
+        bullets_list(s, items, x, y, w, size=size, space=space, h=BODY_H)
 
 
 def _fit_picture(s, path, x, y, w, h):
@@ -614,11 +659,7 @@ def table(s, rows, x, y, w):
     total_h = hdr_h + body_row_h * max(0, n_rows - 1)
     top_y = y + max(0.0, (BODY_H - total_h) / 2 - 0.12)
 
-    shape = s.shapes.add_table(n_rows, n_cols, Inches(x), Inches(top_y), Inches(w), Inches(total_h))
-    t = shape.table
-    t.first_row = t.horz_banding = t.vert_banding = False
-    if (style_id := t._tbl.tblPr.find(qn("a:tableStyleId"))) is not None:
-        t._tbl.tblPr.remove(style_id)
+    t = _add_plain_table(s, n_rows, n_cols, x, top_y, w, total_h)
 
     for j, cw in enumerate(_table_col_widths(rows, n_cols, w)):
         t.columns[j].width = Inches(cw)
@@ -645,6 +686,7 @@ def flow(s, steps, x, y, w):
 
     for i, step in enumerate(steps):
         sx = x + i * (sw + gap)
+        is_last = i == n - 1
         if i < n - 1:
             conn_x = sx + sw
             hairline(s, conn_x + 0.05, cy + 0.47, gap - 0.10, 0.015, BORDER_STRONG)
@@ -664,25 +706,16 @@ def flow(s, steps, x, y, w):
             )
 
         rounded_box(s, sx, cy, sw, ch, SURFACE, border=BORDER, border_pt=0.75, radius=0.10)
-        is_last = i == n - 1
-        badge_bg = ACCENT if is_last else ACCENT_SOFT
-        badge_fg = WHITE if is_last else ACCENT_DARK
-        badge_bd = ACCENT if is_last else ACCENT_BORDER
-        badge = rounded_box(
+        _badge(
             s,
             sx + pad,
             cy + 0.26,
             0.44,
             0.44,
-            badge_bg,
-            border=badge_bd,
-            border_pt=0.75,
-            radius=0.08,
-        )
-        badge.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        _zero_margins(badge.text_frame)
-        fill_text(
-            badge.text_frame, f"{i + 1:02d}", 12, badge_fg, bold=True, align=CENTER, rich=False
+            f"{i + 1:02d}",
+            fill=ACCENT if is_last else ACCENT_SOFT,
+            fg=WHITE if is_last else ACCENT_DARK,
+            border=ACCENT if is_last else ACCENT_BORDER,
         )
 
         textbox(
@@ -993,9 +1026,8 @@ def timeline(s, steps, x, y, w):
             else:
                 break
         if done_count > 0:
-            prog_steps = min(done_count, n - 1)
-            prog_w = prog_steps * (sw + gap) + (0.5 * (sw + gap) if done_count < n else 0)
-            rounded_box(s, x + sw / 2, ry - 0.02, min(w - sw, prog_w), 0.04, ACCENT, radius=0.02)
+            prog_w = min(w - sw, done_count * (sw + gap))
+            rounded_box(s, x + sw / 2, ry - 0.02, prog_w, 0.04, ACCENT, radius=0.02)
 
     active_idx = next((i for i, st in enumerate(steps) if not st.get("done")), None)
     card_y, card_h = y + 1.42, BODY_H - 1.46
@@ -1009,13 +1041,14 @@ def timeline(s, steps, x, y, w):
         if phase := step.get("phase"):
             pill(
                 s,
-                cx + sw / 2 - min(sw * 0.72, 1.55) / 2,
+                cx + sw / 2,
                 y + 0.14,
                 phase,
                 tone="info" if (is_done or is_active) else "neutral",
                 size=9.5,
                 h=0.28,
                 max_w=min(sw, 1.8),
+                align="center",
             )
         _render_timeline_node(s, cx, sw, ry, i, is_done, is_active)
 
@@ -1165,7 +1198,7 @@ def _render_code_header(s, block, x, y, w, tone, accent, pill_bg, pill_fg):
             tone.upper(),
             size=8.5,
             h=0.26,
-            align_right=True,
+            align="right",
             tracking=0.6,
             bg_override=pill_bg,
             fg_override=pill_fg,
@@ -1187,12 +1220,7 @@ def _code_block(s, block, x, y, w, h, compact=False):
     tx, ty, tw, avail_h = x + 0.14, y + hdr_h + 0.12, w - 0.28, h - hdr_h - 0.24
     row_h = min(0.32, avail_h / len(lines))
     font_sz = 10.0 if compact or len(lines) > 10 else 11.5
-    t = s.shapes.add_table(
-        len(lines), 2, Inches(tx), Inches(ty), Inches(tw), Inches(row_h * len(lines))
-    ).table
-    t.first_row = t.horz_banding = t.vert_banding = False
-    if (style_id := t._tbl.tblPr.find(qn("a:tableStyleId"))) is not None:
-        t._tbl.tblPr.remove(style_id)
+    t = _add_plain_table(s, len(lines), 2, tx, ty, tw, row_h * len(lines))
     num_w = 0.50
     t.columns[0].width, t.columns[1].width = Inches(num_w), Inches(tw - num_w)
 
@@ -1356,26 +1384,32 @@ def check(spec, base=None):
         print(f"WARNING deck: unknown theme {theme!r} (expected 'light' or 'framed')")
     if not spec.get("notes"):
         print("WARNING slide 1 (title): no presenter notes")
-    for n, d in enumerate(spec.get("slides", []), 2):
+    slides = spec.get("slides", [])
+    has_sections = any(d.get("type") == "section" for d in slides)
+    for n, d in enumerate(slides, 2):
         name = f"slide {n} ({d.get('title') or d.get('type', 'unknown')})"
         _check_slide_meta(name, d)
+        slide_type = d.get("type")
+        if slide_type == "agenda" and not has_sections:
+            print(f"WARNING {name}: agenda slide has no section slides to list")
         kinds = {k for k in RENDERERS if k in d}
-        if d.get("type") == "content" and not kinds:
-            print(f"WARNING {name}: content slide has no evidence")
+        if slide_type in {"content", "tldr", "conclusion"} and not kinds:
+            print(f"WARNING {name}: {slide_type} slide has no evidence")
         elif len(kinds) > 1 and kinds not in ALLOWED_COMBOS:
             print(f"WARNING {name}: more than one kind of evidence {sorted(kinds)}")
         _check_layout_limits(name, d, base)
 
 
 # --- Slide types ---
+def _format_meta(spec):
+    author, date = spec.get("author"), spec.get("date")
+    if author and date:
+        return f"**{author}**  ·  {date}"
+    return f"**{author}**" if author else (date or "")
+
+
 def _add_title_slide(prs, spec, dark=False):
-    bg = DARK_BG if dark else CANVAS
-    title_c = WHITE if dark else INK
-    sub_c = DARK_MUTED if dark else TEXT
-    accent_c = DARK_ACCENT if dark else ACCENT
-    rule_c = DARK_LINE if dark else BORDER_STRONG
-    meta_c = DARK_MUTED if dark else MUTED
-    meta_bold_c = WHITE if dark else INK
+    pal = FRAME_PALETTE[dark]
 
     s = new_slide(
         prs,
@@ -1385,9 +1419,9 @@ def _add_title_slide(prs, spec, dark=False):
         w=7.90,
         h=2.65,
         size=40,
-        color=title_c,
+        color=pal["title"],
         anchor=MSO_ANCHOR.MIDDLE,
-        bg=bg,
+        bg=pal["bg"],
         tracking=-0.4,
         line_spacing=1.10,
     )
@@ -1400,37 +1434,50 @@ def _add_title_slide(prs, spec, dark=False):
             0.28,
             kicker.upper(),
             size=10,
-            color=accent_c,
+            color=pal["accent"],
             bold=True,
             tracking=1.1,
             rich=False,
         )
     else:
-        rounded_box(s, 0.85, 1.35, 0.55, 0.045, accent_c, radius=0.022)
+        rounded_box(s, 0.85, 1.35, 0.55, 0.045, pal["accent"], radius=0.022)
 
     if sub := spec.get("subtitle"):
-        textbox(s, 0.85, 4.55, 7.80, 0.90, sub, size=19, color=sub_c, line_spacing=1.32)
+        textbox(
+            s,
+            0.85,
+            4.55,
+            7.80,
+            0.90,
+            sub,
+            size=19,
+            color=pal["sub"],
+            line_spacing=1.32,
+            bold_color=pal["title"],
+            code_color=pal["code"],
+        )
 
-    hairline(s, 0.85, 6.02, 7.50, 0.015, rule_c)
-    author, date = spec.get("author"), spec.get("date")
-    meta = (
-        f"**{author}**  ·  {date}"
-        if (author and date)
-        else (f"**{author}**" if author else (date or ""))
-    )
-    if meta:
-        textbox(s, 0.85, 6.24, 7.50, 0.40, meta, size=12.5, color=meta_c, bold_color=meta_bold_c)
+    hairline(s, 0.85, 6.02, 7.50, 0.015, pal["line"])
+    if meta := _format_meta(spec):
+        textbox(
+            s,
+            0.85,
+            6.24,
+            7.50,
+            0.40,
+            meta,
+            size=12.5,
+            color=pal["meta"],
+            bold_color=pal["meta_bold"],
+            code_color=pal["code"],
+        )
     if spec.get("notes"):
         s.notes_slide.notes_text_frame.text = spec["notes"]
-    _add_swiss_panel(s, dark=dark)
+    _add_swiss_panel(s, pal)
 
 
 def _add_section_slide(prs, d, count, total_sections, slide_num, dark=False):
-    bg = DARK_BG if dark else CANVAS
-    title_c = WHITE if dark else INK
-    sub_c = DARK_MUTED if dark else MUTED
-    accent_c = DARK_ACCENT if dark else ACCENT
-    rule_c = DARK_LINE if dark else BORDER_STRONG
+    pal = FRAME_PALETTE[dark]
 
     s = new_slide(
         prs,
@@ -1440,25 +1487,26 @@ def _add_section_slide(prs, d, count, total_sections, slide_num, dark=False):
         w=8.35,
         h=1.55,
         size=38,
-        color=title_c,
+        color=pal["title"],
         anchor=MSO_ANCHOR.BOTTOM,
-        bg=bg,
+        bg=pal["bg"],
         tracking=-0.35,
         line_spacing=1.12,
     )
-    textbox(
-        s,
-        0.85,
-        2.22,
-        2.40,
-        0.26,
-        "SECTION",
-        size=9.5,
-        color=sub_c,
-        bold=True,
-        tracking=1.2,
-        rich=False,
-    )
+    if section_label := d.get("kicker", "SECTION"):
+        textbox(
+            s,
+            0.85,
+            2.22,
+            2.40,
+            0.26,
+            section_label.upper(),
+            size=9.5,
+            color=pal["section_sub"],
+            bold=True,
+            tracking=1.2,
+            rich=False,
+        )
     textbox(
         s,
         0.85,
@@ -1467,7 +1515,7 @@ def _add_section_slide(prs, d, count, total_sections, slide_num, dark=False):
         1.15,
         f"{count:02d}",
         size=68,
-        color=accent_c,
+        color=pal["accent"],
         bold=True,
         tracking=-0.6,
         rich=False,
@@ -1481,12 +1529,24 @@ def _add_section_slide(prs, d, count, total_sections, slide_num, dark=False):
                 3.72,
                 tick_w,
                 0.045,
-                accent_c if i + 1 == count else rule_c,
+                pal["accent"] if i + 1 == count else pal["line"],
                 radius=0.022,
             )
-    hairline(s, 3.55, 1.65, 0.015, 4.20, rule_c)
+    hairline(s, 3.55, 1.65, 0.015, 4.20, pal["line"])
     if sub := d.get("subtitle"):
-        textbox(s, 4.10, 4.05, 8.20, 1.10, sub, size=19, color=sub_c, line_spacing=1.35)
+        textbox(
+            s,
+            4.10,
+            4.05,
+            8.20,
+            1.10,
+            sub,
+            size=19,
+            color=pal["section_sub"],
+            line_spacing=1.35,
+            bold_color=pal["title"],
+            code_color=pal["code"],
+        )
     chrome(s, slide_num, header=False, dark=dark)
     return s
 
@@ -1501,28 +1561,7 @@ def _add_agenda_slide(prs, d, sections, slide_num, deck_title):
         title_sz = 17.0 if compact else 20.0
         for i, (title, sub) in enumerate(sections):
             ry = top_y + i * step
-            badge = rounded_box(
-                s,
-                LEFT,
-                ry + (step - 0.44) / 2,
-                0.46,
-                0.44,
-                ACCENT_SOFT,
-                border=ACCENT_BORDER,
-                border_pt=0.75,
-                radius=0.08,
-            )
-            badge.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-            _zero_margins(badge.text_frame)
-            fill_text(
-                badge.text_frame,
-                f"{i + 1:02d}",
-                12,
-                ACCENT_DARK,
-                bold=True,
-                align=CENTER,
-                rich=False,
-            )
+            _badge(s, LEFT, ry + (step - 0.44) / 2, 0.46, 0.44, f"{i + 1:02d}")
 
             tx = LEFT + 0.72
             if compact:
@@ -1587,13 +1626,7 @@ def _add_content_slide(prs, d, base, slide_num, kicker, deck_title):
 
 
 def _add_thanks_slide(prs, d, spec, dark=False):
-    bg = DARK_BG if dark else CANVAS
-    title_c = WHITE if dark else INK
-    sub_c = DARK_MUTED if dark else TEXT
-    accent_c = DARK_ACCENT if dark else ACCENT
-    rule_c = DARK_LINE if dark else BORDER_STRONG
-    meta_c = DARK_MUTED if dark else MUTED
-    meta_bold_c = WHITE if dark else INK
+    pal = FRAME_PALETTE[dark]
 
     s = new_slide(
         prs,
@@ -1603,27 +1636,43 @@ def _add_thanks_slide(prs, d, spec, dark=False):
         w=7.90,
         h=1.10,
         size=48,
-        color=title_c,
+        color=pal["title"],
         anchor=MSO_ANCHOR.TOP,
-        bg=bg,
+        bg=pal["bg"],
         tracking=-0.5,
         line_spacing=1.08,
     )
-    rounded_box(s, 0.85, 2.05, 0.55, 0.045, accent_c, radius=0.022)
+    rounded_box(s, 0.85, 2.05, 0.55, 0.045, pal["accent"], radius=0.022)
     if sub := d.get("subtitle"):
-        textbox(s, 0.85, 3.50, 7.80, 1.00, sub, size=20, color=sub_c, line_spacing=1.32)
+        textbox(
+            s,
+            0.85,
+            3.50,
+            7.80,
+            1.00,
+            sub,
+            size=20,
+            color=pal["sub"],
+            line_spacing=1.32,
+            bold_color=pal["title"],
+            code_color=pal["code"],
+        )
 
-    hairline(s, 0.85, 5.62, 7.40, 0.015, rule_c)
-    author, date = spec.get("author"), spec.get("date")
-    fallback_meta = (
-        f"**{author}**  ·  {date}"
-        if (author and date)
-        else (f"**{author}**" if author else (date or ""))
-    )
-    meta = d.get("contact") or fallback_meta
-    if meta:
-        textbox(s, 0.85, 5.86, 7.40, 0.45, meta, size=13, color=meta_c, bold_color=meta_bold_c)
-    _add_swiss_panel(s, dark=dark)
+    hairline(s, 0.85, 5.62, 7.40, 0.015, pal["line"])
+    if meta := d.get("contact") or _format_meta(spec):
+        textbox(
+            s,
+            0.85,
+            5.86,
+            7.40,
+            0.45,
+            meta,
+            size=13,
+            color=pal["meta"],
+            bold_color=pal["meta_bold"],
+            code_color=pal["code"],
+        )
+    _add_swiss_panel(s, pal)
     return s
 
 
