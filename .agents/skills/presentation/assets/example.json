@@ -1,5 +1,6 @@
 {
   "theme": "paper",
+  "fonts": "editorial",
   "title": "Classifying Product Catalogs with Multimodal Embeddings",
   "subtitle": "Results of the Q4 experiments",
   "author": "Data Science Team",
@@ -28,7 +29,7 @@
     {
       "type": "content",
       "title": "The Sparse-Title Bottleneck",
-      "emphasis": "dark",
+      "emphasis": "accent",
       "statement": {
         "text": "Nearly half of manual category fixes come from **1-to-3 word listings** where text alone cannot separate a product from its accessories.",
         "subtext": "Bringing the primary product photo into the feature vector resolves noun ambiguity directly at inference time.",
@@ -52,7 +53,6 @@
         {
           "title": "Multimodal candidate",
           "subtitle": "Proposed Q4 prototype",
-          "highlight": true,
           "bullets": [
             "Combines frozen vision and text embeddings",
             "89% accuracy overall; 86% on 1-3 word titles",
@@ -125,9 +125,9 @@
       "type": "content",
       "title": "Key Production Metrics at a Glance",
       "stats": [
-        {"value": "89.1%", "label": "Held-out accuracy", "delta": "+8.0 pts vs. prod", "delta_tone": "pos"},
-        {"value": "86.0%", "label": "Short-title accuracy (1-3 words)", "delta": "+18.0 pts lift", "delta_tone": "pos"},
-        {"value": "38 ms", "label": "CPU p95 inference latency", "delta": "12 ms below SLA", "delta_tone": "pos"}
+        {"value": "89.1%", "label": "Held-out accuracy", "delta": "+8.0 pts vs. prod"},
+        {"value": "86.0%", "label": "Short-title accuracy (1-3 words)", "delta": "+18.0 pts lift"},
+        {"value": "38 ms", "label": "CPU p95 inference latency", "delta": "12 ms below SLA"}
       ],
       "source": "Held-out test set (n = 20,000), single-CPU benchmark",
       "notes": "To summarize the three headline numbers: overall accuracy reaches 89.1%, short one-to-three-word titles jump to 86.0%, and p95 latency stays at 38 milliseconds on CPU—well within our 50-millisecond budget."
@@ -164,25 +164,21 @@
         {
           "title": "Missing or placeholder photos",
           "tag": "Mitigation",
-          "tag_tone": "info",
           "text": "11% of new listings upload no photo; fall back cleanly to the text-only head."
         },
         {
           "title": "Rare tail categories",
           "tag": "Open gap",
-          "tag_tone": "warn",
           "text": "Categories under 50 training examples still lag; collect targeted labels in Q1."
         },
         {
           "title": "Packaged & boxed goods",
           "tag": "Error mode",
-          "tag_tone": "risk",
           "text": "Close-up boxes look visually similar; weight title tokens higher when confidence drops."
         },
         {
           "title": "Image embedding cost",
           "tag": "Solved",
-          "tag_tone": "ok",
           "text": "Compute image vector once at upload time and cache in the feature store."
         }
       ],
@@ -192,8 +188,8 @@
       "type": "content",
       "title": "Staged Rollout Plan",
       "timeline": [
-        {"phase": "Done", "title": "Offline validation", "text": "89.1% accuracy verified on 20k held-out split", "done": true},
-        {"phase": "Weeks 1-2", "title": "10% shadow test", "text": "Log predictions & p95 latency with zero user impact", "active": true},
+        {"phase": "Done", "title": "Offline validation", "text": "89.1% accuracy verified on 20k held-out split"},
+        {"phase": "Weeks 1-2", "title": "10% shadow test", "text": "Log predictions & p95 latency with zero user impact"},
         {"phase": "Weeks 3-4", "title": "Soft suggestions", "text": "Show top-1 category suggestion to sellers at upload"},
         {"phase": "Month 2", "title": "Full cutover", "text": "Retire legacy classifier if false-positive guardrails hold"}
       ],

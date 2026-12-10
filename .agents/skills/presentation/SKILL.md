@@ -14,11 +14,11 @@ Build `docs/presentations/<name>.pptx` with presenter notes via `scripts/deck.py
 2. **Setup (one short round).** Ask only for what isn't already stated:
    - **Mode:** `auto` or `guided` (never default silently).
    - **Audience, goal, setting:** who listens, key takeaway/decision, duration (~1 slide per 1–2 min), technical depth.
-   - **Theme & accent:** pick a theme suited to the setting (`paper` warm editorial, `swiss` crisp technical, `forest` executive calm, `midnight` full dark keynote, or `ink` boardroom framed; optional `"accent": "#RRGGBB"`).
+   - **Theme & font pair:** suggest a theme suited to the setting (`paper` warm editorial, `swiss` crisp technical, `forest` executive calm, `midnight` full dark keynote, or `ink` boardroom framed) and a font pair (`editorial`: Georgia + Calibri, `classic`: Georgia + Arial, `modern`: Arial + Arial, `clean`: Calibri + Calibri, `humanist`: Trebuchet MS + Calibri, or custom `{"heading", "body"}`); optional `"accent": "#RRGGBB"`.
    - **Language & deck name:** match the source language unless told otherwise; ask what to name `docs/presentations/<name>.pptx` (never auto-name; JSON goes in `docs/presentations/json/<name>.json`).
 
 3. **Outline & confirm (before writing JSON or running `deck.py`).** Read `references/story.md` first.
-   - `auto`: draft the section arc and full numbered outline, varying layouts and including 1–2 pacing/emphasis beats (e.g., `statement`, split `callout`, or `"emphasis": "dark"`).
+   - `auto`: draft the section arc and full numbered outline, varying layouts and including 1–2 pacing/emphasis beats (e.g., `statement`, split `callout`, or `"emphasis": "soft"` / `"accent"`).
    - `guided`: share a compact brief of available material (e.g., findings and metrics, context and approach, figure paths, code highlights, caveats and next steps), ask for the user's outline, and refine it into sections, titles, layouts, and emphasis beats.
    - Share the numbered outline (`Slide # · Title · Layout/evidence + emphasis/figure path · Focus`) and wait for explicit confirmation (re-confirm after outline edits).
 

@@ -2,8 +2,9 @@
 """Build an editorial presentation deck (.pptx) from a JSON specification.
 
 Themes: ``paper`` (default), ``swiss`` (alias ``light``), ``forest``,
-``midnight``, and ``ink`` (alias ``framed``), with optional custom ``accent``
-hex override and per-slide ``emphasis`` (``dark``, ``light``, ``accent``).
+``midnight``, and ``ink`` (alias ``framed``), with configurable ``fonts``
+pairs, optional custom ``accent`` hex override, and per-slide ``emphasis``
+(``soft``, ``accent``, ``dark``, ``light``).
 
 Usage:
   uv run --no-sync python .agents/skills/presentation/scripts/deck.py \
@@ -46,9 +47,28 @@ BODY_BOTTOM = 6.66
 LEFT_, CENTER, RIGHT_ = PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.RIGHT
 
 CODE_FONT = "Consolas"
+FONT_PAIRS: dict[str, tuple[str, str, bool]] = {
+    "editorial": ("Georgia", "Calibri", True),
+    "classic": ("Georgia", "Arial", True),
+    "modern": ("Arial", "Arial", False),
+    "clean": ("Calibri", "Calibri", False),
+    "humanist": ("Trebuchet MS", "Calibri", False),
+}
+SERIF_HINTS = (
+    "georgia",
+    "serif",
+    "cambria",
+    "garamond",
+    "times",
+    "palatino",
+    "baskerville",
+    "merriweather",
+    "playfair",
+    "lora",
+)
 VALID_THEMES = {"paper", "swiss", "forest", "midnight", "ink", "light", "framed"}
 THEME_ALIASES = {"light": "swiss", "framed": "ink"}
-VALID_EMPHASIS = {"default", "dark", "light", "accent"}
+VALID_EMPHASIS = {"default", "soft", "accent", "dark", "light"}
 DELTA_TONES = {"info", "pos", "neg", "neutral"}
 TAG_TONES = {"info", "ok", "warn", "risk", "neutral"}
 VALID_TYPES = {"tldr", "agenda", "section", "content", "conclusion", "thanks"}
@@ -75,6 +95,7 @@ class Palette:
     bg: RGBColor
     surface: RGBColor
     tint: RGBColor
+    soft_bg: RGBColor
     ink: RGBColor
     text: RGBColor
     muted: RGBColor
@@ -155,37 +176,39 @@ THEMES: dict[str, Theme] = {
         code_font=CODE_FONT,
         heading_serif=True,
         cover_style="editorial_bar",
-        section_style="dark_editorial",
+        section_style="editorial_tint",
         is_dark_default=False,
         light=_pal(
             bg="FAF8F5",
             surface="FFFFFF",
-            tint="F1EDE6",
+            tint="F1EBE1",
+            soft_bg="F6ECE4",
             ink="18181B",
             text="3F3F46",
             muted="71717A",
             subtle="A1A1AA",
             border="E4DFD7",
             border_strong="CCC4B8",
-            accent="C2410C",
-            accent_dark="9A3412",
-            accent_soft="FDF1EA",
-            accent_border="F5C7AD",
+            accent="B84A24",
+            accent_dark="8F3618",
+            accent_soft="FBF0E9",
+            accent_border="EBC6B3",
         ),
         dark=_pal(
-            bg="18181B",
-            surface="232327",
-            tint="27272A",
+            bg="232120",
+            surface="2D2A28",
+            tint="322E2C",
+            soft_bg="312722",
             ink="FAF8F5",
-            text="D4D4D8",
-            muted="A1A1AA",
-            subtle="71717A",
-            border="3F3F46",
-            border_strong="52525B",
-            accent="FB923C",
-            accent_dark="FDBA74",
-            accent_soft="342014",
-            accent_border="7C2D12",
+            text="D6D3D1",
+            muted="A8A29E",
+            subtle="78716C",
+            border="44403C",
+            border_strong="57534E",
+            accent="E89268",
+            accent_dark="F3B08E",
+            accent_soft="3B261C",
+            accent_border="78422A",
         ),
     ),
     "swiss": Theme(
@@ -200,32 +223,34 @@ THEMES: dict[str, Theme] = {
         light=_pal(
             bg="FFFFFF",
             surface="FFFFFF",
-            tint="F4F6F9",
+            tint="F2F5FA",
+            soft_bg="EDF2FA",
             ink="0F172A",
             text="334155",
             muted="64748B",
             subtle="94A3B8",
             border="E2E8F0",
             border_strong="CBD5E1",
-            accent="1D4ED8",
-            accent_dark="1E3A8A",
-            accent_soft="EFF6FF",
-            accent_border="BFDBFE",
+            accent="234E9E",
+            accent_dark="1B3D7D",
+            accent_soft="EEF3FB",
+            accent_border="C2D4F0",
         ),
         dark=_pal(
-            bg="0F172A",
-            surface="162033",
-            tint="1E293B",
-            ink="FFFFFF",
+            bg="192132",
+            surface="212B40",
+            tint="253147",
+            soft_bg="1F2C45",
+            ink="F8FAFC",
             text="CBD5E1",
             muted="94A3B8",
             subtle="64748B",
             border="334155",
             border_strong="475569",
-            accent="60A5FA",
-            accent_dark="93C5FD",
-            accent_soft="172554",
-            accent_border="1E40AF",
+            accent="7AA7E8",
+            accent_dark="A3C4F3",
+            accent_soft="1E2F4D",
+            accent_border="385B94",
         ),
     ),
     "forest": Theme(
@@ -235,37 +260,39 @@ THEMES: dict[str, Theme] = {
         code_font=CODE_FONT,
         heading_serif=True,
         cover_style="split_band",
-        section_style="split_band",
+        section_style="soft_band",
         is_dark_default=False,
         light=_pal(
             bg="F7F9F7",
             surface="FFFFFF",
-            tint="EBF0EC",
-            ink="12261C",
+            tint="E8F0EB",
+            soft_bg="EBF3EE",
+            ink="13261D",
             text="2E4036",
             muted="5A6E63",
             subtle="8FA196",
-            border="D8E2DC",
+            border="D6E0DA",
             border_strong="B8C8BF",
-            accent="157347",
-            accent_dark="0F5132",
-            accent_soft="E8F5EE",
-            accent_border="A3D9BD",
+            accent="1E6B4B",
+            accent_dark="155138",
+            accent_soft="E7F3EC",
+            accent_border="B3D6C3",
         ),
         dark=_pal(
-            bg="12261C",
-            surface="1A3326",
-            tint="1E3B2C",
+            bg="192B23",
+            surface="21372D",
+            tint="253E33",
+            soft_bg="1D372B",
             ink="F7F9F7",
             text="D1DED6",
-            muted="8FA89B",
-            subtle="6B8577",
-            border="2C4D3D",
-            border_strong="3D6652",
-            accent="52D196",
-            accent_dark="86EFAC",
-            accent_soft="143827",
-            accent_border="1F6142",
+            muted="93AB9E",
+            subtle="6D8679",
+            border="314E40",
+            border_strong="446856",
+            accent="6AC299",
+            accent_dark="96D9B9",
+            accent_soft="1B3A2C",
+            accent_border="2E634B",
         ),
     ),
     "midnight": Theme(
@@ -278,34 +305,36 @@ THEMES: dict[str, Theme] = {
         section_style="midnight_panel",
         is_dark_default=True,
         light=_pal(
-            bg="F8FAFC",
+            bg="F7F9FC",
             surface="FFFFFF",
-            tint="EEF2F6",
+            tint="EDF1F7",
+            soft_bg="EAF2FA",
             ink="0F172A",
             text="334155",
             muted="64748B",
             subtle="94A3B8",
             border="E2E8F0",
             border_strong="CBD5E1",
-            accent="0284C7",
-            accent_dark="0369A1",
-            accent_soft="E0F2FE",
-            accent_border="BAE6FD",
+            accent="1A6B9C",
+            accent_dark="135076",
+            accent_soft="E8F3FA",
+            accent_border="B5D6EB",
         ),
         dark=_pal(
-            bg="0D1117",
-            surface="161B22",
-            tint="1A222D",
+            bg="0E131B",
+            surface="161D28",
+            tint="1B2432",
+            soft_bg="142130",
             ink="F3F4F6",
             text="CBD5E1",
             muted="8B949E",
             subtle="6E7681",
-            border="2A313C",
-            border_strong="3D4654",
-            accent="38BDF8",
-            accent_dark="7DD3FC",
-            accent_soft="122638",
-            accent_border="1E4E6E",
+            border="283242",
+            border_strong="3B4759",
+            accent="56B4E9",
+            accent_dark="87CCF2",
+            accent_soft="13273A",
+            accent_border="255072",
         ),
     ),
     "ink": Theme(
@@ -315,37 +344,39 @@ THEMES: dict[str, Theme] = {
         code_font=CODE_FONT,
         heading_serif=False,
         cover_style="ink_frame",
-        section_style="ink_dark",
+        section_style="soft_slate",
         is_dark_default=False,
         light=_pal(
             bg="FFFFFF",
             surface="FFFFFF",
-            tint="F4F4F9",
-            ink="0F172A",
+            tint="EFF1F7",
+            soft_bg="EEF0F8",
+            ink="111827",
             text="334155",
             muted="64748B",
             subtle="94A3B8",
-            border="E2E8F0",
-            border_strong="CBD5E1",
-            accent="4338CA",
-            accent_dark="3730A3",
-            accent_soft="EEF2FF",
-            accent_border="C7D2FE",
+            border="E2E6F0",
+            border_strong="C9D0E0",
+            accent="3B469B",
+            accent_dark="2C3578",
+            accent_soft="EEF0FA",
+            accent_border="C4CAE8",
         ),
         dark=_pal(
-            bg="0F172A",
-            surface="182235",
-            tint="1E293B",
-            ink="FFFFFF",
+            bg="1D2436",
+            surface="252E44",
+            tint="2B354D",
+            soft_bg="232B45",
+            ink="F8FAFC",
             text="CBD5E1",
             muted="94A3B8",
             subtle="64748B",
-            border="334155",
-            border_strong="475569",
-            accent="818CF8",
-            accent_dark="A5B4FC",
-            accent_soft="1E1B4B",
-            accent_border="3730A3",
+            border="37425C",
+            border_strong="4D5B7A",
+            accent="8B96DC",
+            accent_dark="AEB7EA",
+            accent_soft="242A4F",
+            accent_border="454F8C",
         ),
     ),
 }
@@ -357,6 +388,7 @@ def _apply_accent_override(pal: Palette, accent_hex: str, is_dark: bool) -> Pale
         acc = _blend(base, WHITE, 0.38) if _rel_luminance(base) < 0.25 else base
         return replace(
             pal,
+            soft_bg=_blend(pal.bg, base, 0.14),
             accent=acc,
             accent_dark=_blend(acc, WHITE, 0.25),
             accent_soft=_blend(pal.bg, base, 0.22),
@@ -364,6 +396,7 @@ def _apply_accent_override(pal: Palette, accent_hex: str, is_dark: bool) -> Pale
         )
     return replace(
         pal,
+        soft_bg=_blend(pal.bg, base, 0.08),
         accent=base,
         accent_dark=_blend(base, BLACK, 0.22),
         accent_soft=_blend(pal.bg, base, 0.09),
@@ -371,10 +404,35 @@ def _apply_accent_override(pal: Palette, accent_hex: str, is_dark: bool) -> Pale
     )
 
 
+def _resolve_fonts(theme: Theme, raw_fonts: Any) -> Theme:
+    if raw_fonts is None:
+        return theme
+    if isinstance(raw_fonts, str):
+        if pair := FONT_PAIRS.get(raw_fonts.strip().lower()):
+            heading, body, serif = pair
+            return replace(theme, heading_font=heading, body_font=body, heading_serif=serif)
+        return theme
+    if isinstance(raw_fonts, dict):
+        h_raw = raw_fonts.get("heading")
+        b_raw = raw_fonts.get("body")
+        c_raw = raw_fonts.get("code")
+        heading = h_raw.strip() if isinstance(h_raw, str) and h_raw.strip() else theme.heading_font
+        body = b_raw.strip() if isinstance(b_raw, str) and b_raw.strip() else theme.body_font
+        code_font = c_raw.strip() if isinstance(c_raw, str) and c_raw.strip() else theme.code_font
+        if "heading_serif" in raw_fonts:
+            serif = bool(raw_fonts["heading_serif"])
+        else:
+            serif = any(hint in heading.lower() for hint in SERIF_HINTS)
+        return replace(
+            theme, heading_font=heading, body_font=body, code_font=code_font, heading_serif=serif
+        )
+    return theme
+
+
 def _resolve_theme(spec: dict[str, Any]) -> Theme:
     raw = str(spec.get("theme") or "paper").lower()
     name = THEME_ALIASES.get(raw, raw)
-    theme = THEMES.get(name, THEMES["paper"])
+    theme = _resolve_fonts(THEMES.get(name, THEMES["paper"]), spec.get("fonts"))
     accent = spec.get("accent")
     if isinstance(accent, str) and HEX_RE.match(accent.strip()):
         hx = accent.strip()
@@ -386,66 +444,21 @@ def _resolve_theme(spec: dict[str, Any]) -> Theme:
     return theme
 
 
-def _accent_canvas_palette(theme: Theme) -> Palette:
-    bg = theme.light.accent
-    if _rel_luminance(bg) > 0.32:
-        bg = _blend(bg, BLACK, 0.28)
-    return Palette(
-        bg=bg,
-        surface=_blend(bg, BLACK, 0.12),
-        tint=_blend(bg, BLACK, 0.15),
-        ink=WHITE,
-        text=_rgb("F1F5F9"),
-        muted=_rgb("E2E8F0"),
-        subtle=_rgb("CBD5E1"),
-        border=_blend(bg, WHITE, 0.28),
-        border_strong=_blend(bg, WHITE, 0.46),
-        accent=WHITE,
-        accent_dark=WHITE,
-        accent_soft=_blend(bg, WHITE, 0.16),
-        accent_border=_blend(bg, WHITE, 0.35),
-    )
-
-
 def _slide_ctx(theme: Theme, emphasis: str = "default") -> SlideContext:
     emp = emphasis if emphasis in VALID_EMPHASIS else "default"
+    base = theme.dark if theme.is_dark_default else theme.light
+    base_is_dark = theme.is_dark_default
+    if emp == "soft":
+        pal = replace(base, bg=base.tint, tint=_blend(base.tint, base.ink, 0.04))
+        return SlideContext(theme=theme, pal=pal, is_dark=base_is_dark)
     if emp == "accent":
-        return SlideContext(
-            theme=theme, pal=_accent_canvas_palette(theme), is_dark=True, is_accent=True
-        )
+        pal = replace(base, bg=base.soft_bg, tint=_blend(base.soft_bg, base.accent, 0.06))
+        return SlideContext(theme=theme, pal=pal, is_dark=base_is_dark, is_accent=True)
     if emp == "dark":
         return SlideContext(theme=theme, pal=theme.dark, is_dark=True)
     if emp == "light":
         return SlideContext(theme=theme, pal=theme.light, is_dark=False)
-    if theme.is_dark_default:
-        return SlideContext(theme=theme, pal=theme.dark, is_dark=True)
-    return SlideContext(theme=theme, pal=theme.light, is_dark=False)
-
-
-def _tone_color(tone: str, ctx: SlideContext) -> RGBColor:
-    if ctx.is_accent:
-        return ctx.pal.ink if tone == "info" else ctx.pal.muted
-    if ctx.is_dark:
-        mapping = {
-            "pos": _rgb("34D399"),
-            "ok": _rgb("34D399"),
-            "warn": _rgb("FBBF24"),
-            "neg": _rgb("FB7185"),
-            "risk": _rgb("FB7185"),
-            "info": ctx.pal.accent,
-            "neutral": ctx.pal.muted,
-        }
-    else:
-        mapping = {
-            "pos": _rgb("047857"),
-            "ok": _rgb("047857"),
-            "warn": _rgb("B45309"),
-            "neg": _rgb("B91C1C"),
-            "risk": _rgb("B91C1C"),
-            "info": ctx.pal.accent_dark,
-            "neutral": ctx.pal.muted,
-        }
-    return mapping.get(tone, ctx.pal.muted)
+    return SlideContext(theme=theme, pal=base, is_dark=base_is_dark)
 
 
 # --- Text measurement, wrapping & auto-fit ---
@@ -465,6 +478,7 @@ class ParaSpec:
     rich: bool = True
     bold_color: RGBColor | None = None
     code_color: RGBColor | None = None
+    code_font: str = CODE_FONT
     bullet_color: RGBColor | None = None
     indent_in: float = 0.0
 
@@ -602,7 +616,7 @@ def _estimate_paras_h(paras: list[ParaSpec], width_in: float) -> float:
             p.size,
             bold=p.bold,
             serif=p.serif,
-            mono=(p.font == CODE_FONT),
+            mono=(p.font == p.code_font),
             tracking_pt=p.tracking or 0.0,
             rich=p.rich,
         )
@@ -718,6 +732,7 @@ def _tokenize_inline(
     bold_color: RGBColor | None,
     code_color: RGBColor | None,
     rich: bool,
+    code_font: str = CODE_FONT,
 ) -> list[tuple[str, float, RGBColor, bool, str]]:
     if not rich:
         return [(value, size, color, bold, font)]
@@ -728,7 +743,7 @@ def _tokenize_inline(
         if part.startswith("**") and part.endswith("**") and len(part) > 4:
             tokens.append((part[2:-2], size, bold_color or color, True, font))
         elif part.startswith("`") and part.endswith("`") and len(part) > 2:
-            tokens.append((part[1:-1], max(9.0, size - 1.5), code_color or color, False, CODE_FONT))
+            tokens.append((part[1:-1], max(9.0, size - 1.5), code_color or color, False, code_font))
         else:
             tokens.append((part, size, color, bold, font))
     return tokens or [(value, size, color, bold, font)]
@@ -745,13 +760,14 @@ def _add_runs(
     bold_color: RGBColor | None = None,
     code_color: RGBColor | None = None,
     rich: bool = True,
+    code_font: str = CODE_FONT,
 ) -> None:
     for text, r_size, r_color, r_bold, r_font in _tokenize_inline(
-        value, size, color, bold, font, bold_color, code_color, rich
+        value, size, color, bold, font, bold_color, code_color, rich, code_font
     ):
         r = p.add_run()
         r.text = text
-        if r_font == CODE_FONT or text != text.strip():
+        if r_font == code_font or text != text.strip():
             r._r.t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
         r.font.size = Pt(r_size)
         r.font.bold = r_bold
@@ -774,13 +790,14 @@ def fill_text(
     bold_color: RGBColor | None = None,
     code_color: RGBColor | None = None,
     rich: bool = True,
+    code_font: str = CODE_FONT,
 ) -> None:
     tf.word_wrap = True
     p = tf.paragraphs[0]
     p.alignment = align
     if line_spacing is not None:
         p.line_spacing = line_spacing
-    _add_runs(p, value, size, color, bold, font, tracking, bold_color, code_color, rich)
+    _add_runs(p, value, size, color, bold, font, tracking, bold_color, code_color, rich, code_font)
 
 
 def _apply_bullet_xml(p: Any, indent_in: float, bullet_color: RGBColor) -> None:
@@ -825,6 +842,7 @@ def add_paragraphs_box(
             bold_color=spec.bold_color,
             code_color=spec.code_color,
             rich=spec.rich,
+            code_font=spec.code_font,
         )
         if spec.bullet_color is not None and spec.indent_in > 0:
             _apply_bullet_xml(p, spec.indent_in, spec.bullet_color)
@@ -849,6 +867,7 @@ def textbox(
     bold_color: RGBColor | None = None,
     code_color: RGBColor | None = None,
     rich: bool = True,
+    code_font: str = CODE_FONT,
 ) -> Any:
     tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(max(0.08, h)))
     tb.text_frame.vertical_anchor = anchor or MSO_ANCHOR.TOP
@@ -866,6 +885,7 @@ def textbox(
         bold_color=bold_color,
         code_color=code_color,
         rich=rich,
+        code_font=code_font,
     )
     return tb
 
@@ -1072,12 +1092,15 @@ def _add_content_header(
             line_spacing=1.24,
             bold_color=ctx.pal.ink,
             code_color=ctx.pal.accent_dark,
+            code_font=ctx.theme.code_font,
         )
         header_bottom = sub_y + sub_h
     rule_y = header_bottom + 0.14
     hairline(s, x, rule_y, w, 0.012, ctx.pal.border)
     if ctx.theme.name == "swiss":
         hairline(s, x, rule_y - 0.008, 0.44, 0.028, ctx.pal.accent)
+    if ctx.is_accent:
+        box(s, 0, 0, W, 0.06, ctx.pal.accent)
     body_top = rule_y + 0.24
     return s, body_top, BODY_BOTTOM - body_top
 
@@ -1193,6 +1216,7 @@ def _render_cover_core(
             line_spacing=1.32,
             bold_color=ctx.pal.ink,
             code_color=ctx.pal.accent_dark,
+            code_font=ctx.theme.code_font,
         )
     if meta_w > 0:
         hairline(s, tx, meta_y - 0.18, meta_w, 0.012, ctx.pal.border)
@@ -1225,7 +1249,7 @@ def _add_title_slide(prs: Any, spec: dict[str, Any], theme: Theme) -> None:
             max_sz=42.0,
             min_sz=28.0,
             bold=True,
-            serif=True,
+            serif=ctx.theme.heading_serif,
             line_spacing=1.10,
         )
         title_h = max(0.70, t_est)
@@ -1241,9 +1265,10 @@ def _add_title_slide(prs: Any, spec: dict[str, Any], theme: Theme) -> None:
             tracking=-0.4,
             line_spacing=1.10,
         )
-        band = box(s, 0, 0, 3.65, H, theme.dark.bg)
+        band = box(s, 0, 0, 3.65, H, theme.light.tint)
         band._element.getparent().remove(band._element)
         s.shapes._spTree.insert(2, band._element)
+        hairline(s, 3.65, 0, 0.012, H, theme.light.border)
         if kicker := spec.get("kicker"):
             textbox(
                 s,
@@ -1253,13 +1278,13 @@ def _add_title_slide(prs: Any, spec: dict[str, Any], theme: Theme) -> None:
                 0.28,
                 kicker.upper(),
                 size=10.0,
-                color=theme.dark.accent,
+                color=theme.light.accent,
                 bold=True,
                 font=theme.body_font,
                 tracking=1.2,
                 rich=False,
             )
-        hairline(s, 0.55, 1.48, 0.56, 0.045, theme.dark.accent)
+        hairline(s, 0.55, 1.48, 0.56, 0.040, theme.light.accent)
         if sub := spec.get("subtitle"):
             sub_y = 1.72 + title_h + 0.34
             sub_sz, _, sub_h = _fit_wrapped_size(
@@ -1288,11 +1313,11 @@ def _add_title_slide(prs: Any, spec: dict[str, Any], theme: Theme) -> None:
                 0.95,
                 meta,
                 size=12.5,
-                color=theme.dark.muted,
+                color=theme.light.muted,
                 font=theme.body_font,
                 line_spacing=1.35,
-                bold_color=theme.dark.ink,
-                code_color=theme.dark.accent,
+                bold_color=theme.light.ink,
+                code_color=theme.light.accent_dark,
             )
     elif style == "swiss_top":
         ctx = _slide_ctx(theme, "light")
@@ -1308,7 +1333,7 @@ def _add_title_slide(prs: Any, spec: dict[str, Any], theme: Theme) -> None:
             meta_y=6.24,
             meta_w=10.2,
         )
-        box(s, 0, 0, W, 0.18, ctx.pal.accent)
+        box(s, 0, 0, W, 0.08, ctx.pal.accent)
         hairline(s, 11.75, 0.72, 0.014, 5.95, ctx.pal.border)
     elif style == "midnight_minimal":
         ctx = _slide_ctx(theme, "dark")
@@ -1339,7 +1364,7 @@ def _add_title_slide(prs: Any, spec: dict[str, Any], theme: Theme) -> None:
             meta_w=8.90,
             max_sz=42.0,
         )
-        box(s, 0, 0, 0.22, H, ctx.pal.accent)
+        box(s, 0, 0, 0.08, H, ctx.pal.accent)
         hairline(s, 10.55, 0.78, 0.014, 5.90, ctx.pal.border)
     else:  # editorial_bar (paper)
         ctx = _slide_ctx(theme, "light")
@@ -1355,7 +1380,7 @@ def _add_title_slide(prs: Any, spec: dict[str, Any], theme: Theme) -> None:
             meta_y=6.24,
             meta_w=11.4,
         )
-        box(s, 0, 0, 0.20, H, ctx.pal.accent)
+        box(s, 0, 0, 0.08, H, ctx.pal.accent)
     if spec.get("notes"):
         s.notes_slide.notes_text_frame.text = spec["notes"]
 
@@ -1507,13 +1532,13 @@ def _add_section_slide(
                 tracking=1.2,
                 rich=False,
             )
-        hairline(s, 0.85, 1.96, 0.65, 0.048, ctx.pal.accent)
+        hairline(s, 0.85, 1.96, 0.65, 0.035, ctx.pal.accent)
         if sub := d.get("subtitle"):
             sub_y = 2.26 + title_h + 0.26
             sub_sz, _, sub_h = _fit_wrapped_size(sub, 7.60, 1.40, 19.0, 14.0, line_spacing=1.35)
             textbox(s, 0.85, sub_y, 7.60, sub_h + 0.06, sub, size=sub_sz, color=ctx.pal.muted)
         _render_section_ticks(s, 0.85, 5.55, count, total, ctx.pal.accent, ctx.pal.border_strong)
-    elif style == "split_band" and emp == "default":
+    elif style == "soft_band" and emp == "default":
         ctx = _slide_ctx(theme, "light")
         s = _render_section_two_col(
             prs,
@@ -1525,13 +1550,14 @@ def _add_section_slide(
             div_x=None,
             right_x=4.65,
             right_w=7.90,
-            num_color=theme.dark.accent,
-            kicker_color=theme.dark.muted,
-            tick_off=theme.dark.border_strong,
+            num_color=theme.light.accent,
+            kicker_color=theme.light.muted,
+            tick_off=theme.light.border_strong,
         )
-        band = box(s, 0, 0, 4.05, H, theme.dark.bg)
+        band = box(s, 0, 0, 3.95, H, theme.light.tint)
         band._element.getparent().remove(band._element)
         s.shapes._spTree.insert(2, band._element)
+        hairline(s, 3.95, 0, 0.012, H, theme.light.border)
     elif style == "midnight_panel" and emp == "default":
         ctx = _slide_ctx(theme, "dark")
         s = _render_section_two_col(
@@ -1552,15 +1578,15 @@ def _add_section_slide(
         panel._element.getparent().remove(panel._element)
         s.shapes._spTree.insert(2, panel._element)
         hairline(s, 3.65, 0, 0.014, H, ctx.pal.border)
-    elif style == "ink_dark" or (style == "dark_editorial" and emp == "default"):
-        ctx = _slide_ctx(theme, "dark" if emp == "default" else emp)
+    elif style in {"editorial_tint", "soft_slate"} and emp == "default":
+        ctx = _slide_ctx(theme, "soft")
         s = _render_section_two_col(
             prs,
             d,
             count,
             total,
             ctx,
-            left_x=0.92 if style == "ink_dark" else 0.85,
+            left_x=0.92 if style == "soft_slate" else 0.85,
             div_x=3.55,
             right_x=4.10,
             right_w=8.35,
@@ -1568,8 +1594,8 @@ def _add_section_slide(
             kicker_color=ctx.pal.muted,
             tick_off=ctx.pal.border_strong,
         )
-        if style == "ink_dark":
-            box(s, 0, 0, 0.22, H, ctx.pal.accent)
+        if style == "soft_slate":
+            box(s, 0, 0, 0.08, H, ctx.pal.accent)
     else:
         ctx = _slide_ctx(theme, emp)
         s = _render_section_two_col(
@@ -1586,6 +1612,8 @@ def _add_section_slide(
             kicker_color=ctx.pal.muted,
             tick_off=ctx.pal.border_strong,
         )
+        if ctx.is_accent:
+            box(s, 0, 0, W, 0.06, ctx.pal.accent)
     _add_footer(s, slide_num, "", "", ctx, show_line=False)
     return s
 
@@ -1645,9 +1673,10 @@ def _add_thanks_slide(prs: Any, d: dict[str, Any], spec: dict[str, Any], theme: 
             code_color=ctx.pal.accent_dark,
         )
     if theme.cover_style == "split_band" and emp == "default":
-        band = box(s, 0, 0, 3.65, H, theme.dark.bg)
+        band = box(s, 0, 0, 3.65, H, theme.light.tint)
         band._element.getparent().remove(band._element)
         s.shapes._spTree.insert(2, band._element)
+        hairline(s, 3.65, 0, 0.012, H, theme.light.border)
         if meta := d.get("contact") or _format_meta(spec):
             textbox(
                 s,
@@ -1657,17 +1686,17 @@ def _add_thanks_slide(prs: Any, d: dict[str, Any], spec: dict[str, Any], theme: 
                 0.95,
                 meta,
                 size=12.5,
-                color=theme.dark.muted,
+                color=theme.light.muted,
                 font=theme.body_font,
                 line_spacing=1.35,
-                bold_color=theme.dark.ink,
-                code_color=theme.dark.accent,
+                bold_color=theme.light.ink,
+                code_color=theme.light.accent_dark,
             )
     else:
         if theme.cover_style in {"editorial_bar", "ink_frame"}:
-            box(s, 0, 0, 0.20, H, ctx.pal.accent)
+            box(s, 0, 0, 0.08, H, ctx.pal.accent)
         elif theme.cover_style == "swiss_top":
-            box(s, 0, 0, W, 0.18, ctx.pal.accent)
+            box(s, 0, 0, W, 0.08, ctx.pal.accent)
         hairline(s, tx, 5.62, 7.60, 0.012, ctx.pal.border)
         if meta := d.get("contact") or _format_meta(spec):
             textbox(
@@ -1710,6 +1739,7 @@ def _fit_bullet_list_paras(
                 space_after=sp,
                 bold_color=ctx.pal.ink,
                 code_color=ctx.pal.accent_dark,
+                code_font=ctx.theme.code_font,
                 bullet_color=ctx.pal.accent,
                 indent_in=indent,
             )
@@ -1765,6 +1795,7 @@ def _fit_indexed_rows(
                             line_spacing=1.30,
                             bold_color=ctx.pal.ink,
                             code_color=ctx.pal.accent_dark,
+                            code_font=ctx.theme.code_font,
                         )
                     ],
                     text_w,
@@ -1824,6 +1855,7 @@ def _render_indexed_rows(
                     line_spacing=1.30,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
+                    code_font=ctx.theme.code_font,
                 )
             ],
         )
@@ -1874,6 +1906,8 @@ def _render_split_takeaways(
         sub_sz, _, sub_h = _fit_wrapped_size(sub, lw, 1.80, 14.5, 11.5, line_spacing=1.32)
         textbox(s, LEFT, sub_y, lw, sub_h + 0.05, sub, size=sub_sz, color=ctx.pal.muted)
     hairline(s, LEFT + 3.82, 1.05, 0.012, 5.45, ctx.pal.border)
+    if ctx.is_accent:
+        box(s, 0, 0, W, 0.06, ctx.pal.accent)
     _render_indexed_rows(
         s,
         d.get("bullets", []),
@@ -1913,6 +1947,7 @@ def _fit_statement_paras(
                 tracking=-0.3,
                 bold_color=ctx.pal.accent,
                 code_color=ctx.pal.accent_dark,
+                code_font=ctx.theme.code_font,
                 space_after=16.0 if (subtext or attr) else 0.0,
             )
         ]
@@ -1926,6 +1961,7 @@ def _fit_statement_paras(
                     line_spacing=1.35,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
+                    code_font=ctx.theme.code_font,
                     space_after=14.0 if attr else 0.0,
                 )
             )
@@ -1951,7 +1987,7 @@ def statement(s: Any, raw: Any, x: float, y: float, w: float, h: float, ctx: Sli
     paras, est_h, _ = _fit_statement_paras(raw, sw, h, ctx)
     block_h = min(h, est_h + 0.06)
     top_y = y + max(0.0, (h - block_h) / 2)
-    box(s, x + 0.14, top_y + 0.04, 0.07, max(0.40, block_h - 0.08), ctx.pal.accent)
+    box(s, x + 0.14, top_y + 0.04, 0.07, max(0.36, block_h - 0.20), ctx.pal.accent)
     add_paragraphs_box(s, sx, top_y, sw, block_h + 0.06, paras, anchor=MSO_ANCHOR.TOP)
 
 
@@ -1963,12 +1999,8 @@ def _render_callout_slide(
     right_x = 5.95
     right_w = W - right_x - LEFT
 
-    if ctx.is_dark and not ctx.is_accent:
-        left_pal = replace(ctx.pal, bg=ctx.pal.surface)
-    elif ctx.is_accent:
-        left_pal = replace(ctx.pal, bg=ctx.pal.tint)
-    else:
-        left_pal = ctx.theme.dark
+    left_bg = ctx.pal.surface if ctx.is_dark else ctx.pal.tint
+    left_pal = replace(ctx.pal, bg=left_bg)
 
     s, body_top, body_h = _add_content_header(
         prs, d.get("title", ""), d.get("subtitle", ""), "", ctx, x=right_x, w=right_w
@@ -1976,8 +2008,7 @@ def _render_callout_slide(
     panel = box(s, 0, 0, left_w, H, left_pal.bg)
     panel._element.getparent().remove(panel._element)
     s.shapes._spTree.insert(2, panel._element)
-    if left_pal.bg != ctx.theme.dark.bg:
-        hairline(s, left_w, 0, 0.014, H, ctx.pal.border)
+    hairline(s, left_w, 0, 0.012, H, ctx.pal.border)
 
     if kicker:
         textbox(
@@ -2007,7 +2038,7 @@ def _render_callout_slide(
             ParaSpec(
                 text=val_str,
                 size=max(26.0, round(val_sz * min(1.0, sc + 0.08), 1)),
-                color=left_pal.ink if ctx.is_accent else left_pal.accent,
+                color=left_pal.accent,
                 bold=True,
                 font=ctx.theme.heading_font,
                 serif=ctx.theme.heading_serif,
@@ -2027,6 +2058,7 @@ def _render_callout_slide(
                     line_spacing=1.32,
                     bold_color=left_pal.ink,
                     code_color=left_pal.accent,
+                    code_font=ctx.theme.code_font,
                 )
             )
         return ps
@@ -2062,6 +2094,7 @@ def _fit_callout_bullets_layout(
                             line_spacing=1.30,
                             bold_color=ctx.pal.ink,
                             code_color=ctx.pal.accent_dark,
+                            code_font=ctx.theme.code_font,
                         )
                     ],
                     text_w,
@@ -2099,6 +2132,7 @@ def _render_callout_bullets(
                     line_spacing=1.30,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
+                    code_font=ctx.theme.code_font,
                 )
             ],
         )
@@ -2117,17 +2151,16 @@ def _build_stat_paras(
     max_h: float,
     ctx: SlideContext,
 ) -> tuple[list[ParaSpec], float]:
-    val_col = ctx.pal.accent if item.get("highlight") else ctx.pal.ink
     lbl = item.get("label", "")
     delta = item.get("delta", "")
-    tone = item.get("delta_tone", "neutral")
+    delta_col = ctx.pal.accent if ctx.is_dark else ctx.pal.accent_dark
 
     def _build(sc: float) -> list[ParaSpec]:
         ps = [
             ParaSpec(
                 text=str(item["value"]),
                 size=max(20.0, round(val_sz * min(1.0, sc + 0.06), 1)),
-                color=val_col,
+                color=ctx.pal.ink,
                 bold=True,
                 font=ctx.theme.heading_font,
                 serif=ctx.theme.heading_serif,
@@ -2147,6 +2180,7 @@ def _build_stat_paras(
                     line_spacing=1.28,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
+                    code_font=ctx.theme.code_font,
                     space_after=12.0 if delta else 0.0,
                 )
             )
@@ -2155,7 +2189,7 @@ def _build_stat_paras(
                 ParaSpec(
                     text=delta,
                     size=max(10.0, round(delta_base * sc, 1)),
-                    color=_tone_color(tone, ctx),
+                    color=delta_col,
                     bold=True,
                     font=ctx.theme.body_font,
                     line_spacing=1.20,
@@ -2303,7 +2337,6 @@ def _compare_col_header(
     cw: float,
     pad: float,
     n: int,
-    hi: bool,
     ctx: SlideContext,
 ) -> float:
     inner_w = cw - 2 * pad
@@ -2317,7 +2350,7 @@ def _compare_col_header(
             0.22,
             sub.upper(),
             size=9.5,
-            color=ctx.pal.accent if hi else ctx.pal.muted,
+            color=ctx.pal.accent,
             bold=True,
             font=ctx.theme.body_font,
             tracking=0.9,
@@ -2352,7 +2385,7 @@ def _compare_col_header(
         rich=False,
     )
     div_y = cur_y + title_h + 0.14
-    hairline(s, cx + pad, div_y, inner_w, 0.012, ctx.pal.accent_border if hi else ctx.pal.border)
+    hairline(s, cx + pad, div_y, inner_w, 0.012, ctx.pal.border)
     return div_y + 0.18
 
 
@@ -2386,36 +2419,29 @@ def compare(
     cw = (w - gap * (n - 1)) / n
     base_sz = 15.5 if n <= 2 else 14.0
     space = 12.0 if n <= 2 else 10.0
+    pad = 0.06
+    inner_w = cw - 2 * pad
 
     col_data = []
     for col in cols:
-        hi = bool(col.get("highlight"))
-        pad = 0.24 if hi else 0.06
-        inner_w = cw - 2 * pad
         hdr_off, _, _ = _measure_compare_header_h(col, inner_w, n, ctx)
         avail_h = max(0.50, h - hdr_off - 0.14)
         paras, _ = _fit_bullet_list_paras(
             col.get("bullets", []), inner_w, avail_h, ctx, max_sz=base_sz, space=space
         )
-        b_col = ctx.pal.accent if hi else ctx.pal.subtle
-        paras = [replace(p, bullet_color=b_col) for p in paras]
         b_h = _estimate_paras_h(paras, inner_w) if paras else 0.0
-        col_data.append((hi, pad, hdr_off, paras, hdr_off + b_h + 0.34))
+        col_data.append((paras, hdr_off + b_h + 0.34))
 
-    panel_h = min(h, max(2.60, max(total_h for _, _, _, _, total_h in col_data)))
-    for i, (col, (hi, pad, _, paras, _)) in enumerate(zip(cols, col_data, strict=True)):
+    panel_h = min(h, max(2.60, max(total_h for _, total_h in col_data)))
+    for i, (col, (paras, _)) in enumerate(zip(cols, col_data, strict=True)):
         cx = x + i * (cw + gap)
-        if hi:
-            box(s, cx, y, cw, panel_h, ctx.pal.tint)
-            box(s, cx, y, cw, 0.045, ctx.pal.accent)
-        else:
-            hairline(s, cx, y, cw, 0.018, ctx.pal.border_strong)
-            if i > 0 and not cols[i - 1].get("highlight"):
-                hairline(s, cx - gap / 2, y + 0.10, 0.012, panel_h - 0.20, ctx.pal.border)
-        body_y = _compare_col_header(s, col, cx, y, cw, pad, n, hi, ctx)
+        hairline(s, cx, y, cw, 0.018, ctx.pal.border_strong)
+        if i > 0:
+            hairline(s, cx - gap / 2, y + 0.10, 0.012, panel_h - 0.20, ctx.pal.border)
+        body_y = _compare_col_header(s, col, cx, y, cw, pad, n, ctx)
         if paras:
             add_paragraphs_box(
-                s, cx + pad, body_y, cw - 2 * pad, max(0.40, panel_h - (body_y - y) - 0.14), paras
+                s, cx + pad, body_y, inner_w, max(0.40, panel_h - (body_y - y) - 0.14), paras
             )
 
 
@@ -2435,13 +2461,13 @@ def _fit_title_and_text_paras(
         if tag:
             ps.append(
                 ParaSpec(
-                    text=f"● {tag.upper()}",
+                    text=tag.upper(),
                     size=9.0,
                     color=tag_color or ctx.pal.muted,
                     bold=True,
                     font=ctx.theme.body_font,
                     line_spacing=1.15,
-                    tracking=0.7,
+                    tracking=0.8,
                     rich=False,
                     space_after=5.0,
                 )
@@ -2469,6 +2495,7 @@ def _fit_title_and_text_paras(
                     line_spacing=1.30,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
+                    code_font=ctx.theme.code_font,
                 )
             )
         return ps
@@ -2489,16 +2516,11 @@ def flow(
     col_h = h - 0.28
     title_sz = 16.5 if n <= 4 else 14.5
     body_sz = 14.0 if n <= 4 else 12.5
-    any_hi = any(st.get("highlight") for st in steps)
+    pad = 0.04
 
     for i, step in enumerate(steps):
         sx = x + i * (sw + gap)
-        hi = bool(step.get("highlight"))
-        if hi:
-            box(s, sx, top_y, sw, col_h, ctx.pal.tint)
-            box(s, sx, top_y, sw, 0.045, ctx.pal.accent)
-        else:
-            hairline(s, sx, top_y, sw, 0.018, ctx.pal.border_strong)
+        hairline(s, sx, top_y, sw, 0.018, ctx.pal.border_strong)
         if i < n - 1:
             textbox(
                 s,
@@ -2515,8 +2537,6 @@ def flow(
                 anchor=MSO_ANCHOR.MIDDLE,
                 rich=False,
             )
-        pad = 0.20 if hi else 0.04
-        num_c = ctx.pal.accent if (hi or not any_hi) else ctx.pal.muted
         textbox(
             s,
             sx + pad,
@@ -2525,7 +2545,7 @@ def flow(
             0.40,
             f"{i + 1:02d}",
             size=22,
-            color=num_c,
+            color=ctx.pal.accent,
             bold=True,
             font=ctx.theme.heading_font,
             rich=False,
@@ -2548,40 +2568,28 @@ def _render_timeline_node(
     sw: float,
     ry: float,
     idx: int,
-    is_done: bool,
-    is_active: bool,
     ctx: SlideContext,
 ) -> None:
     node_sz = 0.40
     nx, ny = cx + sw / 2 - node_sz / 2, ry - node_sz / 2
-    if is_done:
-        fill, border, bd_pt = ctx.pal.accent, None, 0.0
-        fg = ctx.pal.bg if ctx.is_accent else WHITE
-        label = "✓"
-    elif is_active:
-        fill, border, bd_pt, fg, label = (
-            ctx.pal.bg,
-            ctx.pal.accent,
-            2.0,
-            ctx.pal.accent,
-            str(idx + 1),
-        )
-    else:
-        fill, border, bd_pt, fg, label = (
-            ctx.pal.bg,
-            ctx.pal.border_strong,
-            1.25,
-            ctx.pal.muted,
-            str(idx + 1),
-        )
-    node = box(s, nx, ny, node_sz, node_sz, fill, MSO_SHAPE.OVAL, border=border, border_pt=bd_pt)
+    node = box(
+        s,
+        nx,
+        ny,
+        node_sz,
+        node_sz,
+        ctx.pal.bg,
+        MSO_SHAPE.OVAL,
+        border=ctx.pal.accent,
+        border_pt=1.5,
+    )
     node.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
     _zero_margins(node.text_frame)
     fill_text(
         node.text_frame,
-        label,
+        str(idx + 1),
         12.0,
-        fg,
+        ctx.pal.accent,
         bold=True,
         align=CENTER,
         font=ctx.theme.body_font,
@@ -2601,31 +2609,16 @@ def timeline(
     ry = y + (0.84 if has_phase else 0.52)
 
     if n > 1:
-        box(s, x + sw / 2, ry - 0.015, w - sw, 0.030, ctx.pal.border_strong)
-        done_count = 0
-        for st in steps:
-            if st.get("done"):
-                done_count += 1
-            else:
-                break
-        last_prog_idx = done_count - 1
-        if 0 <= done_count < n and (
-            steps[done_count].get("active") or steps[done_count].get("highlight")
-        ):
-            last_prog_idx = done_count
-        if last_prog_idx > 0:
-            prog_w = min(w - sw, last_prog_idx * (sw + gap))
-            box(s, x + sw / 2, ry - 0.015, prog_w, 0.030, ctx.pal.accent)
+        box(s, x + sw / 2, ry - 0.015, w - sw, 0.026, ctx.pal.border_strong)
 
     card_y = ry + 0.46
     card_h = max(1.0, y + h - card_y - 0.08)
     title_sz = 15.5 if n <= 4 else 14.0
     text_sz = 13.5 if n <= 4 else 12.0
+    pad = 0.05
 
     for i, step in enumerate(steps):
         cx = x + i * (sw + gap)
-        is_done = bool(step.get("done"))
-        is_active = bool(step.get("active") or step.get("highlight"))
         if phase := step.get("phase"):
             textbox(
                 s,
@@ -2635,26 +2628,18 @@ def timeline(
                 0.26,
                 phase.upper(),
                 size=9.5,
-                color=ctx.pal.accent if (is_done or is_active) else ctx.pal.muted,
+                color=ctx.pal.muted,
                 bold=True,
                 font=ctx.theme.body_font,
                 align=CENTER,
                 tracking=0.8,
                 rich=False,
             )
-        _render_timeline_node(s, cx, sw, ry, i, is_done, is_active, ctx)
-
-        pad = 0.18 if is_active else 0.05
+        _render_timeline_node(s, cx, sw, ry, i, ctx)
+        hairline(s, cx, card_y, sw, 0.014, ctx.pal.border)
         paras, _ = _fit_title_and_text_paras(
             step["title"], step.get("text", ""), sw - 2 * pad, card_h - 0.28, ctx, title_sz, text_sz
         )
-        est_h = _estimate_paras_h(paras, sw - 2 * pad)
-        if is_active:
-            wash_h = min(card_h, max(1.65, est_h + 0.48))
-            box(s, cx, card_y, sw, wash_h, ctx.pal.tint)
-            box(s, cx, card_y, sw, 0.040, ctx.pal.accent)
-        else:
-            hairline(s, cx, card_y, sw, 0.014, ctx.pal.border)
         add_paragraphs_box(s, cx + pad, card_y + 0.18, sw - 2 * pad, card_h - 0.26, paras)
 
 
@@ -2672,24 +2657,13 @@ def grid(
     start_y = y + (h - ch) / 2 if rows == 1 else y
     title_sz = 16.5 if cols <= 2 else 15.0
     body_sz = 14.0 if (rows == 1 or cols <= 2) else 12.5
+    pad = 0.04
+    tag_col = ctx.pal.accent if ctx.is_dark else ctx.pal.accent_dark
 
     for i, card in enumerate(cards):
         r, c = divmod(i, cols)
         cx, cy = x + c * (cw + gx), start_y + r * (ch + gy)
-        hi = bool(card.get("highlight"))
-        tag = card.get("tag", "")
-        tone = card.get("tag_tone", "neutral")
-        if "tag_tone" in card:
-            rule_col = _tone_color(tone, ctx)
-        elif hi:
-            rule_col = ctx.pal.accent
-        else:
-            rule_col = ctx.pal.border_strong
-
-        if hi:
-            box(s, cx, cy, cw, ch, ctx.pal.tint)
-        box(s, cx, cy, cw, 0.032, rule_col)
-        pad = 0.20 if hi else 0.04
+        box(s, cx, cy, cw, 0.020, ctx.pal.border_strong)
         paras, _ = _fit_title_and_text_paras(
             card["title"],
             card.get("text", ""),
@@ -2698,8 +2672,8 @@ def grid(
             ctx,
             title_sz,
             body_sz,
-            tag=tag,
-            tag_color=_tone_color(tone, ctx),
+            tag=card.get("tag", ""),
+            tag_color=tag_col,
         )
         add_paragraphs_box(s, cx + pad, cy + 0.18, cw - 2 * pad, ch - 0.24, paras)
 
@@ -2804,6 +2778,7 @@ def _style_table_cell(
         font=ctx.theme.body_font,
         bold_color=ctx.pal.ink,
         code_color=ctx.pal.accent_dark,
+        code_font=ctx.theme.code_font,
     )
 
 
@@ -2902,6 +2877,7 @@ def _code_cell(
     align: Any,
     left_border: tuple[RGBColor, float] | None = None,
     right_border: tuple[RGBColor, float] | None = None,
+    code_font: str = CODE_FONT,
 ) -> None:
     _set_cell_borders(cell, left=left_border, right=right_border)
     cell.fill.solid()
@@ -2910,7 +2886,7 @@ def _code_cell(
     cell.margin_left = cell.margin_right = Inches(0.08)
     cell.margin_top = cell.margin_bottom = Pt(1.5)
     fill_text(
-        cell.text_frame, value, size, color, bold=bold, align=align, font=CODE_FONT, rich=False
+        cell.text_frame, value, size, color, bold=bold, align=align, font=code_font, rich=False
     )
 
 
@@ -2949,7 +2925,7 @@ def _render_code_header(
     w: float,
     tone: str,
     accent: RGBColor,
-    bg: RGBColor,
+    code_font: str = CODE_FONT,
 ) -> float:
     title = block.get("title", "")
     if not title and tone not in {"bug", "fix"}:
@@ -2969,7 +2945,7 @@ def _render_code_header(
             size=t_sz,
             color=CODE_FG,
             bold=True,
-            font=CODE_FONT,
+            font=code_font,
             anchor=MSO_ANCHOR.MIDDLE,
             rich=False,
         )
@@ -3014,8 +2990,9 @@ def _code_block(
     tone = block.get("tone", "info")
     accent, hi_bg, hi_num = CODE_TONES.get(tone, CODE_TONES["info"])
     code_bg = CODE_DARK_BG if ctx.is_dark else CODE_LIGHT_BG
+    c_font = ctx.theme.code_font
     rounded_box(s, x, y, w, h, code_bg, border=CODE_BORDER, border_pt=0.75, radius=0.06)
-    hdr_h = _render_code_header(s, block, x, y, w, tone, accent, code_bg)
+    hdr_h = _render_code_header(s, block, x, y, w, tone, accent, code_font=c_font)
 
     tx, ty, tw = x + 0.12, y + hdr_h + 0.10, w - 0.24
     num_w = 0.48
@@ -3039,8 +3016,9 @@ def _code_block(
             RIGHT_,
             left_border=(accent, 2.5) if is_hi else None,
             right_border=(CODE_BORDER, 0.75),
+            code_font=c_font,
         )
-        _code_cell(t.cell(i, 1), line or " ", font_sz, code_fg, bg, is_hi, LEFT_)
+        _code_cell(t.cell(i, 1), line or " ", font_sz, code_fg, bg, is_hi, LEFT_, code_font=c_font)
 
 
 def code(
@@ -3210,6 +3188,7 @@ def _add_agenda_slide(
                             color=ctx.pal.muted,
                             font=ctx.theme.body_font,
                             line_spacing=1.24,
+                            code_font=ctx.theme.code_font,
                         )
                     )
                 add_paragraphs_box(
@@ -3313,7 +3292,7 @@ def _check_grid_and_table_overflow(
             _, ok = _fit_title_and_text_paras(
                 card["title"],
                 card.get("text", ""),
-                cw - 0.24,
+                cw - 0.08,
                 ch - 0.24,
                 ctx,
                 16.5 if cols <= 2 else 15.0,
@@ -3336,7 +3315,7 @@ def _check_column_overflow(name: str, d: dict[str, Any], ctx: SlideContext, body
         gap = 0.42 if n <= 2 else 0.30
         cw = (WIDTH - gap * (n - 1)) / n
         for idx, col in enumerate(cols, 1):
-            pad = 0.24 if col.get("highlight") else 0.06
+            pad = 0.06
             avail_h = max(0.50, body_h - 1.15)
             _, ok = _fit_bullet_list_paras(
                 col.get("bullets", []),
@@ -3352,7 +3331,7 @@ def _check_column_overflow(name: str, d: dict[str, Any], ctx: SlideContext, body
         gap = 0.36 if n <= 4 else 0.26
         sw = (WIDTH - gap * (n - 1)) / n
         for idx, st in enumerate(steps, 1):
-            pad = 0.20 if st.get("highlight") else 0.04
+            pad = 0.04
             _, ok = _fit_title_and_text_paras(
                 st["label"],
                 st.get("text", ""),
@@ -3371,7 +3350,7 @@ def _check_column_overflow(name: str, d: dict[str, Any], ctx: SlideContext, body
         ry_off = 0.84 if any(st.get("phase") for st in steps) else 0.52
         card_h = max(1.0, body_h - (ry_off + 0.46) - 0.08)
         for idx, st in enumerate(steps, 1):
-            pad = 0.18 if (st.get("active") or st.get("highlight")) else 0.05
+            pad = 0.05
             _, ok = _fit_title_and_text_paras(
                 st["title"],
                 st.get("text", ""),
@@ -3477,11 +3456,30 @@ def _check_slide_meta(name: str, d: dict[str, Any], theme: Theme) -> None:
         print(f"WARNING {name}: more than 5 bullets")
 
 
+def _check_fonts(raw_fonts: Any) -> None:
+    if raw_fonts is None:
+        return
+    if isinstance(raw_fonts, str):
+        if raw_fonts.strip().lower() not in FONT_PAIRS:
+            print(f"WARNING deck: unknown font pair {raw_fonts!r}")
+        return
+    if not isinstance(raw_fonts, dict):
+        print("WARNING deck: fonts must be a preset name or a {heading, body, code} mapping")
+        return
+    unknown = set(raw_fonts) - {"heading", "body", "code", "heading_serif"}
+    if unknown:
+        print(f"WARNING deck: unknown fonts keys {sorted(unknown)}")
+    for k in ("heading", "body", "code"):
+        if k in raw_fonts and (not isinstance(raw_fonts[k], str) or not raw_fonts[k].strip()):
+            print(f"WARNING deck: fonts.{k} must be a non-empty font name")
+
+
 def check(spec: dict[str, Any], base: Path | None = None) -> None:
     """Warn when a slide drifts from the rules: theme, pacing, layout limits, overflow, notes."""
     raw_theme = spec.get("theme")
     if raw_theme and str(raw_theme).lower() not in VALID_THEMES:
         print(f"WARNING deck: unknown theme {raw_theme!r}")
+    _check_fonts(spec.get("fonts"))
     if (acc := spec.get("accent")) and (not isinstance(acc, str) or not HEX_RE.match(acc.strip())):
         print(f"WARNING deck: invalid accent hex {acc!r}")
     if not spec.get("notes"):
