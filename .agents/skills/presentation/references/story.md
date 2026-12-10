@@ -74,9 +74,12 @@ See `assets/example.json` for `tldr`, `agenda`, `section`, `compare`, `flow`, `c
 
 Additional/optional fields:
 
+- **Inline formatting:** Use `**bold**` (great for bullet/card lead-ins) and `` `code` `` inside bullets, cards, flow, timeline, and table cells.
+- **Deck theme & kickers:** Optional top-level `"theme"`: `"light"` (default all-light Swiss minimal) or `"framed"` (deep-navy cover, section dividers, and thanks slide). Optional `"kicker"` overrides the eyebrow label above a slide title (auto-derived from section name or slide type by default).
 - **Single figure:** `"image": "docs/figures/01-baseline_roc.png"` (combine with `"bullets": [...]` for `image` + `bullets`)
 - **Two figures:** `"images": [{"path": "docs/figures/01-baseline_a.png", "caption": "Baseline"}, {"path": "docs/figures/01-baseline_b.png", "caption": "Tuned"}]`
-- **Stats cards:** `"stats": [{"value": "89.1%", "label": "Accuracy", "delta": "+8.0 pts"}]` (`delta` optional)
+- **Stats cards:** `"stats": [{"value": "89.1%", "label": "Accuracy", "delta": "+8.0 pts", "delta_tone": "pos"}]` (`delta` and `delta_tone`: `"info"` \| `"pos"` \| `"neg"` \| `"neutral"` are optional)
+- **Grid cards:** `"grid": [{"title": "...", "tag": "Solved", "tag_tone": "ok", "text": "..."}]` (`tag` and `tag_tone`: `"info"` \| `"ok"` \| `"warn"` \| `"risk"` \| `"neutral"` are optional)
 - **Code block(s):** `"code": {"title": "file.py", "tone": "info", "start_line": 10, "highlight": [12], "snippet": "..."}` (or `"lines": [...]`; pass a 2-item list for side-by-side, or pair 1 block with `"bullets"`)
 - **Footer attribution:** `"source": "Held-out test set (n = 20,000)"`
 - **Thanks fields:** `"thanks"` accepts optional `"title"`, `"subtitle"`, and `"contact"`.

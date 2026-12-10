@@ -8,9 +8,9 @@
     {
       "type": "tldr",
       "bullets": [
-        "Image + text embeddings beat text-only classification by 8 accuracy points (89% vs. 81%)",
-        "Largest gains appear on 1-3 word titles where text alone is ambiguous",
-        "Recommendation: run a 10% shadow deployment before replacing the production classifier"
+        "**+8.0 pts accuracy lift:** Image + text embeddings beat text-only classification (89% vs. 81%)",
+        "**Biggest gain on sparse titles:** Largest lift appears on 1-3 word titles where text is ambiguous",
+        "**Recommended next step:** Run a 10% shadow deployment before replacing the production classifier"
       ],
       "notes": "Here is the headline up front so we stay anchored on the decision. Adding frozen image embeddings to our existing title classifier raised held-out accuracy from 81% to 89%. Even more encouraging, the biggest jump happens on short one-to-three-word listings where sellers give us almost no text to work with. Because inference latency stays under 40 milliseconds, our recommendation today is to approve a low-risk shadow rollout on 10% of live traffic."
     },
@@ -101,9 +101,9 @@
         "value": "+8.0 pts",
         "label": "accuracy gain over text-only baseline (89.1% vs. 81.1%)",
         "bullets": [
-          "Evaluated on 20k stratified held-out listings with seller-level split",
-          "Macro-F1 improves by +9.4 pts, showing gains aren't limited to head categories",
-          "CPU p95 inference latency stays at 38 ms (budget: 50 ms)"
+          "**Seller-grouped split:** Evaluated on 20k stratified held-out listings",
+          "**Broad category lift:** Macro-F1 improves by +9.4 pts, not just head categories",
+          "**Within serving SLA:** CPU p95 latency stays at 38 ms (budget: 50 ms)"
         ]
       },
       "source": "Held-out test set (n = 20,000), seller-grouped split",
@@ -113,9 +113,9 @@
       "type": "content",
       "title": "Key Production Metrics at a Glance",
       "stats": [
-        {"value": "89.1%", "label": "Held-out accuracy", "delta": "+8.0 pts vs. prod"},
-        {"value": "86.0%", "label": "Short-title accuracy (1-3 words)", "delta": "+18.0 pts lift"},
-        {"value": "38 ms", "label": "CPU p95 inference latency", "delta": "12 ms below SLA"}
+        {"value": "89.1%", "label": "Held-out accuracy", "delta": "+8.0 pts vs. prod", "delta_tone": "pos"},
+        {"value": "86.0%", "label": "Short-title accuracy (1-3 words)", "delta": "+18.0 pts lift", "delta_tone": "pos"},
+        {"value": "38 ms", "label": "CPU p95 inference latency", "delta": "12 ms below SLA", "delta_tone": "pos"}
       ],
       "source": "Held-out test set (n = 20,000), single-CPU benchmark",
       "notes": "To summarize the three headline numbers: overall accuracy reaches 89.1%, short one-to-three-word titles jump to 86.0%, and p95 latency stays at 38 milliseconds on CPU—well within our 50-millisecond budget."
@@ -150,21 +150,25 @@
         {
           "title": "Missing or placeholder photos",
           "tag": "Mitigation",
+          "tag_tone": "info",
           "text": "11% of new listings upload no photo; fall back cleanly to the text-only head."
         },
         {
           "title": "Rare tail categories",
           "tag": "Open gap",
+          "tag_tone": "warn",
           "text": "Categories under 50 training examples still lag; collect targeted labels in Q1."
         },
         {
           "title": "Packaged & boxed goods",
           "tag": "Error mode",
+          "tag_tone": "risk",
           "text": "Close-up boxes look visually similar; weight title tokens higher when confidence drops."
         },
         {
           "title": "Image embedding cost",
           "tag": "Solved",
+          "tag_tone": "ok",
           "text": "Compute image vector once at upload time and cache in the feature store."
         }
       ],
@@ -184,9 +188,9 @@
     {
       "type": "conclusion",
       "bullets": [
-        "Multimodal embeddings deliver +8 pts accuracy (+18 pts on short titles) within our 50 ms SLA",
-        "Architecture stays simple: frozen encoders with a lightweight, fast-to-retrain linear head",
-        "Decision needed: approve 2-week 10% shadow deployment starting Monday"
+        "**Proven lift inside SLA:** +8 pts accuracy (+18 pts on short titles) at 38 ms CPU p95",
+        "**Low operational complexity:** Frozen encoders with a lightweight, fast-to-retrain linear head",
+        "**Decision needed:** Approve 2-week 10% shadow deployment starting Monday"
       ],
       "notes": "To wrap up: adding the product photo solves our single biggest blind spot—short seller titles—while keeping serving complexity low and latency under budget. All risks around missing images and packaged goods are bounded by a fallback path. What I need from you today is a green light to start the two-week 10% shadow test on Monday."
     },
