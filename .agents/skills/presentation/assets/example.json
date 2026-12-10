@@ -1,4 +1,5 @@
 {
+  "theme": "paper",
   "title": "Classifying Product Catalogs with Multimodal Embeddings",
   "subtitle": "Results of the Q4 experiments",
   "author": "Data Science Team",
@@ -23,6 +24,17 @@
       "title": "Context & Baseline",
       "subtitle": "Why text-only classification fails on sparse listings",
       "notes": "Let's start with why we ran this experiment in the first place."
+    },
+    {
+      "type": "content",
+      "title": "The Sparse-Title Bottleneck",
+      "emphasis": "dark",
+      "statement": {
+        "text": "Nearly half of manual category fixes come from **1-to-3 word listings** where text alone cannot separate a product from its accessories.",
+        "subtext": "Bringing the primary product photo into the feature vector resolves noun ambiguity directly at inference time.",
+        "attribution": "Q4 Catalog Error Audit"
+      },
+      "notes": "Before looking at model metrics, consider the root cause. Mobile sellers frequently enter two-word titles like 'Leather strap' or 'Classic mug', leaving a text-only classifier to guess blindly between accessories and core devices. That single gap accounts for nearly half of all catalog misclassifications."
     },
     {
       "type": "content",
@@ -123,6 +135,7 @@
     {
       "type": "content",
       "title": "Single-Modality vs. Multimodal Benchmark",
+      "subtitle": "5-fold seller-grouped accuracy across 42 product categories",
       "bars": [
         {"label": "Image + title (multimodal)", "value": 89.1, "display": "89.1%", "highlight": true},
         {"label": "Title + description (text)", "value": 84.3, "display": "84.3%"},
@@ -135,9 +148,10 @@
     {
       "type": "content",
       "title": "Accuracy by Title Length",
+      "subtitle": "Short titles drive most of the +8.0 pts overall lift",
       "table": [
         ["Title length", "Text only", "Image + text", "Gain"],
-        ["1-3 words", "68%", "86%", "+18 pts"],
+        ["1-3 words", "68%", "86%", "**+18 pts**"],
         ["4-8 words", "83%", "90%", "+7 pts"],
         ["9+ words", "90%", "92%", "+2 pts"]
       ],
@@ -179,7 +193,7 @@
       "title": "Staged Rollout Plan",
       "timeline": [
         {"phase": "Done", "title": "Offline validation", "text": "89.1% accuracy verified on 20k held-out split", "done": true},
-        {"phase": "Weeks 1-2", "title": "10% shadow test", "text": "Log predictions & p95 latency with zero user impact"},
+        {"phase": "Weeks 1-2", "title": "10% shadow test", "text": "Log predictions & p95 latency with zero user impact", "active": true},
         {"phase": "Weeks 3-4", "title": "Soft suggestions", "text": "Show top-1 category suggestion to sellers at upload"},
         {"phase": "Month 2", "title": "Full cutover", "text": "Retire legacy classifier if false-positive guardrails hold"}
       ],
