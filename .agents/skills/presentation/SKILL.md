@@ -1,26 +1,29 @@
 ---
 name: presentation
-description: "Builds a .pptx slide deck with presenter notes from a report, research brief, or technical work, from an outline the user confirms first. Use when asked to create slides, a presentation, a slide deck, or a talk."
+description: "Builds an editable .pptx slide deck with optional presenter or study notes from project files, research, study material, or a topic. Use when asked to create slides, a presentation, a slide deck, or a talk."
 ---
 
 # Presentation
 
-Build `docs/presentations/<name>.pptx` with presenter notes via `scripts/deck.py`, in `auto` (you draft the outline) or `guided` (the user leads it) mode.
+Build `docs/presentations/<name>.pptx` via `scripts/deck.py` in `auto` (you draft the outline) or `guided` (the user leads it) mode.
 
 ## Process
 
-1. **Gather sources.** If sources aren't named, ask which to use. Read them fully and scan `docs/figures/` for saved charts. For notebooks, read `notebooks/py/<NN-name>.py` and run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`. Note key findings, numbers, tables, caveats, figure paths, and useful code snippets.
+1. **Gather sources.** Check which repo files (reports, specs, research briefs, `docs/figures/`, or notebooks via `notebooks/py/<NN-name>.py` + `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) or user-provided notes/topics to use. If unclear, ask before proceeding. Note key concepts, numbers, tables, caveats, figure paths, and useful code snippets.
 
 2. **Setup (one short round).** Ask only for what isn't already stated:
    - **Mode:** `auto` or `guided` (never default silently).
-   - **Audience, goal, setting:** who listens, key takeaway/decision, duration (~1 slide per 1–2 min), technical depth.
-   - **Theme & accent:** suggest a theme suited to the setting (`paper` warm editorial, `swiss` crisp technical, `forest` executive calm, `midnight` full dark keynote, or `ink` boardroom framed), with optional `"accent": "#RRGGBB"`.
-   - **Language & deck name:** match the source language unless told otherwise; ask what to name `docs/presentations/<name>.pptx` (never auto-name; JSON goes in `docs/presentations/json/<name>.json`).
+   - **Audience, goal & tone:** who this is for and what style fits best (e.g., study/teaching, paper walkthrough, technical deep-dive, project update, executive decision, or general talk).
+   - **Size / pacing:** talk duration (~1 slide per 1–2 min) **or** scope/target slide count for study or async decks (e.g., short ~5–8, standard ~10–15, deep ~15–25).
+   - **Notes:** spoken script or study notes (default), or no notes (`"notes": false`).
+   - **Theme & accent:** suggest a light theme (`paper` warm editorial, `swiss` clean minimalist, or `forest` calm structured) with optional `"accent": "#RRGGBB"`.
+   - **Language & deck name:** match the source/request language unless told otherwise; ask what to name `docs/presentations/<name>.pptx` (never auto-name; JSON goes in `docs/presentations/json/<name>.json`).
 
-3. **Outline & confirm (before writing JSON or running `deck.py`).** Read `references/story.md` first.
-   - `auto`: draft the section arc and full numbered outline, varying layouts and including 1–2 pacing/emphasis beats (e.g., `statement`, split `callout`, or `"emphasis": "soft"` / `"accent"`).
-   - `guided`: share a compact brief of available material (e.g., findings and metrics, context and approach, figure paths, code highlights, caveats and next steps), ask for the user's outline, and refine it into sections, titles, layouts, and emphasis beats.
-   - Share the numbered outline (`Slide # · Title · Layout/evidence + emphasis/figure path · Focus`) and wait for explicit confirmation (re-confirm after outline edits).
+3. **Outline & build gate.** Read `references/story.md` first.
+   - `auto`: propose an arc suited to the goal and share the full numbered outline (`Slide # · Title · Layout/evidence + emphasis/figure path · Focus`), varying layouts and pacing beats (`statement`, `callout`, or `"emphasis": "soft"` / `"accent"`). Wait for explicit confirmation before building (re-confirm after outline edits).
+   - `guided` (**strict two-turn flow**):
+     1. **Inventory only — do NOT suggest slides yet:** share a compact brief of available material (core topics/concepts, key numbers, figure paths, code snippets, caveats) and ask how the user wants to structure or select the slides. Stop and wait for their reply.
+     2. **After the user replies:** if they give a high-level direction (e.g., focus areas or loose blocks), map it into a numbered outline (`Slide # · Title · Layout/evidence + figure path · Focus`) for a quick confirmation before building. If they already listed the slides in detail or asked to build right away, go straight to Step 4.
 
 4. **Build.** Create `docs/presentations/json/` if needed and write `<name>.json` following `references/story.md` and `assets/example.json`. Reference existing figures in place (e.g., `docs/figures/<NN-name>_<what>.png`); don't copy them. Run `uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/json/<name>.json` (needs `uv sync --extra docs`) and fix every `WARNING`.
 
