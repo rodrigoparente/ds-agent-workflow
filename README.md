@@ -84,7 +84,7 @@ Approval (`draft` → `approved`) happens once; later spec changes are proposed 
 
 | Skill | Purpose | Deliverable | Dependency Extra |
 |---|---|---|---|
-| `research` | Literature, method, or tool deep-dive brief | `docs/research/<name>.md` | — |
+| `research` | Literature, method, or tool deep-dive brief | `docs/research/<NN-name>.md` | — |
 | `report` | Verified summary report from executed runs (`.docx` on request) | `docs/reports/<NN-name>.md` | `--extra docs` (`.docx` only) |
 | `presentation` | Executive `.pptx` slide deck with presenter notes | `docs/presentations/<name>.pptx` (`json/<name>.json`) | `--extra docs` |
 

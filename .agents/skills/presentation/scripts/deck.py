@@ -2,9 +2,9 @@
 """Build an editorial presentation deck (.pptx) from a JSON specification.
 
 Themes: ``paper`` (default), ``swiss`` (alias ``light``), ``forest``,
-``midnight``, and ``ink`` (alias ``framed``), with configurable ``fonts``
-pairs, optional custom ``accent`` hex override, and per-slide ``emphasis``
-(``soft``, ``accent``, ``dark``, ``light``).
+``midnight``, and ``ink`` (alias ``framed``), with optional custom ``accent``
+hex override and per-slide ``emphasis`` (``soft``, ``accent``, ``dark``,
+``light``).
 
 Usage:
   uv run --no-sync python .agents/skills/presentation/scripts/deck.py \
@@ -44,28 +44,12 @@ LEFT = 0.78
 WIDTH = W - 2 * LEFT
 FOOTER_LINE_Y = 6.90
 BODY_BOTTOM = 6.66
+FOOTNOTE_BOTTOM = FOOTER_LINE_Y - 0.11  # 6.79" (0.11" above footer hairline)
+FOOTNOTE_BODY_GAP = 0.16  # gap between body bottom and footnote top
+FOOTNOTE_MAX_H = 0.62  # up to ~3 lines at 10pt / 4 lines at 9pt
 LEFT_, CENTER, RIGHT_ = PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.RIGHT
 
 CODE_FONT = "Consolas"
-FONT_PAIRS: dict[str, tuple[str, str, bool]] = {
-    "editorial": ("Georgia", "Calibri", True),
-    "classic": ("Georgia", "Arial", True),
-    "modern": ("Arial", "Arial", False),
-    "clean": ("Calibri", "Calibri", False),
-    "humanist": ("Trebuchet MS", "Calibri", False),
-}
-SERIF_HINTS = (
-    "georgia",
-    "serif",
-    "cambria",
-    "garamond",
-    "times",
-    "palatino",
-    "baskerville",
-    "merriweather",
-    "playfair",
-    "lora",
-)
 VALID_THEMES = {"paper", "swiss", "forest", "midnight", "ink", "light", "framed"}
 THEME_ALIASES = {"light": "swiss", "framed": "ink"}
 VALID_EMPHASIS = {"default", "soft", "accent", "dark", "light"}
@@ -113,7 +97,6 @@ class Theme:
     name: str
     heading_font: str
     body_font: str
-    code_font: str
     heading_serif: bool
     cover_style: str
     section_style: str
@@ -173,7 +156,6 @@ THEMES: dict[str, Theme] = {
         name="paper",
         heading_font="Georgia",
         body_font="Calibri",
-        code_font=CODE_FONT,
         heading_serif=True,
         cover_style="editorial_bar",
         section_style="editorial_tint",
@@ -215,7 +197,6 @@ THEMES: dict[str, Theme] = {
         name="swiss",
         heading_font="Arial",
         body_font="Arial",
-        code_font=CODE_FONT,
         heading_serif=False,
         cover_style="swiss_top",
         section_style="swiss_watermark",
@@ -257,7 +238,6 @@ THEMES: dict[str, Theme] = {
         name="forest",
         heading_font="Georgia",
         body_font="Arial",
-        code_font=CODE_FONT,
         heading_serif=True,
         cover_style="split_band",
         section_style="soft_band",
@@ -299,7 +279,6 @@ THEMES: dict[str, Theme] = {
         name="midnight",
         heading_font="Arial",
         body_font="Calibri",
-        code_font=CODE_FONT,
         heading_serif=False,
         cover_style="midnight_minimal",
         section_style="midnight_panel",
@@ -341,7 +320,6 @@ THEMES: dict[str, Theme] = {
         name="ink",
         heading_font="Calibri",
         body_font="Calibri",
-        code_font=CODE_FONT,
         heading_serif=False,
         cover_style="ink_frame",
         section_style="soft_slate",
@@ -404,35 +382,10 @@ def _apply_accent_override(pal: Palette, accent_hex: str, is_dark: bool) -> Pale
     )
 
 
-def _resolve_fonts(theme: Theme, raw_fonts: Any) -> Theme:
-    if raw_fonts is None:
-        return theme
-    if isinstance(raw_fonts, str):
-        if pair := FONT_PAIRS.get(raw_fonts.strip().lower()):
-            heading, body, serif = pair
-            return replace(theme, heading_font=heading, body_font=body, heading_serif=serif)
-        return theme
-    if isinstance(raw_fonts, dict):
-        h_raw = raw_fonts.get("heading")
-        b_raw = raw_fonts.get("body")
-        c_raw = raw_fonts.get("code")
-        heading = h_raw.strip() if isinstance(h_raw, str) and h_raw.strip() else theme.heading_font
-        body = b_raw.strip() if isinstance(b_raw, str) and b_raw.strip() else theme.body_font
-        code_font = c_raw.strip() if isinstance(c_raw, str) and c_raw.strip() else theme.code_font
-        if "heading_serif" in raw_fonts:
-            serif = bool(raw_fonts["heading_serif"])
-        else:
-            serif = any(hint in heading.lower() for hint in SERIF_HINTS)
-        return replace(
-            theme, heading_font=heading, body_font=body, code_font=code_font, heading_serif=serif
-        )
-    return theme
-
-
 def _resolve_theme(spec: dict[str, Any]) -> Theme:
     raw = str(spec.get("theme") or "paper").lower()
     name = THEME_ALIASES.get(raw, raw)
-    theme = _resolve_fonts(THEMES.get(name, THEMES["paper"]), spec.get("fonts"))
+    theme = THEMES.get(name, THEMES["paper"])
     accent = spec.get("accent")
     if isinstance(accent, str) and HEX_RE.match(accent.strip()):
         hx = accent.strip()
@@ -478,7 +431,6 @@ class ParaSpec:
     rich: bool = True
     bold_color: RGBColor | None = None
     code_color: RGBColor | None = None
-    code_font: str = CODE_FONT
     bullet_color: RGBColor | None = None
     indent_in: float = 0.0
 
@@ -616,7 +568,7 @@ def _estimate_paras_h(paras: list[ParaSpec], width_in: float) -> float:
             p.size,
             bold=p.bold,
             serif=p.serif,
-            mono=(p.font == p.code_font),
+            mono=(p.font == CODE_FONT),
             tracking_pt=p.tracking or 0.0,
             rich=p.rich,
         )
@@ -732,7 +684,6 @@ def _tokenize_inline(
     bold_color: RGBColor | None,
     code_color: RGBColor | None,
     rich: bool,
-    code_font: str = CODE_FONT,
 ) -> list[tuple[str, float, RGBColor, bool, str]]:
     if not rich:
         return [(value, size, color, bold, font)]
@@ -743,7 +694,7 @@ def _tokenize_inline(
         if part.startswith("**") and part.endswith("**") and len(part) > 4:
             tokens.append((part[2:-2], size, bold_color or color, True, font))
         elif part.startswith("`") and part.endswith("`") and len(part) > 2:
-            tokens.append((part[1:-1], max(9.0, size - 1.5), code_color or color, False, code_font))
+            tokens.append((part[1:-1], max(9.0, size - 1.5), code_color or color, False, CODE_FONT))
         else:
             tokens.append((part, size, color, bold, font))
     return tokens or [(value, size, color, bold, font)]
@@ -760,14 +711,13 @@ def _add_runs(
     bold_color: RGBColor | None = None,
     code_color: RGBColor | None = None,
     rich: bool = True,
-    code_font: str = CODE_FONT,
 ) -> None:
     for text, r_size, r_color, r_bold, r_font in _tokenize_inline(
-        value, size, color, bold, font, bold_color, code_color, rich, code_font
+        value, size, color, bold, font, bold_color, code_color, rich
     ):
         r = p.add_run()
         r.text = text
-        if r_font == code_font or text != text.strip():
+        if r_font == CODE_FONT or text != text.strip():
             r._r.t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
         r.font.size = Pt(r_size)
         r.font.bold = r_bold
@@ -790,14 +740,13 @@ def fill_text(
     bold_color: RGBColor | None = None,
     code_color: RGBColor | None = None,
     rich: bool = True,
-    code_font: str = CODE_FONT,
 ) -> None:
     tf.word_wrap = True
     p = tf.paragraphs[0]
     p.alignment = align
     if line_spacing is not None:
         p.line_spacing = line_spacing
-    _add_runs(p, value, size, color, bold, font, tracking, bold_color, code_color, rich, code_font)
+    _add_runs(p, value, size, color, bold, font, tracking, bold_color, code_color, rich)
 
 
 def _apply_bullet_xml(p: Any, indent_in: float, bullet_color: RGBColor) -> None:
@@ -842,7 +791,6 @@ def add_paragraphs_box(
             bold_color=spec.bold_color,
             code_color=spec.code_color,
             rich=spec.rich,
-            code_font=spec.code_font,
         )
         if spec.bullet_color is not None and spec.indent_in > 0:
             _apply_bullet_xml(p, spec.indent_in, spec.bullet_color)
@@ -867,7 +815,6 @@ def textbox(
     bold_color: RGBColor | None = None,
     code_color: RGBColor | None = None,
     rich: bool = True,
-    code_font: str = CODE_FONT,
 ) -> Any:
     tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(max(0.08, h)))
     tb.text_frame.vertical_anchor = anchor or MSO_ANCHOR.TOP
@@ -885,7 +832,6 @@ def textbox(
         bold_color=bold_color,
         code_color=code_color,
         rich=rich,
-        code_font=code_font,
     )
     return tb
 
@@ -1025,6 +971,7 @@ def _add_content_header(
     ctx: SlideContext,
     x: float = LEFT,
     w: float = WIDTH,
+    body_bottom: float = BODY_BOTTOM,
 ) -> tuple[Any, float, float]:
     t_sz, _, t_est = _fit_wrapped_size(
         title,
@@ -1092,7 +1039,6 @@ def _add_content_header(
             line_spacing=1.24,
             bold_color=ctx.pal.ink,
             code_color=ctx.pal.accent_dark,
-            code_font=ctx.theme.code_font,
         )
         header_bottom = sub_y + sub_h
     rule_y = header_bottom + 0.14
@@ -1102,7 +1048,65 @@ def _add_content_header(
     if ctx.is_accent:
         box(s, 0, 0, W, 0.06, ctx.pal.accent)
     body_top = rule_y + 0.24
-    return s, body_top, BODY_BOTTOM - body_top
+    return s, body_top, body_bottom - body_top
+
+
+def _normalize_footnotes(raw: Any) -> list[str]:
+    if not raw:
+        return []
+    if isinstance(raw, str):
+        return [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if isinstance(raw, list):
+        return [str(item).strip() for item in raw if item is not None and str(item).strip()]
+    text = str(raw).strip()
+    return [text] if text else []
+
+
+def _fit_footnote_paras(
+    raw: Any, w: float, ctx: SlideContext
+) -> tuple[list[ParaSpec], float, bool]:
+    items = _normalize_footnotes(raw)
+    if not items:
+        return [], 0.0, True
+    last_paras: list[ParaSpec] = []
+    last_h = 0.0
+    for sz in (10.0, 9.5, 9.0):
+        paras = [
+            ParaSpec(
+                text=item,
+                size=sz,
+                color=ctx.pal.muted,
+                font=ctx.theme.body_font,
+                line_spacing=1.22,
+                space_after=2.5,
+                bold_color=ctx.pal.ink,
+                code_color=ctx.pal.accent_dark,
+                rich=True,
+            )
+            for item in items
+        ]
+        est_h = _estimate_paras_h(paras, w)
+        last_paras, last_h = paras, est_h
+        if est_h <= FOOTNOTE_MAX_H:
+            return paras, est_h, True
+    return last_paras, last_h, False
+
+
+def _footnote_layout(
+    raw: Any, w: float, ctx: SlideContext
+) -> tuple[list[ParaSpec], float, float, float, bool]:
+    paras, est_h, ok = _fit_footnote_paras(raw, w, ctx)
+    if not paras:
+        return [], 0.0, 0.0, BODY_BOTTOM, True
+    box_h = min(FOOTNOTE_MAX_H, est_h) + 0.03
+    fn_y = FOOTNOTE_BOTTOM - box_h
+    body_bottom = min(BODY_BOTTOM, fn_y - FOOTNOTE_BODY_GAP)
+    return paras, fn_y, box_h, body_bottom, ok
+
+
+def _add_footnote(s: Any, paras: list[ParaSpec], x: float, y: float, w: float, h: float) -> None:
+    if paras:
+        add_paragraphs_box(s, x, y, w, h, paras, anchor=MSO_ANCHOR.BOTTOM)
 
 
 def _add_footer(
@@ -1216,7 +1220,6 @@ def _render_cover_core(
             line_spacing=1.32,
             bold_color=ctx.pal.ink,
             code_color=ctx.pal.accent_dark,
-            code_font=ctx.theme.code_font,
         )
     if meta_w > 0:
         hairline(s, tx, meta_y - 0.18, meta_w, 0.012, ctx.pal.border)
@@ -1739,7 +1742,6 @@ def _fit_bullet_list_paras(
                 space_after=sp,
                 bold_color=ctx.pal.ink,
                 code_color=ctx.pal.accent_dark,
-                code_font=ctx.theme.code_font,
                 bullet_color=ctx.pal.accent,
                 indent_in=indent,
             )
@@ -1795,7 +1797,6 @@ def _fit_indexed_rows(
                             line_spacing=1.30,
                             bold_color=ctx.pal.ink,
                             code_color=ctx.pal.accent_dark,
-                            code_font=ctx.theme.code_font,
                         )
                     ],
                     text_w,
@@ -1855,7 +1856,6 @@ def _render_indexed_rows(
                     line_spacing=1.30,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
-                    code_font=ctx.theme.code_font,
                 )
             ],
         )
@@ -1905,7 +1905,9 @@ def _render_split_takeaways(
         sub_y = 1.68 + title_h + 0.44
         sub_sz, _, sub_h = _fit_wrapped_size(sub, lw, 1.80, 14.5, 11.5, line_spacing=1.32)
         textbox(s, LEFT, sub_y, lw, sub_h + 0.05, sub, size=sub_sz, color=ctx.pal.muted)
-    hairline(s, LEFT + 3.82, 1.05, 0.012, 5.45, ctx.pal.border)
+    fn_paras, fn_y, fn_h, body_bottom, _ = _footnote_layout(d.get("footnote"), WIDTH, ctx)
+    div_h = min(5.45, max(1.0, body_bottom - 1.05))
+    hairline(s, LEFT + 3.82, 1.05, 0.012, div_h, ctx.pal.border)
     if ctx.is_accent:
         box(s, 0, 0, W, 0.06, ctx.pal.accent)
     _render_indexed_rows(
@@ -1914,10 +1916,11 @@ def _render_split_takeaways(
         LEFT + 4.20,
         1.05,
         WIDTH - 4.20,
-        BODY_BOTTOM - 1.05,
+        body_bottom - 1.05,
         ctx,
         max_sz=16.5,
     )
+    _add_footnote(s, fn_paras, LEFT, fn_y, WIDTH, fn_h)
     _add_footer(s, slide_num, d.get("source", ""), deck_title, ctx)
     return s
 
@@ -1947,7 +1950,6 @@ def _fit_statement_paras(
                 tracking=-0.3,
                 bold_color=ctx.pal.accent,
                 code_color=ctx.pal.accent_dark,
-                code_font=ctx.theme.code_font,
                 space_after=16.0 if (subtext or attr) else 0.0,
             )
         ]
@@ -1961,7 +1963,6 @@ def _fit_statement_paras(
                     line_spacing=1.35,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
-                    code_font=ctx.theme.code_font,
                     space_after=14.0 if attr else 0.0,
                 )
             )
@@ -2002,8 +2003,17 @@ def _render_callout_slide(
     left_bg = ctx.pal.surface if ctx.is_dark else ctx.pal.tint
     left_pal = replace(ctx.pal, bg=left_bg)
 
+    fn_paras, fn_y, fn_h, body_bottom, _ = _footnote_layout(d.get("footnote"), right_w, ctx)
+
     s, body_top, body_h = _add_content_header(
-        prs, d.get("title", ""), d.get("subtitle", ""), "", ctx, x=right_x, w=right_w
+        prs,
+        d.get("title", ""),
+        d.get("subtitle", ""),
+        "",
+        ctx,
+        x=right_x,
+        w=right_w,
+        body_bottom=body_bottom,
     )
     panel = box(s, 0, 0, left_w, H, left_pal.bg)
     panel._element.getparent().remove(panel._element)
@@ -2058,7 +2068,6 @@ def _render_callout_slide(
                     line_spacing=1.32,
                     bold_color=left_pal.ink,
                     code_color=left_pal.accent,
-                    code_font=ctx.theme.code_font,
                 )
             )
         return ps
@@ -2068,6 +2077,7 @@ def _render_callout_slide(
 
     if items := item.get("bullets", []):
         _render_callout_bullets(s, items, right_x, body_top, right_w, body_h, ctx)
+    _add_footnote(s, fn_paras, right_x, fn_y, right_w, fn_h)
     _add_footer(s, slide_num, d.get("source", ""), deck_title, ctx, x=right_x, w=right_w)
     return s
 
@@ -2094,7 +2104,6 @@ def _fit_callout_bullets_layout(
                             line_spacing=1.30,
                             bold_color=ctx.pal.ink,
                             code_color=ctx.pal.accent_dark,
-                            code_font=ctx.theme.code_font,
                         )
                     ],
                     text_w,
@@ -2132,7 +2141,6 @@ def _render_callout_bullets(
                     line_spacing=1.30,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
-                    code_font=ctx.theme.code_font,
                 )
             ],
         )
@@ -2180,7 +2188,6 @@ def _build_stat_paras(
                     line_spacing=1.28,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
-                    code_font=ctx.theme.code_font,
                     space_after=12.0 if delta else 0.0,
                 )
             )
@@ -2495,7 +2502,6 @@ def _fit_title_and_text_paras(
                     line_spacing=1.30,
                     bold_color=ctx.pal.ink,
                     code_color=ctx.pal.accent_dark,
-                    code_font=ctx.theme.code_font,
                 )
             )
         return ps
@@ -2778,7 +2784,6 @@ def _style_table_cell(
         font=ctx.theme.body_font,
         bold_color=ctx.pal.ink,
         code_color=ctx.pal.accent_dark,
-        code_font=ctx.theme.code_font,
     )
 
 
@@ -2877,7 +2882,6 @@ def _code_cell(
     align: Any,
     left_border: tuple[RGBColor, float] | None = None,
     right_border: tuple[RGBColor, float] | None = None,
-    code_font: str = CODE_FONT,
 ) -> None:
     _set_cell_borders(cell, left=left_border, right=right_border)
     cell.fill.solid()
@@ -2886,7 +2890,7 @@ def _code_cell(
     cell.margin_left = cell.margin_right = Inches(0.08)
     cell.margin_top = cell.margin_bottom = Pt(1.5)
     fill_text(
-        cell.text_frame, value, size, color, bold=bold, align=align, font=code_font, rich=False
+        cell.text_frame, value, size, color, bold=bold, align=align, font=CODE_FONT, rich=False
     )
 
 
@@ -2925,7 +2929,6 @@ def _render_code_header(
     w: float,
     tone: str,
     accent: RGBColor,
-    code_font: str = CODE_FONT,
 ) -> float:
     title = block.get("title", "")
     if not title and tone not in {"bug", "fix"}:
@@ -2945,7 +2948,7 @@ def _render_code_header(
             size=t_sz,
             color=CODE_FG,
             bold=True,
-            font=code_font,
+            font=CODE_FONT,
             anchor=MSO_ANCHOR.MIDDLE,
             rich=False,
         )
@@ -2990,9 +2993,8 @@ def _code_block(
     tone = block.get("tone", "info")
     accent, hi_bg, hi_num = CODE_TONES.get(tone, CODE_TONES["info"])
     code_bg = CODE_DARK_BG if ctx.is_dark else CODE_LIGHT_BG
-    c_font = ctx.theme.code_font
     rounded_box(s, x, y, w, h, code_bg, border=CODE_BORDER, border_pt=0.75, radius=0.06)
-    hdr_h = _render_code_header(s, block, x, y, w, tone, accent, code_font=c_font)
+    hdr_h = _render_code_header(s, block, x, y, w, tone, accent)
 
     tx, ty, tw = x + 0.12, y + hdr_h + 0.10, w - 0.24
     num_w = 0.48
@@ -3016,9 +3018,8 @@ def _code_block(
             RIGHT_,
             left_border=(accent, 2.5) if is_hi else None,
             right_border=(CODE_BORDER, 0.75),
-            code_font=c_font,
         )
-        _code_cell(t.cell(i, 1), line or " ", font_sz, code_fg, bg, is_hi, LEFT_, code_font=c_font)
+        _code_cell(t.cell(i, 1), line or " ", font_sz, code_fg, bg, is_hi, LEFT_)
 
 
 def code(
@@ -3108,12 +3109,14 @@ def _add_agenda_slide(
     deck_title: str,
     ctx: SlideContext,
 ) -> Any:
+    fn_paras, fn_y, fn_h, body_bottom, _ = _footnote_layout(d.get("footnote"), WIDTH, ctx)
     s, body_top, body_h = _add_content_header(
         prs,
         d.get("title", TITLES["agenda"]),
         d.get("subtitle", ""),
         d.get("kicker", "OVERVIEW"),
         ctx,
+        body_bottom=body_bottom,
     )
     if sections:
         n = len(sections)
@@ -3188,7 +3191,6 @@ def _add_agenda_slide(
                             color=ctx.pal.muted,
                             font=ctx.theme.body_font,
                             line_spacing=1.24,
-                            code_font=ctx.theme.code_font,
                         )
                     )
                 add_paragraphs_box(
@@ -3196,6 +3198,7 @@ def _add_agenda_slide(
                 )
             if i < n - 1:
                 hairline(s, LEFT, ry + step, WIDTH, 0.010, ctx.pal.border)
+    _add_footnote(s, fn_paras, LEFT, fn_y, WIDTH, fn_h)
     _add_footer(s, slide_num, d.get("source", ""), deck_title, ctx)
     return s
 
@@ -3219,8 +3222,12 @@ def _add_content_slide(
     if "callout" in d:
         return _render_callout_slide(prs, d, slide_num, kicker, deck_title, ctx)
     title = d.get("title", TITLES.get(d.get("type", ""), ""))
-    s, body_top, body_h = _add_content_header(prs, title, d.get("subtitle", ""), kicker, ctx)
+    fn_paras, fn_y, fn_h, body_bottom, _ = _footnote_layout(d.get("footnote"), WIDTH, ctx)
+    s, body_top, body_h = _add_content_header(
+        prs, title, d.get("subtitle", ""), kicker, ctx, body_bottom=body_bottom
+    )
     evidence(s, d, base, body_top, body_h, ctx)
+    _add_footnote(s, fn_paras, LEFT, fn_y, WIDTH, fn_h)
     _add_footer(s, slide_num, d.get("source", ""), deck_title, ctx)
     return s
 
@@ -3365,7 +3372,7 @@ def _check_column_overflow(name: str, d: dict[str, Any], ctx: SlideContext, body
 
 
 def _check_evidence_overflow(
-    name: str, d: dict[str, Any], ctx: SlideContext, body_h: float
+    name: str, d: dict[str, Any], ctx: SlideContext, body_h: float, fn_delta: float = 0.0
 ) -> None:
     if "statement" in d:
         _, _, ok = _fit_statement_paras(d["statement"], WIDTH - 0.90, body_h, ctx)
@@ -3373,7 +3380,9 @@ def _check_evidence_overflow(
             print(f"WARNING {name}: statement text overflows available height")
     if "bullets" in d and "image" not in d and "code" not in d:
         max_w = (WIDTH - 4.20) if d.get("type") in {"tldr", "conclusion"} else (WIDTH - 0.80)
-        avail = (BODY_BOTTOM - 1.05) if d.get("type") in {"tldr", "conclusion"} else body_h
+        avail = (
+            (BODY_BOTTOM - 1.05 - fn_delta) if d.get("type") in {"tldr", "conclusion"} else body_h
+        )
         _, _, _, ok = _fit_indexed_rows(d["bullets"], max_w, avail, ctx)
         if not ok:
             print(f"WARNING {name}: bullets overflow available height")
@@ -3386,7 +3395,9 @@ def _check_evidence_overflow(
     _check_column_overflow(name, d, ctx, body_h)
 
 
-def _check_evidence_details(name: str, d: dict[str, Any], ctx: SlideContext, body_h: float) -> None:
+def _check_evidence_details(
+    name: str, d: dict[str, Any], ctx: SlideContext, body_h: float, fn_delta: float = 0.0
+) -> None:
     if "statement" in d:
         txt, _, _ = _statement_parts(d["statement"])
         if not str(txt).strip():
@@ -3404,11 +3415,16 @@ def _check_evidence_details(name: str, d: dict[str, Any], ctx: SlideContext, bod
         if max((len(r) for r in tbl), default=0) > 6:
             print(f"WARNING {name}: table has more than 6 columns")
     _check_tones(name, d)
-    _check_evidence_overflow(name, d, ctx, body_h)
+    _check_evidence_overflow(name, d, ctx, body_h, fn_delta)
 
 
 def _check_layout_limits(
-    name: str, d: dict[str, Any], base: Path | None, ctx: SlideContext, body_h: float
+    name: str,
+    d: dict[str, Any],
+    base: Path | None,
+    ctx: SlideContext,
+    body_h: float,
+    fn_delta: float = 0.0,
 ) -> None:
     if d.get("type") == "section" and SECTION_NUM_RE.match(d.get("title", "").strip()):
         print(
@@ -3424,9 +3440,29 @@ def _check_layout_limits(
         print(f"WARNING {name}: images expects 2 figures (use image for 1)")
     if "code" in d:
         _check_code(name, d)
-    _check_evidence_details(name, d, ctx, body_h)
+    _check_evidence_details(name, d, ctx, body_h, fn_delta)
     if base is not None:
         _check_image_paths(name, d, base)
+
+
+def _check_footnote(name: str, d: dict[str, Any], ctx: SlideContext) -> float:
+    raw = d.get("footnote")
+    if raw is None:
+        return 0.0
+    is_str_list = isinstance(raw, list) and all(isinstance(it, str) for it in raw)
+    if not isinstance(raw, str) and not is_str_list:
+        print(f"WARNING {name}: footnote should be a string or list of strings")
+    if not _normalize_footnotes(raw):
+        return 0.0
+    slide_type = d.get("type", "content")
+    if slide_type in {"section", "thanks"}:
+        print(f"WARNING {name}: footnote is not rendered on {slide_type} slides")
+        return 0.0
+    fn_w = (W - 5.95 - LEFT) if "callout" in d else WIDTH
+    _, _, _, body_bottom, ok = _footnote_layout(raw, fn_w, ctx)
+    if not ok:
+        print(f"WARNING {name}: footnote overflows available height (keep to 1-3 short lines)")
+    return BODY_BOTTOM - body_bottom
 
 
 def _check_slide_meta(name: str, d: dict[str, Any], theme: Theme) -> None:
@@ -3456,30 +3492,11 @@ def _check_slide_meta(name: str, d: dict[str, Any], theme: Theme) -> None:
         print(f"WARNING {name}: more than 5 bullets")
 
 
-def _check_fonts(raw_fonts: Any) -> None:
-    if raw_fonts is None:
-        return
-    if isinstance(raw_fonts, str):
-        if raw_fonts.strip().lower() not in FONT_PAIRS:
-            print(f"WARNING deck: unknown font pair {raw_fonts!r}")
-        return
-    if not isinstance(raw_fonts, dict):
-        print("WARNING deck: fonts must be a preset name or a {heading, body, code} mapping")
-        return
-    unknown = set(raw_fonts) - {"heading", "body", "code", "heading_serif"}
-    if unknown:
-        print(f"WARNING deck: unknown fonts keys {sorted(unknown)}")
-    for k in ("heading", "body", "code"):
-        if k in raw_fonts and (not isinstance(raw_fonts[k], str) or not raw_fonts[k].strip()):
-            print(f"WARNING deck: fonts.{k} must be a non-empty font name")
-
-
 def check(spec: dict[str, Any], base: Path | None = None) -> None:
     """Warn when a slide drifts from the rules: theme, pacing, layout limits, overflow, notes."""
     raw_theme = spec.get("theme")
     if raw_theme and str(raw_theme).lower() not in VALID_THEMES:
         print(f"WARNING deck: unknown theme {raw_theme!r}")
-    _check_fonts(spec.get("fonts"))
     if (acc := spec.get("accent")) and (not isinstance(acc, str) or not HEX_RE.match(acc.strip())):
         print(f"WARNING deck: invalid accent hex {acc!r}")
     if not spec.get("notes"):
@@ -3504,8 +3521,9 @@ def check(spec: dict[str, Any], base: Path | None = None) -> None:
         elif len(kinds) > 1 and kinds not in ALLOWED_COMBOS:
             print(f"WARNING {name}: more than one kind of evidence {sorted(kinds)}")
         ctx = _slide_ctx(theme, str(d.get("emphasis", "default")))
-        body_h = 4.65 if d.get("subtitle") else 5.05
-        _check_layout_limits(name, d, base, ctx, body_h)
+        fn_delta = _check_footnote(name, d, ctx)
+        body_h = max(1.0, (4.65 if d.get("subtitle") else 5.05) - fn_delta)
+        _check_layout_limits(name, d, base, ctx, body_h, fn_delta)
 
 
 # --- Deck builder ---

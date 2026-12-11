@@ -10,7 +10,7 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
 | Draft a new spec, or a rewrite the user asks for (`specs/<NN-name>.md`) | `spec` |
 | Implement or fix code against an approved spec (`notebooks/`, `src/`, `tests/`) | `code` |
 | Summarize observed run outputs (`docs/reports/<NN-name>.md`) | `report` |
-| Research an external concept, paper, or tool (`docs/research/<name>.md`) | `research` |
+| Research an external concept, paper, or tool (`docs/research/<NN-name>.md`) | `research` |
 | Build a slide deck (`docs/presentations/<name>.pptx`) | `presentation` |
 
 ### Core Rules
@@ -38,7 +38,7 @@ data/           local datasets, run logs, outputs, git-ignored
 docs/           figures/ (plus optional reports/, presentations/, research/)
 ```
 
-- Use sequential two-digit prefixes (e.g., `01-sales-eda`, `02-baseline`) for `specs/`, `notebooks/`, `docs/reports/`, and `docs/figures/`; descriptive names for `src/`, `docs/research/`, and `docs/presentations/`.
+- Use sequential two-digit prefixes (e.g., `01-sales-eda`, `02-baseline`) for `specs/`, `notebooks/`, `docs/reports/`, `docs/figures/`, and `docs/research/`; descriptive names for `src/` and `docs/presentations/`.
 - Propose any layout exception in `specs/<NN-name>.md` for approval rather than improvising.
 
 ## Execution Boundaries

@@ -1,11 +1,11 @@
 ---
 name: research
-description: "Researches an external concept, method, paper, library, tool, or domain topic and writes a cited brief to docs/research/<name>.md, in quick (web) or deep (web plus papers) mode. Use when asked to learn about, compare, or investigate something outside this repository rather than explore the repo or change project code."
+description: "Researches an external concept, method, paper, library, tool, or domain topic and writes a cited brief to docs/research/<NN-name>.md, in quick (web) or deep (web plus papers) mode. Use when asked to learn about, compare, or investigate something outside this repository rather than explore the repo or change project code."
 ---
 
 # Research
 
-Write a cited brief in `docs/research/<name>.md` (in the user's language unless told otherwise) in `quick` (web) or `deep` (web plus academic papers) mode.
+Write a cited brief in `docs/research/<NN-name>.md` (in the user's language unless told otherwise) in `quick` (web) or `deep` (web plus academic papers) mode.
 
 ## Process
 
@@ -14,9 +14,9 @@ Write a cited brief in `docs/research/<name>.md` (in the user's language unless 
    - **Focus & level:** specific angles, constraints, background.
    - **Mode:** `quick` or `deep` (never default silently).
 
-   After the user replies:
-   - `quick`: name the target `docs/research/<name>.md` in one line and proceed.
-   - `deep`: share a 3–4 line plan (key questions and proposed filename, inviting a rename) and wait for confirmation before searching.
+   After the user replies, check existing `docs/research/` files to pick the next free `NN` prefix (e.g., `01-`, `02-`):
+   - `quick`: name the target `docs/research/<NN-name>.md` in one line and proceed.
+   - `deep`: share a 3–4 line plan (key questions and proposed `docs/research/<NN-name>.md` filename, inviting a rename) and wait for confirmation before searching.
 
 2. **Research from primary sources.** Open and read primary sources (e.g., official docs, original posts, papers) rather than citing search snippets or memory. Cross-check key claims with parallel searches and number sources `[1]`, `[2]` as you go.
    - `quick`: ~4–6 strong web sources from 2–3 parallel searches.
@@ -26,7 +26,7 @@ Write a cited brief in `docs/research/<name>.md` (in the user's language unless 
 
      Read full texts where available (for arXiv try `https://arxiv.org/html/<id>`, falling back to `/abs/<id>` and marking `(abstract only)` if only the abstract was read). Aim for ~15–25 cross-checked sources as warranted.
 
-3. **Write `docs/research/<name>.md`.** Create `docs/research/` if needed. Read `references/storyline.md` and follow its structure, citation rules, and length targets.
+3. **Write `docs/research/<NN-name>.md`.** Create `docs/research/` if needed. Read `references/storyline.md` and follow its structure, citation rules, and length targets.
 
 ## Handoff
 
