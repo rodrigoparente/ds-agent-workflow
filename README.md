@@ -78,7 +78,7 @@ Skills live in `.agents/skills/` (linked at `.claude/skills`); full agent rules 
 | **3. Code** | `code` | Simple, auditable `notebooks/py/<NN-name>.py` ↔ `.ipynb`, `src/`, `tests/`, plus a handoff that walks every spec check | Agent |
 | **4. Run** | *User executes* | Full runs in `notebooks/`, `src/`, `models/`, `data/` | **User** |
 
-Approval (`draft` → `approved`) happens once; later spec changes are proposed in chat and applied only with your yes. Closeout (`Status: done`, moving the spec to `Work So Far` in `specs/context.md`, and refreshing `Roadmap` if findings changed it) happens once you confirm the spec is finished (in chat, via `report`, or before starting the next spec).
+Approval (`draft` → `approved`) happens once; later spec changes are proposed in chat and applied only with your yes. Closeout (`Status: done`, adding the spec to `Work So Far` and removing it from `Roadmap` in `specs/context.md`) happens once you confirm the spec is finished (in chat, via `report`, or before starting the next spec).
 
 ### Optional Add-On Skills
 
@@ -92,6 +92,6 @@ Approval (`draft` → `approved`) happens once; later spec changes are proposed 
 
 ## Lifecycle Hooks & Permissions
 
-- **`pre_tool.py` (`PreToolUse` in Antigravity and Claude Code):** Blocks direct read/edit/write access to `.env*` (except `.env.example`/`.env.template`), `~/.ssh/**`, and raw `notebooks/**/*.ipynb`.
+- **`pre_tool.py` (`PreToolUse` in Antigravity and Claude Code):** Blocks direct read/edit/write access to `.env*` (except `.env.example`/`.env.template`), `~/.ssh/**`, and raw `notebooks/**/*.ipynb` (and prompts for outside-workspace paths in Antigravity).
 - **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` and `ruff check --fix` + `ruff format` on all other `.py` edits, surfacing failures immediately in both Claude Code and Antigravity (skips quietly if tools aren't installed yet).
 - **`session_start.py` (`SessionStart`, read-only):** Warns if workspace tooling (`ruff`, `jupytext`, `pytest`, `nbstripout`) or the `nbstripout` Git filter is missing, and lists any open specs (`draft` / `approved`) in `specs/`.

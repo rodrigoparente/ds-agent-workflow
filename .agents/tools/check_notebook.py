@@ -12,7 +12,6 @@ from __future__ import annotations
 import ast
 import importlib.metadata
 import io
-import json
 import os
 import re
 import sys
@@ -58,11 +57,6 @@ REL_PATH_PREFIXES = (
 )
 LIVE_PIP_RE = re.compile(r"^\s*#\s*[%!]pip install\b")
 COMMENTED_PIP_RE = re.compile(r"^\s*#\s*#\s*[%!]pip install\b")
-
-
-def run(*cmd, env: dict[str, str] | None = None):
-    """Run a tool through .venv/bin, venv/bin, VIRTUAL_ENV, or PATH."""
-    return run_project_tool(ROOT, *cmd, env=env)
 
 
 def _jupytext_env() -> dict[str, str] | None:
@@ -115,20 +109,6 @@ def norm(name: str) -> str:
 
 @lru_cache(maxsize=1)
 def _dist_map() -> dict[str, list[str]]:
-    if Path(sys.prefix).resolve() == (ROOT / ".venv").resolve():
-        return importlib.metadata.packages_distributions()
-    code = (
-        "import importlib.metadata, json; "
-        "print(json.dumps(importlib.metadata.packages_distributions()))"
-    )
-    res = run("python", "-c", code)
-    if res is not None and res.returncode == 0 and res.stdout.strip():
-        try:
-            data = json.loads(res.stdout)
-        except json.JSONDecodeError:
-            return importlib.metadata.packages_distributions()
-        if isinstance(data, dict):
-            return data
     return importlib.metadata.packages_distributions()
 
 
@@ -256,22 +236,21 @@ def _is_ignored_path_node(node: ast.AST, parent: ast.AST | None) -> bool:
 def _rel_path_msg(node: ast.AST, parent: ast.AST | None) -> str | None:
     if _is_ignored_path_node(node, parent):
         return None
+    bad: str | None = None
     if (
         _call_name(node) in {"Path", "mkdir", "makedirs"}
         and node.args
-        and (bad := _str_prefix(node.args[0])) in BARE_DIRS
+        and (arg := _str_prefix(node.args[0])) in BARE_DIRS
     ):
-        return (
-            f"Relative path '{bad}' (line {node.lineno}) breaks when Jupyter runs from "
-            "notebooks/. Use DATA, MODELS, or FIGURES (anchored to ROOT)."
-        )
-    if (p := _str_prefix(node)) and p.startswith(REL_PATH_PREFIXES):
-        suffix = "..." if isinstance(node, ast.JoinedStr) else ""
-        return (
-            f"Relative path '{p}{suffix}' (line {node.lineno}) breaks when Jupyter runs from "
-            "notebooks/. Use DATA / ..., MODELS / ..., or FIGURES / ... (anchored to ROOT)."
-        )
-    return None
+        bad = arg
+    elif (p := _str_prefix(node)) and p.startswith(REL_PATH_PREFIXES):
+        bad = f"{p}..." if isinstance(node, ast.JoinedStr) else p
+    if not bad:
+        return None
+    return (
+        f"Relative path '{bad}' (line {node.lineno}) breaks when Jupyter runs from "
+        "notebooks/. Use DATA, MODELS, or FIGURES (anchored to ROOT)."
+    )
 
 
 def relative_path_problems(tree) -> list[str]:
@@ -312,7 +291,7 @@ def _sync_ipynb(nb_path: Path) -> list[str]:
     except ValueError:
         expected_ipynb = ROOT / "notebooks" / f"{nb_path.stem}.ipynb"
     expected_ipynb.parent.mkdir(parents=True, exist_ok=True)
-    sync_res = run("jupytext", "--sync", str(nb_path), env=_jupytext_env())
+    sync_res = run_project_tool(ROOT, "jupytext", "--sync", str(nb_path), env=_jupytext_env())
     if sync_res is None:
         return ["jupytext is not installed or not found (run `uv sync`)."]
     if sync_res.returncode != 0:

@@ -31,7 +31,7 @@ Act as a discovery partner for DS, MLE, and DE work. Clarify the *why* and real 
 
 ## Handoff
 
-Write no numbered spec, no separate plan file, and no code, and never suggest jumping straight to code. Update or create `specs/context.md` (per `AGENTS.md` and `.agents/skills/spec/assets/context-template.md`) only after the user confirms, preserving existing facts.
+Write no numbered spec, no separate plan file, and no code, and never suggest jumping straight to code. Write `specs/context.md` (from `.agents/skills/spec/assets/context-template.md`, preserving existing facts) only after the user confirms.
 
 - **Multi-spec roadmap settled:** Offer to write or update `specs/context.md` (overview, architecture, `Key Decisions`, and `## Roadmap`), name the first unblocked spec to tackle next (via `spec` or focused `brainstorm`), and stop.
-- **Single spec settled:** Ask whether to keep exploring, adjust an option, or move to `spec`—offering to create or update `specs/context.md` only if it is missing or project-wide facts changed—then stop.
+- **Single spec settled:** Ask whether to keep exploring, adjust an option, or move to `spec`. Offer `specs/context.md` only if it is missing or project-wide facts changed. Then stop.

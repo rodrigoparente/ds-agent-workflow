@@ -17,10 +17,6 @@ from common import (  # noqa: E402
 )
 
 SPEC_FILE_RE = re.compile(r"^\d{2}-.+\.md$")
-SPEC_STATUS_RE = re.compile(
-    r"^\s*(?:[-*]\s+)?(?:\*\*)?Status:(?:\*\*)?\s*`?(draft|approved|done)`?(?:\s*(?:·|$))",
-    re.I,
-)
 
 
 def _has_nbstripout_filter(root: Path) -> bool:
@@ -49,6 +45,18 @@ def _toolchain_warnings(root: Path) -> list[str]:
     return warnings
 
 
+def _spec_status(text: str) -> str | None:
+    """Return `draft`, `approved`, or `done` from a spec's header (before `## `), else None."""
+    for raw in text.splitlines():
+        if raw.startswith("## "):
+            break
+        line = raw.strip().lstrip("-* ").replace("*", "").replace("`", "")
+        if line.lower().startswith("status:"):
+            value = line.split(":", 1)[1].split("·", 1)[0].strip().lower()
+            return value if value in ("draft", "approved", "done") else None
+    return None
+
+
 def _open_spec_summaries(root: Path) -> list[str]:
     """Return `stem (status)` labels for draft or approved numbered specs under `specs/`."""
     specs_dir = root / "specs"
@@ -59,17 +67,11 @@ def _open_spec_summaries(root: Path) -> list[str]:
         if not SPEC_FILE_RE.match(path.name):
             continue
         try:
-            text = path.read_text(encoding="utf-8")
+            status = _spec_status(path.read_text(encoding="utf-8"))
         except OSError:
             continue
-        for line in text.splitlines():
-            if line.startswith("## "):
-                break
-            if m := SPEC_STATUS_RE.match(line):
-                status = m.group(1).lower()
-                if status in ("draft", "approved"):
-                    summaries.append(f"{path.stem} ({status})")
-                break
+        if status in ("draft", "approved"):
+            summaries.append(f"{path.stem} ({status})")
     return summaries
 
 

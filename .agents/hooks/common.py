@@ -19,6 +19,7 @@ class HookContext:
     root: Path
     file_path: str = ""
     tool_error: bool = False
+    allowed_roots: tuple[Path, ...] = ()
 
     def abs_path(self) -> Path | None:
         """Return resolved absolute path for `file_path`, or None if unset."""
@@ -40,6 +41,14 @@ class HookContext:
             return abs_p.relative_to(self.root.resolve()).as_posix()
         except ValueError:
             return ""
+
+    def in_allowed_roots(self) -> bool:
+        """Return True if `file_path` resolves inside any allowed root."""
+        abs_p = self.abs_path()
+        if abs_p is None:
+            return False
+        roots = self.allowed_roots or (self.root.resolve(),)
+        return any(abs_p == r or r in abs_p.parents for r in roots)
 
 
 def _detect_root(payload: dict[str, Any]) -> Path:
@@ -79,6 +88,19 @@ def _extract_path(mapping: Any, *keys: str) -> str:
     return ""
 
 
+def _antigravity_allowed_roots(data: dict[str, Any], root: Path) -> tuple[Path, ...]:
+    roots: list[Path] = []
+    ws = data.get("workspacePaths")
+    if isinstance(ws, list):
+        roots.extend(Path(p).resolve() for p in ws if isinstance(p, str) and p)
+    if not roots:
+        roots.append(root.resolve())
+    art = data.get("artifactDirectoryPath")
+    if isinstance(art, str) and art:
+        roots.append(Path(art).resolve())
+    return tuple(roots)
+
+
 def parse_payload() -> HookContext:
     """Parse stdin JSON into a normalized HookContext."""
     raw_text = sys.stdin.read().strip()
@@ -96,6 +118,7 @@ def parse_payload() -> HookContext:
             root=root,
             file_path=_extract_path(args, "Path", "TargetFile", "AbsolutePath"),
             tool_error=bool(data.get("error")),
+            allowed_roots=_antigravity_allowed_roots(data, root),
         )
 
     return HookContext(
@@ -134,7 +157,15 @@ def run_ruff(root: Path, target: str) -> tuple[bool, list[str]]:
 def emit_pre_tool_decision(ctx: HookContext, reason: str = "") -> None:
     """Emit PreToolUse decision (deny/block when `reason` is non-empty) and exit."""
     if ctx.agent == "antigravity":
-        payload = {"decision": "deny", "reason": reason} if reason else {"decision": "allow"}
+        if reason:
+            payload = {"decision": "deny", "reason": reason}
+        elif ctx.in_allowed_roots():
+            payload = {"decision": "allow"}
+        else:
+            payload = {
+                "decision": "ask",
+                "reason": f"Path is outside workspace: {ctx.file_path or '(unknown)'}",
+            }
         print(json.dumps(payload))
         sys.exit(0)
     if reason:

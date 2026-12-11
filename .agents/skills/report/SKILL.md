@@ -10,9 +10,7 @@ Write a short, verified report from observed outputs in `docs/reports/<NN-name>.
 ## Process
 
 1. **Inspect observed outputs.** Read `specs/<NN-name>.md`, list `docs/figures/<NN-name>_*.png` and any `models/` artifacts, and check real outputs:
-   - **Notebooks:** run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`.
-     - If outputs are missing/partial/failed *while charts or models for `<NN-name>` already exist*, the `.ipynb` is likely unsaved—ask the user to save (`Ctrl+S`) in JupyterLab before assuming an unrun notebook or missing package.
-     - If there are no outputs and no artifacts, stop and ask the user to run the notebook first.
+   - **Notebooks:** run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`. If it shows missing or partial outputs: when figures or models for `<NN-name>` already exist, ask the user to save the notebook (`Ctrl+S`) in JupyterLab; otherwise stop and ask them to run it first.
    - **`src/` modules, scripts, or apps:** run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, `data/` logs/metrics, and `docs/figures/`.
 
 2. **Draft `docs/reports/<NN-name>.md`** from `assets/report-template.md` (aim for under ~2 pages):

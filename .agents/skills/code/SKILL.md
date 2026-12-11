@@ -9,21 +9,20 @@ Implement or fix code for `specs/<NN-name>.md` as clean, simple, verifiable code
 
 ## Process
 
-1. **Check the gate and load context.** New work needs an approved spec (if the user just approved a `draft` and asked to implement it, apply the approval per `AGENTS.md` first). Read `specs/context.md` (if present), the spec, target files, and prior outputs (e.g., `nb_summary.py`, `data/` logs).
+1. **Check the gate and load context.** New work needs an approved spec (apply a just-given approval per `AGENTS.md` first). Read `specs/context.md` (if present), the spec, target files, and prior outputs (e.g., `nb_summary.py`, `data/` logs).
 
-2. **Implement simply and in scope.** Write flat, direct code that does what the spec says and nothing more—no speculative abstractions, extra config layers, or unrequested flags. Use classes and targeted error handling at I/O or API boundaries when clearer; never swallow errors with `except Exception: pass`.
+2. **Implement simply and in scope.** Write flat, direct code that does what the spec says and nothing more—no speculative abstractions, extra config layers, or unrequested flags. Handle errors only at I/O or API boundaries; never swallow them (e.g., `except Exception: pass`).
    - **Setup at the top:** config, seeds (when used), and `ROOT`-anchored paths (`DATA`, `MODELS`, `FIGURES`)—no scattered magic numbers or bare relative paths.
    - **Fail fast:** turn the spec's `## Checks` into inline `assert`s or explicit validation.
    - **Figures:** save to `FIGURES / f"{NAME}_<what>.png"` with clear titles and labels (matplotlib: save before `plt.show()`, `dpi=150, bbox_inches="tight"`).
    - **Notebooks** (`notebooks/py/<NN-name>.py`): start from `assets/skeleton.py` and keep the experiment self-contained top to bottom. Extract to `src/` only when reused across 2+ files or productionizing. List third-party pip packages in cell 1 (`# # %pip install -q ...`).
    - **`src/`:** reusable logic in importable modules (e.g., `src/features.py`); runnable scripts and apps (e.g., `src/train.py`, `src/app.py`) stay thin.
-   - **Packages:** `uv add <pkg>` for spec-approved packages only (if blocked, hand off the command; never hand-edit `pyproject.toml`).
 
 3. **Test with high signal, low volume.**
    - **Notebooks:** inline `assert`s plus `check_notebook.py` (no unit tests for notebook experiments).
    - **`src/`:** focused tests in `tests/test_<name>.py` for the checks that name them, plus a regression test for non-trivial bug fixes. Use tiny hand-checked fixtures with independently worked-out expected values.
 
-4. **Follow the spec; don't edit it.** If the spec can't be followed as written, stop and propose the exact edit per `AGENTS.md` instead of coding around it. Edit the spec only to apply an approval or a change the user explicitly confirmed.
+4. **Follow the spec; don't edit it.** If it can't be followed as written, stop and propose the exact edit per `AGENTS.md` instead of coding around it.
 
 5. **Review the diff.** Compare your diff against the spec and common DS/DE/MLE traps (e.g., leakage, join fan-out, row-grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew). For multi-file or high-stakes changes, optionally run one read-only subagent reading only the spec and the diff.
 

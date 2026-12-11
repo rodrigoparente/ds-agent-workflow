@@ -11,12 +11,12 @@ Build `docs/presentations/<name>.pptx` via `scripts/deck.py` in `auto` (you draf
 
 1. **Gather sources.** Check which repo files (reports, specs, research briefs, `docs/figures/`, or notebooks via `notebooks/py/<NN-name>.py` + `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) or user-provided notes/topics to use. If unclear, ask before proceeding. Note key concepts, numbers, tables, caveats, figure paths, and useful code snippets.
 
-2. **Setup (one short round).** Ask only for what isn't already stated:
+2. **Setup (one short round).** Ask only for what isn't already stated (options and defaults are in `references/story.md`):
    - **Mode:** `auto` or `guided` (never default silently).
    - **Audience, goal & tone:** who this is for and what style fits best (e.g., study/teaching, paper walkthrough, technical deep-dive, project update, executive decision, or general talk).
-   - **Size / pacing:** talk duration (~1 slide per 1–2 min) **or** scope/target slide count for study or async decks (e.g., short ~5–8, standard ~10–15, deep ~15–25).
-   - **Notes:** spoken script or study notes (default), or no notes (`"notes": false`).
-   - **Theme & accent:** suggest a light theme (`paper` warm editorial, `swiss` clean minimalist, or `forest` calm structured) with optional `"accent": "#RRGGBB"`.
+   - **Size:** talk duration, or target slide count for study or async decks.
+   - **Notes:** spoken script, study notes (default), or none.
+   - **Theme & accent:** `paper`, `swiss`, or `forest`, with an optional accent color.
    - **Language & deck name:** match the source/request language unless told otherwise; ask what to name `docs/presentations/<name>.pptx` (never auto-name; JSON goes in `docs/presentations/json/<name>.json`).
 
 3. **Outline & build gate.** Read `references/story.md` first.
