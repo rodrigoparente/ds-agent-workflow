@@ -2139,7 +2139,7 @@ def _compare_col_header(
     ctx: SlideContext,
 ) -> float:
     inner_w = cw - 2 * pad
-    cur_y = y + 0.22
+    cur_y = y + 0.08
     if sub := col.get("subtitle", ""):
         textbox(
             s,
@@ -2205,7 +2205,7 @@ def _measure_compare_header_h(
     )
     title_h = max(0.36, t_est)
     sub_off = 0.26 if col.get("subtitle", "") else 0.0
-    return 0.22 + sub_off + title_h + 0.14 + 0.18, t_sz, title_h
+    return 0.08 + sub_off + title_h + 0.14 + 0.18, t_sz, title_h
 
 
 def compare(
@@ -2234,9 +2234,8 @@ def compare(
     panel_h = min(h, max(2.60, max(total_h for _, total_h in col_data)))
     for i, (col, (paras, _)) in enumerate(zip(cols, col_data, strict=True)):
         cx = x + i * (cw + gap)
-        hairline(s, cx, y, cw, 0.018, ctx.pal.border_strong)
         if i > 0:
-            hairline(s, cx - gap / 2, y + 0.10, 0.012, panel_h - 0.20, ctx.pal.border)
+            hairline(s, cx - gap / 2, y + 0.06, 0.012, panel_h - 0.12, ctx.pal.border)
         body_y = _compare_col_header(s, col, cx, y, cw, pad, n, ctx)
         if paras:
             add_paragraphs_box(
@@ -2424,26 +2423,23 @@ def flow(
     if not steps:
         return
     n = len(steps)
-    gap = 0.36 if n <= 4 else 0.26
+    gap, title_sz, body_sz = (0.36, 16.5, 14.0) if n <= 4 else (0.26, 14.5, 12.5)
     sw = (w - gap * (n - 1)) / n
     has_phase = any(st.get("phase") for st in steps)
-    top_y = y + 0.18
-    col_h = h - 0.28
-    num_y = top_y + (0.48 if has_phase else 0.22)
-    body_y = top_y + (0.98 if has_phase else 0.72)
-    body_h = max(0.80, col_h - (1.12 if has_phase else 0.86))
-    title_sz = 16.5 if n <= 4 else 14.5
-    body_sz = 14.0 if n <= 4 else 12.5
+    top_y = y + 0.14
+    num_y = top_y + (0.28 if has_phase else 0.0)
+    div_y = num_y + 0.46
+    body_y = div_y + 0.16
+    body_h = max(0.80, (y + h - 0.10) - body_y)
     pad = 0.04
 
     for i, step in enumerate(steps):
         sx = x + i * (sw + gap)
-        hairline(s, sx, top_y, sw, 0.018, ctx.pal.border_strong)
         if phase := step.get("phase"):
             textbox(
                 s,
                 sx + pad,
-                top_y + 0.16,
+                top_y,
                 sw - 2 * pad,
                 0.24,
                 str(phase).upper(),
@@ -2483,6 +2479,7 @@ def flow(
             font=ctx.theme.heading_font,
             rich=False,
         )
+        hairline(s, sx, div_y, sw, 0.014, ctx.pal.border_strong)
         step_title = step.get("title") or step.get("label", "")
         paras, _ = _fit_title_and_text_paras(
             step_title,
@@ -2496,39 +2493,64 @@ def flow(
         add_paragraphs_box(s, sx + pad, body_y, sw - 2 * pad, body_h, paras)
 
 
+def _grid_geom(n: int, w: float, h: float) -> tuple[int, int, float, float, float, float]:
+    cols = n if n <= 3 else (2 if n == 4 else 3)
+    rows = (n + cols - 1) // cols
+    gx = 0.42 if cols <= 2 else 0.32
+    gy = 0.40
+    cw = (w - gx * (cols - 1)) / cols
+    ch = min(3.75, h - 0.25) if rows == 1 else (h - 0.12 - gy * (rows - 1)) / rows
+    return cols, rows, gx, gy, cw, ch
+
+
 def grid(
     s: Any, cards: list[dict[str, Any]], x: float, y: float, w: float, h: float, ctx: SlideContext
 ) -> None:
     if not cards:
         return
-    cols = len(cards) if len(cards) <= 3 else (2 if len(cards) == 4 else 3)
-    rows = (len(cards) + cols - 1) // cols
-    gx = 0.42 if cols <= 2 else 0.32
-    gy = 0.34
-    cw = (w - gx * (cols - 1)) / cols
-    ch = min(3.75, h - 0.25) if rows == 1 else (h - gy * (rows - 1)) / rows
-    start_y = y + (h - ch) / 2 if rows == 1 else y
+    cols, rows, gx, gy, cw, ch = _grid_geom(len(cards), w, h)
     title_sz = 16.5 if cols <= 2 else 15.0
     body_sz = 14.0 if (rows == 1 or cols <= 2) else 12.5
     pad = 0.04
+    inner_w = cw - 2 * pad
+    text_h = ch - 0.12
     tag_col = ctx.pal.accent_dark
 
-    for i, card in enumerate(cards):
-        r, c = divmod(i, cols)
-        cx, cy = x + c * (cw + gx), start_y + r * (ch + gy)
-        box(s, cx, cy, cw, 0.020, ctx.pal.border_strong)
-        paras, _ = _fit_title_and_text_paras(
+    fitted = [
+        _fit_title_and_text_paras(
             card["title"],
             card.get("text", ""),
-            cw - 2 * pad,
-            ch - 0.24,
+            inner_w,
+            text_h,
             ctx,
             title_sz,
             body_sz,
             tag=card.get("tag", ""),
             tag_color=tag_col,
-        )
-        add_paragraphs_box(s, cx + pad, cy + 0.18, cw - 2 * pad, ch - 0.24, paras)
+        )[0]
+        for card in cards
+    ]
+
+    if rows == 1:
+        max_h = min(text_h, max(_estimate_paras_h(ps, inner_w) for ps in fitted) + 0.12)
+        start_y = y + max(0.0, (h - max_h) / 2)
+        div_y = max(y + 0.10, start_y - 0.08)
+        div_h = min(y + h - div_y - 0.10, max_h + 0.22)
+        box_h = max_h
+    else:
+        start_y = y + 0.06
+        total_h = rows * ch + gy * (rows - 1)
+        div_y, div_h = start_y + 0.04, total_h - 0.08
+        box_h = text_h
+        hairline(s, x, start_y + ch + gy / 2, w, 0.012, ctx.pal.border)
+
+    for c in range(1, cols):
+        hairline(s, x + c * cw + (c - 0.5) * gx, div_y, 0.012, max(0.40, div_h), ctx.pal.border)
+
+    for i, paras in enumerate(fitted):
+        r, c = divmod(i, cols)
+        cx, cy = x + c * (cw + gx), start_y + r * (ch + gy)
+        add_paragraphs_box(s, cx + pad, cy + 0.06, inner_w, box_h, paras)
 
 
 def _plain_text(value: str) -> str:
@@ -2599,9 +2621,8 @@ def _style_table_cell(
     ctx: SlideContext,
 ) -> None:
     bg = ctx.pal.tint if is_header else ctx.pal.bg
-    top_b = (ctx.pal.border, 0.75) if is_header else None
     bot_b = (ctx.pal.border_strong, 1.5) if is_header else (ctx.pal.border, 0.75)
-    _set_cell_borders(c, top=top_b, bottom=bot_b, left=None, right=None)
+    _set_cell_borders(c, top=None, bottom=bot_b, left=None, right=None)
     c.fill.solid()
     c.fill.fore_color.rgb = bg
     c.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -2650,7 +2671,7 @@ def table(
     col_widths = _table_col_widths(rows, n_cols, w)
     sz, hdr_h, body_rhs, _ = _fit_table_layout(rows, col_widths, h)
     total_h = hdr_h + sum(body_rhs)
-    top_y = y + max(0.0, (h - total_h) / 2 - 0.06)
+    top_y = y + max(0.06, (h - total_h) / 2 - 0.04)
 
     t = _add_plain_table(s, n_rows, n_cols, x, top_y, w, total_h)
     for j, cw in enumerate(col_widths):
@@ -3024,8 +3045,7 @@ def evidence(s: Any, d: dict[str, Any], base: Path, y: float, h: float, ctx: Sli
     elif "table" in d and "bullets" in d:
         tbl_h = _table_band_h(d["table"], WIDTH, h * 0.58)
         table(s, d["table"], LEFT, y, WIDTH, tbl_h, ctx)
-        hairline(s, LEFT, y + tbl_h + 0.14, WIDTH, 0.012, ctx.pal.border)
-        by = y + tbl_h + 0.34
+        by = y + tbl_h + 0.24
         bullets_list(
             s,
             d["bullets"],
@@ -3238,17 +3258,13 @@ def _check_grid_and_table_overflow(
 ) -> None:
     if "grid" in d and len(d["grid"]) in {2, 3, 4, 6}:
         cards = d["grid"]
-        cols = len(cards) if len(cards) <= 3 else (2 if len(cards) == 4 else 3)
-        rows = (len(cards) + cols - 1) // cols
-        gx, gy = (0.42 if cols <= 2 else 0.32), 0.34
-        cw = (WIDTH - gx * (cols - 1)) / cols
-        ch = min(3.75, body_h - 0.25) if rows == 1 else (body_h - gy * (rows - 1)) / rows
+        cols, rows, _, _, cw, ch = _grid_geom(len(cards), WIDTH, body_h)
         for idx, card in enumerate(cards, 1):
             _, ok = _fit_title_and_text_paras(
                 card["title"],
                 card.get("text", ""),
                 cw - 0.08,
-                ch - 0.24,
+                ch - 0.12,
                 ctx,
                 16.5 if cols <= 2 else 15.0,
                 14.0 if (rows == 1 or cols <= 2) else 12.5,
@@ -3272,7 +3288,7 @@ def _check_column_overflow(name: str, d: dict[str, Any], ctx: SlideContext, body
         cw = (WIDTH - gap * (n - 1)) / n
         for idx, col in enumerate(cols, 1):
             pad = 0.06
-            avail_h = max(0.50, body_h - 1.15)
+            avail_h = max(0.50, body_h - 1.01)
             _, ok = _fit_bullet_list_paras(
                 col.get("bullets", []),
                 cw - 2 * pad,
@@ -3287,7 +3303,7 @@ def _check_column_overflow(name: str, d: dict[str, Any], ctx: SlideContext, body
         gap = 0.36 if n <= 4 else 0.26
         sw = (WIDTH - gap * (n - 1)) / n
         has_phase = any(st.get("phase") for st in steps)
-        avail_h = max(0.80, body_h - 0.28 - (1.12 if has_phase else 0.86))
+        avail_h = max(0.80, body_h - (1.14 if has_phase else 0.86))
         for idx, st in enumerate(steps, 1):
             pad = 0.04
             _, ok = _fit_title_and_text_paras(
@@ -3328,7 +3344,7 @@ def _check_bullets_overflow(
         )
     elif "table" in d and d["table"]:
         tbl_h = _table_band_h(d["table"], WIDTH, body_h * 0.58)
-        w, h, max_sz, sp = WIDTH - 0.20, max(0.80, body_h - tbl_h - 0.34), 14.5, 9.0
+        w, h, max_sz, sp = WIDTH - 0.20, max(0.80, body_h - tbl_h - 0.24), 14.5, 9.0
     elif d.get("type") in {"summary", "tldr", "conclusion"}:
         w, h, max_sz, sp = WIDTH - 4.20, BODY_BOTTOM - 1.05 - fn_delta, 16.5, 13.0
     else:
