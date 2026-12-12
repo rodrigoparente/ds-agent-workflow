@@ -1721,14 +1721,23 @@ def _render_split_takeaways(
         max_lines=3,
     )
     title_h = max(0.56, t_est)
+    sub = d.get("subtitle")
+    sub_sz, sub_h = (0.0, 0.0)
+    if sub:
+        sub_sz, _, sub_h = _fit_wrapped_size(sub, lw, 1.80, 14.5, 11.5, line_spacing=1.32)
+    fn_paras, fn_y, fn_h, body_bottom, _ = _footnote_layout(d.get("footnote"), WIDTH, ctx)
+    kicker_off = 0.36 if kicker else 0.0
+    left_h = kicker_off + title_h + (0.44 + sub_h + 0.05 if sub else 0.265)
+    left_top = 1.05 + max(0.0, (body_bottom - 1.05 - left_h) / 2)
+    title_y = left_top + kicker_off
     s = new_slide(
-        prs, title, x=LEFT, y=1.68, w=lw, h=title_h, size=t_sz, ctx=ctx, line_spacing=1.10
+        prs, title, x=LEFT, y=title_y, w=lw, h=title_h, size=t_sz, ctx=ctx, line_spacing=1.10
     )
     if kicker:
         textbox(
             s,
             LEFT,
-            1.32,
+            left_top,
             lw,
             0.24,
             kicker.upper(),
@@ -1739,12 +1748,18 @@ def _render_split_takeaways(
             tracking=1.2,
             rich=False,
         )
-    hairline(s, LEFT, 1.68 + title_h + 0.22, 0.56, 0.045, ctx.pal.accent)
-    if sub := d.get("subtitle"):
-        sub_y = 1.68 + title_h + 0.44
-        sub_sz, _, sub_h = _fit_wrapped_size(sub, lw, 1.80, 14.5, 11.5, line_spacing=1.32)
-        textbox(s, LEFT, sub_y, lw, sub_h + 0.05, sub, size=sub_sz, color=ctx.pal.muted)
-    fn_paras, fn_y, fn_h, body_bottom, _ = _footnote_layout(d.get("footnote"), WIDTH, ctx)
+    hairline(s, LEFT, title_y + title_h + 0.22, 0.56, 0.045, ctx.pal.accent)
+    if sub:
+        textbox(
+            s,
+            LEFT,
+            title_y + title_h + 0.44,
+            lw,
+            sub_h + 0.05,
+            sub,
+            size=sub_sz,
+            color=ctx.pal.muted,
+        )
     div_h = min(5.45, max(1.0, body_bottom - 1.05))
     hairline(s, LEFT + 3.82, 1.05, 0.012, div_h, ctx.pal.border)
     if ctx.is_accent:
@@ -2029,11 +2044,9 @@ def _build_stat_paras(
     return paras, est_h
 
 
-def stats(
-    s: Any, items: list[dict[str, Any]], x: float, y: float, w: float, h: float, ctx: SlideContext
-) -> None:
-    if not items:
-        return
+def _fit_stats_items(
+    items: list[dict[str, Any]], w: float, h: float, ctx: SlideContext
+) -> tuple[float, float, float, list[tuple[list[ParaSpec], float]]]:
     n = len(items)
     gap = 0.36
     cw = (w - gap * (n - 1)) / n
@@ -2055,11 +2068,27 @@ def stats(
             lbl_base,
             delta_base,
             inner_w,
-            h - 0.40,
+            max(0.40, h - 0.40),
             ctx,
         )
         for i, item in enumerate(items)
     ]
+    return gap, cw, inner_w, fitted
+
+
+def _stats_band_h(items: list[dict[str, Any]], w: float, max_h: float, ctx: SlideContext) -> float:
+    if not items:
+        return 0.0
+    _, _, _, fitted = _fit_stats_items(items, w, max_h, ctx)
+    return min(max_h, max(est_h for _, est_h in fitted) * 1.04 + 0.44)
+
+
+def stats(
+    s: Any, items: list[dict[str, Any]], x: float, y: float, w: float, h: float, ctx: SlideContext
+) -> None:
+    if not items:
+        return
+    gap, cw, inner_w, fitted = _fit_stats_items(items, w, h, ctx)
     max_h = min(h - 0.20, max(est_h for _, est_h in fitted))
     top_y = y + max(0.0, (h - max_h) / 2)
     div_y = max(y + 0.20, top_y - 0.18)
@@ -2274,17 +2303,18 @@ def compare(
         avail_h = max(0.50, h - hdr_off - 0.14)
         paras, _ = _fit_compare_col_paras(col, inner_w, avail_h, ctx, base_sz, space)
         b_h = _estimate_paras_h(paras, inner_w) if paras else 0.0
-        col_data.append((paras, hdr_off + b_h + 0.34))
+        col_data.append((paras, hdr_off + b_h + 0.20))
 
-    panel_h = min(h, max(2.60, max(total_h for _, total_h in col_data)))
+    panel_h = min(h, max(1.80, max(total_h for _, total_h in col_data)))
+    top_y = y + max(0.0, (h - panel_h) / 2)
     for i, (col, (paras, _)) in enumerate(zip(cols, col_data, strict=True)):
         cx = x + i * (cw + gap)
         if i > 0:
-            hairline(s, cx - gap / 2, y + 0.06, 0.012, panel_h - 0.12, ctx.pal.border)
-        body_y = _compare_col_header(s, col, cx, y, cw, pad, n, ctx)
+            hairline(s, cx - gap / 2, top_y + 0.06, 0.012, panel_h - 0.12, ctx.pal.border)
+        body_y = _compare_col_header(s, col, cx, top_y, cw, pad, n, ctx)
         if paras:
             add_paragraphs_box(
-                s, cx + pad, body_y, inner_w, max(0.40, panel_h - (body_y - y) - 0.14), paras
+                s, cx + pad, body_y, inner_w, max(0.40, panel_h - (body_y - top_y) - 0.10), paras
             )
 
 
@@ -2496,21 +2526,37 @@ def flow(
     gap, title_sz, body_sz = (0.36, 16.5, 14.0) if n <= 4 else (0.26, 14.5, 12.5)
     sw = (w - gap * (n - 1)) / n
     has_phase = any(st.get("phase") for st in steps)
-    top_y = y + 0.14
+    header_h = (0.28 if has_phase else 0.0) + 0.46 + 0.16
+    avail_body_h = max(0.80, h - header_h - 0.24)
+    pad = 0.04
+    inner_w = sw - 2 * pad
+    fitted = [
+        _fit_title_and_text_paras(
+            st.get("title") or st.get("label", ""),
+            st.get("text", ""),
+            inner_w,
+            avail_body_h,
+            ctx,
+            title_sz,
+            body_sz,
+        )[0]
+        for st in steps
+    ]
+    body_h = min(avail_body_h, max(_estimate_paras_h(ps, inner_w) for ps in fitted) + 0.12)
+    total_h = header_h + body_h
+    top_y = y + max(0.0, (h - total_h) / 2)
     num_y = top_y + (0.28 if has_phase else 0.0)
     div_y = num_y + 0.46
     body_y = div_y + 0.16
-    body_h = max(0.80, (y + h - 0.10) - body_y)
-    pad = 0.04
 
-    for i, step in enumerate(steps):
+    for i, (step, paras) in enumerate(zip(steps, fitted, strict=True)):
         sx = x + i * (sw + gap)
         if phase := step.get("phase"):
             textbox(
                 s,
                 sx + pad,
                 top_y,
-                sw - 2 * pad,
+                inner_w,
                 0.24,
                 str(phase).upper(),
                 size=9.5,
@@ -2540,7 +2586,7 @@ def flow(
             s,
             sx + pad,
             num_y,
-            sw - 2 * pad,
+            inner_w,
             0.40,
             f"{i + 1:02d}",
             size=22,
@@ -2550,17 +2596,7 @@ def flow(
             rich=False,
         )
         hairline(s, sx, div_y, sw, 0.014, ctx.pal.border_strong)
-        step_title = step.get("title") or step.get("label", "")
-        paras, _ = _fit_title_and_text_paras(
-            step_title,
-            step.get("text", ""),
-            sw - 2 * pad,
-            body_h,
-            ctx,
-            title_sz,
-            body_sz,
-        )
-        add_paragraphs_box(s, sx + pad, body_y, sw - 2 * pad, body_h, paras)
+        add_paragraphs_box(s, sx + pad, body_y, inner_w, body_h, paras)
 
 
 def _grid_geom(n: int, w: float, h: float) -> tuple[int, int, float, float, float, float]:
@@ -2606,21 +2642,27 @@ def grid(
         start_y = y + max(0.0, (h - max_h) / 2)
         div_y = max(y + 0.10, start_y - 0.08)
         div_h = min(y + h - div_y - 0.10, max_h + 0.22)
+        row_step = ch + gy
         box_h = max_h
+        top_pad = 0.06
     else:
-        start_y = y + 0.06
-        total_h = rows * ch + gy * (rows - 1)
-        div_y, div_h = start_y + 0.04, total_h - 0.08
-        box_h = text_h
-        hairline(s, x, start_y + ch + gy / 2, w, 0.012, ctx.pal.border)
+        row_h = min(ch, max(_estimate_paras_h(ps, inner_w) for ps in fitted) + 0.18)
+        total_h = rows * row_h + gy * (rows - 1)
+        start_y = y + max(0.0, (h - total_h) / 2)
+        div_y = max(y + 0.06, start_y - 0.06)
+        div_h = min(y + h - div_y - 0.06, total_h + 0.12)
+        row_step = row_h + gy
+        box_h = row_h - 0.06
+        top_pad = 0.03
+        hairline(s, x, start_y + row_h + gy / 2, w, 0.012, ctx.pal.border)
 
     for c in range(1, cols):
         hairline(s, x + c * cw + (c - 0.5) * gx, div_y, 0.012, max(0.40, div_h), ctx.pal.border)
 
     for i, paras in enumerate(fitted):
         r, c = divmod(i, cols)
-        cx, cy = x + c * (cw + gx), start_y + r * (ch + gy)
-        add_paragraphs_box(s, cx + pad, cy + 0.06, inner_w, box_h, paras)
+        cx, cy = x + c * (cw + gx), start_y + r * row_step
+        add_paragraphs_box(s, cx + pad, cy + top_pad, inner_w, box_h, paras)
 
 
 def _plain_text(value: str) -> str:
@@ -3043,6 +3085,7 @@ RENDERERS = {
         ctx,
         max_sz=17.5,
         space=14.0,
+        anchor=MSO_ANCHOR.MIDDLE,
         lead=d.get("lead", ""),
     ),
     "numbered": lambda s, d, _b, y, h, ctx: _render_indexed_rows(
@@ -3092,6 +3135,37 @@ def _render_companion(
         )
 
 
+def _companion_needed_h(
+    d: dict[str, Any],
+    w: float,
+    avail_h: float,
+    ctx: SlideContext,
+    max_sz: float,
+    space: float,
+) -> float:
+    if "text" in d:
+        blocks = _normalize_text_blocks(d["text"])
+        if not blocks:
+            return 0.0
+        if any(t for t, _ in blocks):
+            _, bhs, gap, _ = _fit_labeled_text_layout(
+                blocks, w, avail_h, ctx, title_base=max_sz + 1.0, body_base=max_sz
+            )
+            return min(avail_h, sum(bhs) + gap * max(0, len(blocks) - 1) + 0.08)
+        _, est_h, _ = _fit_text_blocks_paras(blocks, w, avail_h, ctx, base_sz=max_sz)
+        return min(avail_h, est_h + 0.12)
+    paras, _ = _fit_bullet_list_paras(
+        d.get("bullets", []),
+        w,
+        avail_h,
+        ctx,
+        max_sz=max_sz,
+        space=space,
+        lead=d.get("lead", ""),
+    )
+    return min(avail_h, (_estimate_paras_h(paras, w) + 0.12) if paras else 0.0)
+
+
 def _render_combo(
     s: Any, d: dict[str, Any], base: Path, y: float, h: float, ctx: SlideContext
 ) -> bool:
@@ -3103,17 +3177,23 @@ def _render_combo(
         code(s, d["code"], LEFT, y, 6.95, h, ctx, compact=True)
         _render_companion(s, d, LEFT + 7.28, y, WIDTH - 7.28, h, ctx, 15.0, 12.0, MSO_ANCHOR.MIDDLE)
     elif "stats" in d:
-        stats_h = min(2.25, h * 0.44)
-        stats(s, d["stats"], LEFT, y, WIDTH, stats_h, ctx)
-        hairline(s, LEFT, y + stats_h + 0.14, WIDTH, 0.012, ctx.pal.border)
-        by = y + stats_h + 0.34
+        stats_h = _stats_band_h(d["stats"], WIDTH, min(2.25, h * 0.44), ctx)
+        comp_avail = max(0.80, h - stats_h - 0.34)
+        comp_h = _companion_needed_h(d, WIDTH - 0.20, comp_avail, ctx, 15.0, 10.0)
+        top_y = y + max(0.0, (h - (stats_h + 0.34 + comp_h)) / 2)
+        stats(s, d["stats"], LEFT, top_y, WIDTH, stats_h, ctx)
+        hairline(s, LEFT, top_y + stats_h + 0.14, WIDTH, 0.012, ctx.pal.border)
+        by = top_y + stats_h + 0.34
         _render_companion(
             s, d, LEFT + 0.10, by, WIDTH - 0.20, max(0.80, y + h - by), ctx, 15.0, 10.0
         )
     elif "table" in d:
         tbl_h = _table_band_h(d["table"], WIDTH, h * 0.58)
-        table(s, d["table"], LEFT, y, WIDTH, tbl_h, ctx)
-        by = y + tbl_h + 0.24
+        comp_avail = max(0.80, h - tbl_h - 0.24)
+        comp_h = _companion_needed_h(d, WIDTH - 0.20, comp_avail, ctx, 14.5, 9.0)
+        top_y = y + max(0.0, (h - (tbl_h + 0.24 + comp_h)) / 2)
+        table(s, d["table"], LEFT, top_y, WIDTH, tbl_h, ctx)
+        by = top_y + tbl_h + 0.24
         _render_companion(
             s, d, LEFT + 0.10, by, WIDTH - 0.20, max(0.80, y + h - by), ctx, 14.5, 9.0
         )

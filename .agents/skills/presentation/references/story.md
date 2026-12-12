@@ -86,7 +86,7 @@ Fields (`?` = optional):
 - **Stats (`stats`):** List of `{value, label, delta?}`.
 - **Bars (`bars`):** List of `{label, value, display?, highlight?}`.
 - **Code (`code`):** One block or list of 2: `{snippet, title?, highlight?, start_line?, tone?}` (`tone`: `"info"` \| `"bug"` \| `"fix"`).
-- **Images:** `image`: path string or `{path, caption?}` (works with `bullets`); `images`: list of `{path, caption?}`.
+- **Images:** `image`: path string or `{path, caption?}` (works with `text` or `bullets`); `images`: list of `{path, caption?}`.
 - **Agenda (`agenda`):** Auto-lists `section` slides, or pass `items` (strings or `{title, subtitle?}`).
 - **Footer & footnotes:** `source?` in footer; `footnote?` (string or list) above the footer hairline.
 - **Thanks (`thanks`):** `title?`, `subtitle?`, `contact?`.
