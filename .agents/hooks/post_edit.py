@@ -17,23 +17,23 @@ from common import (  # noqa: E402
 )
 
 
-def check_edited_file(ctx: HookContext) -> str:
-    """Run static checks on edited Python files and return error output."""
+def check_edited_file(ctx: HookContext) -> tuple[str, str]:
+    """Run static checks on edited Python files and return `(error_text, warning_text)`."""
     if ctx.tool_error:
-        return ""
+        return ("", "")
     rel = ctx.rel_path()
     if not rel or not rel.endswith(".py"):
-        return ""
+        return ("", "")
     target = ctx.root / rel
     if not target.exists():
-        return ""
+        return ("", "")
 
     if rel.startswith("notebooks/py/"):
         if (
             find_project_tool(ctx.root, "jupytext") is None
             or find_project_tool(ctx.root, "ruff") is None
         ):
-            return ""
+            return ("", "")
         python_exe = find_project_tool(ctx.root, "python") or sys.executable
         r = subprocess.run(
             [python_exe, str(ctx.root / ".agents/tools/check_notebook.py"), str(target)],
@@ -41,17 +41,23 @@ def check_edited_file(ctx: HookContext) -> str:
             text=True,
             cwd=ctx.root,
         )
-        return (r.stdout + "\n" + r.stderr).strip() if r.returncode != 0 else ""
+        if r.returncode != 0:
+            return ((r.stdout + "\n" + r.stderr).strip(), "")
+        warn_lines = [ln for ln in r.stdout.splitlines() if ln.startswith("WARNING:")]
+        if warn_lines:
+            return ("", f"Notebook warnings in {rel}:\n" + "\n".join(warn_lines))
+        return ("", "")
 
     if find_project_tool(ctx.root, "ruff") is None:
-        return ""
+        return ("", "")
     _, errs = run_ruff(ctx.root, str(target))
-    return f"Lint issues in {rel}:\n" + "\n".join(errs) if errs else ""
+    return (f"Lint issues in {rel}:\n" + "\n".join(errs), "") if errs else ("", "")
 
 
 def main() -> None:
     ctx = parse_payload()
-    emit_post_tool_feedback(ctx, check_edited_file(ctx))
+    err_text, warn_text = check_edited_file(ctx)
+    emit_post_tool_feedback(ctx, err_text, warn_text)
 
 
 if __name__ == "__main__":

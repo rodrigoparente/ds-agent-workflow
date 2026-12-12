@@ -8,18 +8,13 @@ Scoped to ML dataset construction, cleaning, splitting, feature engineering, and
 - Which missing values carry signal vs. corruption, and how should unseen categories or out-of-range inputs behave at inference?
 - Are all feature transforms reproducible identically at both training and scoring time from shared `src/` code?
 
-## Defaults & Decision Rules
+## Rules & Failure Modes
 - **Match split to structure:** Use chronological/expanding-window splits for time-ordered problems, `GroupKFold`/entity-grouped splits when entities recur, and stratified splits only for i.i.d. data; lock an untouched holdout test set first.
-- **Strict fit-on-train boundary:** Fit imputers, scalers, encoders, target/frequency stats, feature selectors, and resamplers inside training folds only (e.g., `sklearn.pipeline.Pipeline` / `ColumnTransformer`).
+- **Strict fit-on-train boundary:** Fit imputers, scalers, encoders, target/frequency stats, feature selectors, and resamplers inside training folds only (`sklearn.pipeline.Pipeline` / `ColumnTransformer`) — avoid pre-split preprocessing on the full dataset before splitting.
 - **Imbalance without synthetic distortion by default:** Prefer class weights, proper scoring rules, and validation threshold tuning over SMOTE/oversampling unless ablation proves lift on untouched validation.
 - **Preserve missingness signal:** Add binary missingness indicators when missingness is informative; never silently drop rows without logging and checking bias.
-- **Validated joins & snapshots:** Specify `validate=` on `merge` and `direction="backward"` (with `allow_exact_matches` checked) on `merge_asof`; pin dataset snapshots via file hash or versioned paths.
-
-## Failure Modes & Anti-Patterns
-- **Pre-split preprocessing:** Scaling, imputing, computing target encodings, or selecting features on the full dataset before splitting.
-- **Silent join fan-out or row loss:** Inner joins or unvalidated merges changing row counts silently.
-- **Train/serving skew:** Duplicating feature logic in a training notebook and a separate inference script with slightly different defaults or timezone handling.
-- **Over-cleaning training-only artifacts:** Filtering outliers in training using rules that cannot execute—or cause crashes—on single-row production payloads.
+- **Validated joins & snapshots:** Specify `validate=` on `merge` and `direction="backward"` (checking `allow_exact_matches`) on `merge_asof`, and pin dataset snapshots via file hash or versioned paths — avoid silent join fan-out or row loss from inner joins or unvalidated merges.
+- **Guard against train/serving skew & training-only filtering:** Share feature logic from `src/` rather than duplicating transforms with slightly different defaults or timezones across training notebooks and inference scripts, and avoid training-only outlier filtering rules that cannot execute—or crash—on single-row production payloads.
 
 ## Spec Checks & QA Gates
 - `Train, validation, and test splits are disjoint by time/group` · `notebooks/py/<NN-name>.py` or `src/` · `assert max(train.ts) < min(val.ts) and max(val.ts) < min(test.ts)` (or group set intersection empty)

@@ -96,6 +96,6 @@ Approval (`draft` → `approved`) happens once; later spec changes are proposed 
 
 ## Lifecycle Hooks & Permissions
 
-- **`pre_tool.py` (`PreToolUse` in Antigravity and Claude Code):** Blocks direct read/edit/write access to `.env*` (except `.env.example`/`.env.template`), `~/.ssh/**`, and raw `notebooks/**/*.ipynb` (and prompts for outside-workspace paths in Antigravity).
-- **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` and `ruff check --fix` + `ruff format` on all other `.py` edits, surfacing failures immediately in both Claude Code and Antigravity (skips quietly if tools aren't installed yet).
-- **`session_start.py` (`SessionStart`, read-only):** Warns if workspace tooling (`ruff`, `jupytext`, `pytest`, `nbstripout`) or the `nbstripout` Git filter is missing, and lists any open specs (`draft` / `approved`) in `specs/`.
+- **`pre_tool.py` (`PreToolUse` in Antigravity and Claude Code):** Blocks direct read/edit/write access to `.env*` (except `.env.example`/`.env.template`), `~/.ssh/**`, and raw `notebooks/**/*.ipynb` (and prompts for outside-workspace paths in Antigravity, allowing read-only `/tmp/deck` slide previews).
+- **`post_edit.py` (`PostToolUse`):** Runs `check_notebook.py` on `notebooks/py/*.py` (surfacing both errors and warnings) and `ruff check --fix` + `ruff format` on all other `.py` edits, surfacing feedback immediately in both Claude Code and Antigravity (skips quietly if tools aren't installed yet).
+- **`session_start.py` (`SessionStart`, read-only):** Warns if workspace tooling (`ruff`, `jupytext`, `pytest`, `nbstripout`) or the `nbstripout` Git filter is missing, notes `specs/context.md` when present, and lists any open specs (`draft` / `approved`) in `specs/`.

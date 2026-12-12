@@ -8,18 +8,12 @@ Verify generalization, calibration, robustness, interpretability, and software c
 - Are predicted probabilities well-calibrated for downstream thresholds or expected-value calculations?
 - How does the model behave under realistic input noise, missingness, or domain perturbations?
 
-## Defaults & Decision Rules
-- **Single-use holdout discipline:** Evaluate the test set once after model, features, and threshold are frozen; report CV variance or bootstrap confidence intervals alongside raw sample counts.
-- **Mandatory slice & error audit:** Break down metrics across key segments (time periods, entity sizes, minority classes, high-cost segments) and inspect top false positives/false negatives.
-- **Audit calibration explicitly:** Plot reliability curves and compute Brier score / ECE whenever probabilities inform decisions; fit post-hoc calibration (Platt/isotonic) on validation folds only.
-- **Behavioral & robustness testing:** Write automated checks for prediction bounds, invariance (e.g., irrelevant ID changes), expected directional sanity, and graceful degradation under noisy or missing inputs.
+## Rules & Failure Modes
+- **Single-use holdout discipline:** Evaluate the test set once after model, features, and threshold are frozen, reporting CV variance or bootstrap confidence intervals alongside raw sample counts — avoid test-set peeking (iterating on features, thresholds, or architectures after inspecting holdout scores).
+- **Mandatory slice & error audit:** Break down metrics across key segments (time periods, entity sizes, minority classes, high-cost segments) and inspect top false positives/false negatives — avoid aggregate-metric masking where high overall AUC hides collapse on recent months, small cohorts, or high-value segments.
+- **Audit calibration explicitly:** Plot reliability curves and compute Brier score / ECE whenever probabilities inform decisions, fitting post-hoc calibration (Platt/isotonic) on validation folds only — avoid treating uncalibrated classifier scores (e.g., tree margins/deep logits) as true probabilities.
+- **Behavioral, software & robustness testing:** Write automated checks for prediction bounds, invariance (e.g., irrelevant ID changes), expected directional sanity, and graceful degradation under noisy or missing inputs — avoid software/data blind spots like skipping unit tests for NaN inputs, constant columns, or empty batches.
 - **Grounded explainability:** Use permutation importance or SHAP to spot leakage proxies and sanity-check domain behavior; state explicitly in `report` that feature attributions are correlational, not causal.
-
-## Failure Modes & Anti-Patterns
-- **Test-set peeking:** Iterating on features, thresholds, or architectures after inspecting holdout test scores.
-- **Aggregate-metric masking:** High overall AUC hiding collapse on recent months, small cohorts, or high-value segments.
-- **Overconfident raw scores:** Treating uncalibrated classifier scores (e.g., tree margins/deep logits) as true probabilities.
-- **Software/data blind spots:** Validating offline metrics while skipping unit tests for NaN inputs, constant columns, or empty batches.
 
 ## Spec Checks & QA Gates
 - `Held-out test set meets acceptance bar with raw counts and uncertainty` · `notebooks/py/<NN-name>.py` or `src/eval.py` · `user run: held-out metrics & confusion/slice table`

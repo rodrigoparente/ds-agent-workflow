@@ -8,18 +8,12 @@ Package the validated model into a deterministic, parity-checked batch or online
 - What happens when an upstream dependency fails, features are missing/malformed, or the model errors—what is the safe fallback?
 - What rollout strategy (shadow, canary, A/B) and rollback trigger govern production promotion?
 
-## Defaults & Decision Rules
+## Rules & Failure Modes
 - **Single versioned inference bundle:** Package preprocessing, estimator, decision threshold, expected input schema, and `model_version` together; return `model_version` on every prediction.
-- **Enforce train/serving parity:** Reuse `src/` feature modules directly in serving and assert `np.allclose` between training-pipeline outputs and serving outputs on a frozen golden fixture.
-- **Validate boundaries & define fallback:** Reject or quarantine malformed inputs with explicit schema errors at the API/batch boundary; define a safe fallback (e.g., previous champion, rule heuristic, or abstain) for runtime outages.
-- **Idempotent batch or stateless API:** Key batch outputs on `(entity_id, score_date, model_version)` so re-runs overwrite/upsert cleanly; load API models once at startup and expose `/health` + version metadata.
-- **Stage the rollout:** Prefer shadow scoring (log-only comparison) → canary or controlled A/B test with pre-agreed promotion and instant rollback criteria before 100% traffic cutover.
-
-## Failure Modes & Anti-Patterns
-- **Train/serving skew:** Re-implementing feature transforms separately in SQL/serving code without golden-fixture parity tests.
-- **Silent degradation on bad payloads:** Coercing missing or out-of-schema fields to `0` silently instead of validating or flagging degraded confidence.
-- **Non-idempotent batch scoring:** Appending duplicate prediction rows on job retries or partial re-runs.
-- **Big-bang cutover:** Replacing a production baseline at 100% traffic with no shadow check, latency test, or instant rollback path.
+- **Enforce train/serving parity:** Reuse `src/` feature modules directly in serving and assert `np.allclose` between training-pipeline outputs and serving outputs on a frozen golden fixture — avoid re-implementing transforms separately in SQL/serving code without golden-fixture parity tests (train/serving skew).
+- **Validate boundaries & define fallback:** Reject or quarantine malformed inputs with explicit schema errors at the API/batch boundary and define a safe fallback (e.g., previous champion, rule heuristic, or abstain) for runtime outages — avoid silent degradation on bad payloads such as silently coercing missing or out-of-schema fields to `0`.
+- **Idempotent batch or stateless API:** Key batch outputs on `(entity_id, score_date, model_version)` so re-runs overwrite/upsert cleanly (avoid non-idempotent batch scoring that appends duplicate prediction rows on job retries or partial re-runs); load API models once at startup and expose `/health` + version metadata.
+- **Stage the rollout:** Prefer shadow scoring (log-only comparison) → canary or controlled A/B test with pre-agreed promotion and instant rollback criteria before 100% traffic cutover — avoid big-bang cutovers with no shadow check, latency test, or instant rollback path.
 
 ## Spec Checks & QA Gates
 - `Serving predictions match offline pipeline on golden fixture` · `src/serve.py` · `tests/test_serve.py::test_train_serving_parity`

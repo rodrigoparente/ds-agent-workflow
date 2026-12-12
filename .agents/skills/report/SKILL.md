@@ -1,6 +1,6 @@
 ---
 name: report
-description: "Turns observed run outputs into a focused, prose-first report in docs/reports/<NN-name>.md and closes out the spec once the user confirms. Use when asked to summarize results, analyze executed outputs, or write up findings."
+description: "Turns observed run outputs into a focused, prose-first report in docs/reports/<NN-name>.md and closes out the spec once the user confirms. Use when asked to summarize results, analyze executed outputs, or write up findings. Not for unrun code or pre-execution plans."
 ---
 
 # Report
@@ -12,7 +12,7 @@ Write a focused, verified narrative report from observed outputs in `docs/report
 1. **Inspect observed outputs.** Read `specs/<NN-name>.md`, list `docs/figures/<NN-name>_*.png` and any `models/` artifacts, and check real outputs:
    - **Notebooks:** run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`. If it shows missing or partial outputs: when figures or models for `<NN-name>` already exist, ask the user to save the notebook (`Ctrl+S`) in JupyterLab; otherwise stop and ask them to run it first.
    - **`src/` modules, scripts, or apps:** run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, `data/` logs/metrics, and `docs/figures/`.
-   - For ML work, check `.agents/skills/crisp-ml/references/04-ml-qa.md` (and `01-business-data.md` for business success criteria) for missing caveats or acceptance gaps.
+   - For ML work, consult `crisp-ml` (Phase 4 QA and Phase 1 business criteria) for missing caveats or acceptance gaps.
 
 2. **Draft `docs/reports/<NN-name>.md`** from `assets/report-template.md` as a focused narrative memo (~2–3 pages as needed, without padding):
    - **Prose-first technical explainer:** Write clear, direct paragraphs explaining the *what, how, and why*—what was run and observed, how the setup or data produced those patterns, and why they matter for the decision. Avoid bullet-point dumps; reserve bullets and numbered lists for true enumerations (e.g., `Next Steps`) or compact recaps.

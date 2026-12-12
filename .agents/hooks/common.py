@@ -8,9 +8,12 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+READ_TOOLS = frozenset({"read_file", "view_file", "Read"})
 
 
 @dataclass
@@ -20,6 +23,7 @@ class HookContext:
     file_path: str = ""
     tool_error: bool = False
     allowed_roots: tuple[Path, ...] = ()
+    tool_name: str = ""
 
     def abs_path(self) -> Path | None:
         """Return resolved absolute path for `file_path`, or None if unset."""
@@ -88,7 +92,9 @@ def _extract_path(mapping: Any, *keys: str) -> str:
     return ""
 
 
-def _antigravity_allowed_roots(data: dict[str, Any], root: Path) -> tuple[Path, ...]:
+def _antigravity_allowed_roots(
+    data: dict[str, Any], root: Path, tool_name: str = ""
+) -> tuple[Path, ...]:
     roots: list[Path] = []
     ws = data.get("workspacePaths")
     if isinstance(ws, list):
@@ -98,6 +104,8 @@ def _antigravity_allowed_roots(data: dict[str, Any], root: Path) -> tuple[Path, 
     art = data.get("artifactDirectoryPath")
     if isinstance(art, str) and art:
         roots.append(Path(art).resolve())
+    if tool_name in READ_TOOLS:
+        roots.append(Path(tempfile.gettempdir()).resolve() / "deck")
     return tuple(roots)
 
 
@@ -113,18 +121,21 @@ def parse_payload() -> HookContext:
     if any(k in data for k in ("toolCall", "workspacePaths", "hookEventName")):
         tool_call = data.get("toolCall")
         args = tool_call.get("args") if isinstance(tool_call, dict) else None
+        tool_name = str(tool_call.get("name") or "") if isinstance(tool_call, dict) else ""
         return HookContext(
             agent="antigravity",
             root=root,
             file_path=_extract_path(args, "Path", "TargetFile", "AbsolutePath"),
             tool_error=bool(data.get("error")),
-            allowed_roots=_antigravity_allowed_roots(data, root),
+            allowed_roots=_antigravity_allowed_roots(data, root, tool_name),
+            tool_name=tool_name,
         )
 
     return HookContext(
         agent="claude",
         root=root,
         file_path=_extract_path(data.get("tool_input"), "file_path", "notebook_path", "path"),
+        tool_name=str(data.get("tool_name") or ""),
     )
 
 
@@ -174,18 +185,31 @@ def emit_pre_tool_decision(ctx: HookContext, reason: str = "") -> None:
     sys.exit(0)
 
 
-def emit_post_tool_feedback(ctx: HookContext, problem_text: str = "") -> None:
-    """Emit PostToolUse result (feedback on lint failures) and exit."""
+def emit_post_tool_feedback(ctx: HookContext, error_text: str = "", warning_text: str = "") -> None:
+    """Emit PostToolUse result (feedback on check errors or warnings) and exit."""
     if ctx.agent == "antigravity":
-        if problem_text and not ctx.tool_error:
-            msg = f"File updated, but static checks failed — fix before finishing:\n{problem_text}"
+        if ctx.tool_error:
+            print("{}")
+        elif error_text:
+            msg = f"File updated, but static checks failed — fix before finishing:\n{error_text}"
+            print(json.dumps({"overwriteResult": msg}))
+        elif warning_text:
+            msg = f"File updated with warnings — review before finishing:\n{warning_text}"
             print(json.dumps({"overwriteResult": msg}))
         else:
             print("{}")
         sys.exit(0)
-    if problem_text:
-        print(problem_text, file=sys.stderr)
+    if error_text:
+        print(error_text, file=sys.stderr)
         sys.exit(2)
+    if warning_text:
+        payload = {
+            "hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "additionalContext": warning_text,
+            }
+        }
+        print(json.dumps(payload))
     sys.exit(0)
 
 

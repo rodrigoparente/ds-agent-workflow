@@ -9,9 +9,9 @@ Write a cited, explanatory document in `docs/research/<NN-name>.md` (in the user
 
 ## Process
 
-1. **Scope first (before any search or file creation).** Ask one short round for anything not already stated (use your interactive question tool per `AGENTS.md` for concrete choices like `Mode` and `Goal`):
+1. **Scope first (before any search or file creation).** Ask one short round only for what isn't already stated (use your interactive question tool per `AGENTS.md` for concrete choices like `Mode` and `Goal`):
    - **Goal:** `learn`, `decide`, `build`, `write`, or `teach`.
-   - **Focus & level:** specific angles, constraints, or background (via `Other` or one brief open prompt if unclear).
+   - **Focus & level:** specific angles, constraints, or background (one brief open prompt if unclear).
    - **Mode:** `quick` or `deep` (never default silently).
 
    After the user replies, check existing `docs/research/` files to pick the next free `NN` prefix (e.g., `01-`, `02-`):

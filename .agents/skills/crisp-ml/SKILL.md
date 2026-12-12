@@ -1,6 +1,6 @@
 ---
 name: crisp-ml
-description: "Companion ML methodology playbook based on CRISP-ML(Q) (6 lifecycle phases with risk-based QA). Read alongside brainstorm, spec, code, or report—never standalone—to sharpen ML problem framing, data prep, modeling, evaluation/QA, deployment, and monitoring decisions and checks."
+description: "Companion ML methodology playbook based on CRISP-ML(Q) (6 lifecycle phases with risk-based QA). Read alongside brainstorm, spec, code, or report to sharpen ML problem framing, data prep, modeling, evaluation/QA, deployment, and monitoring decisions and checks. Do not use standalone or for non-ML tasks."
 ---
 
 # CRISP-ML(Q) Playbook

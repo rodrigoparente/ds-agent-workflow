@@ -78,6 +78,8 @@ def _open_spec_summaries(root: Path) -> list[str]:
 def main() -> None:
     ctx = parse_payload()
     messages = _toolchain_warnings(ctx.root)
+    if (ctx.root / "specs" / "context.md").is_file():
+        messages.append("Project overview: specs/context.md")
     if open_specs := _open_spec_summaries(ctx.root):
         messages.append(f"Open specs: {', '.join(open_specs)}")
     emit_session_start(ctx, "\n".join(messages))

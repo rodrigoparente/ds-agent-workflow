@@ -14,7 +14,8 @@ ALLOWED_ENV_TEMPLATES = {".env.example", ".env.template"}
 
 
 def _is_secret_env(name: str) -> bool:
-    return (name == ".env" or name.startswith(".env.")) and name not in ALLOWED_ENV_TEMPLATES
+    low = name.lower()
+    return (low == ".env" or low.startswith(".env.")) and low not in ALLOWED_ENV_TEMPLATES
 
 
 def denial_reason(ctx: HookContext) -> str:
@@ -32,7 +33,8 @@ def denial_reason(ctx: HookContext) -> str:
         return "Blocked access to ~/.ssh (per AGENTS.md)."
 
     rel = ctx.rel_path()
-    if rel.startswith("notebooks/") and rel.endswith(".ipynb"):
+    rel_low = rel.lower()
+    if rel_low.startswith("notebooks/") and rel_low.endswith(".ipynb"):
         return (
             f"Blocked direct access to {rel}. Edit notebooks/py/<NN-name>.py "
             "or inspect outputs via `uv run --no-sync python .agents/tools/nb_summary.py`."

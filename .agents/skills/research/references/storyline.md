@@ -1,6 +1,6 @@
 # Storyline guide
 
-Write like a clear technical explainer or engineering essay—never a bullet-point fact dump. Start from where the reader is, build intuition first, and walk them step by step through the **what, how, and why** of what they asked about.
+Write like a clear technical explainer or engineering essay—never a bullet-point fact dump. Start from where the reader is, build intuition first, and walk step by step through the **what, how, and why**.
 
 ## Structure
 
@@ -36,11 +36,11 @@ Key reading path (a compact annotated list fits naturally here) and search vocab
 
 ## Writing rules
 
-- **Prose first, bullets sparingly:** Write explanations, intuition, mechanisms, and synthesis in connected paragraphs. Use bullet lists only for genuine enumerations, checklists, reading paths, or a compact recap after explaining the idea—never turn body sections into chains of bold-label bullets (`- **X:** ...`).
-- **Explain the what, how, and why:** Never catalog facts, features, or papers in isolation. For each key concept, method, or finding, unpack *what* it is, *how* it works (using concrete examples, small numbers, or analogies to build intuition), and *why* it matters or why it was designed that way over alternatives.
+- **Prose first, bullets sparingly:** Write explanations, intuition, mechanisms, and synthesis in connected paragraphs. Use lists only for genuine enumerations, checklists, reading paths, or a compact recap—never turn body sections into chains of bold-label bullets (`- **X:** ...`).
+- **Unpack concepts in depth:** Never catalog facts, features, or papers in isolation; use concrete examples, small numbers, or analogies to show how each idea works and why it was chosen over alternatives.
 - **Synthesize across sources:** Weave sources into a single narrative showing how ideas build on, contrast with, or challenge one another rather than summarizing one source per bullet.
 - **Lead with intuition, then detail:** Define terms on first use, open each section by framing the question it answers, and write smooth transitions between paragraphs and sections.
-- **Anchor visuals in prose:** Use a compact table or small diagram when comparing options or tracing a pipeline (not as decoration), and always frame or follow it with prose explaining what the reader should take away.
+- **Anchor visuals in prose:** Use a compact table or small diagram when comparing options or tracing a pipeline (not as decoration), followed by prose explaining the takeaway.
 - **Keep attribution and uncertainty explicit:** Separate what the sources say (cited) from your own interpretation or synthesis (say so). If you state something from your own knowledge without a source, say so. Be candid where sources disagree or evidence is thin.
 - **Match depth without padding:** Aim for roughly 800–1,500 words for `quick` (concise ~5-minute read; merge or drop optional sections) and 4,000–8,000 for `deep`. Give ideas room to be understood cleanly, without filler.
 

@@ -1,6 +1,6 @@
 ---
 name: code
-description: "Implements, updates, or fixes code in notebooks/, src/, or tests/ against an approved spec, then verifies it with static checks and tests. Use when building an approved spec, approving and implementing in one turn, or applying bug fixes and tweaks that keep the spec true."
+description: "Implements, updates, or fixes code in notebooks/, src/, or tests/ against an approved spec, then verifies it with static checks and tests. Use when building an approved spec, approving and implementing in one turn, or applying bug fixes and tweaks that keep the spec true. Not for trivial one-line fixes (e.g., typos or plot labels)."
 ---
 
 # Code
@@ -9,7 +9,10 @@ Implement or fix code for `specs/<NN-name>.md` as clean, simple, verifiable code
 
 ## Process
 
-1. **Check the gate and load context.** New work needs an approved spec (apply a just-given approval per `AGENTS.md` first). Read `specs/context.md` (if present), the spec, target files, and prior outputs (e.g., `nb_summary.py`, `data/` logs). For ML work, consult `crisp-ml` (`.agents/skills/crisp-ml/SKILL.md`) and read only the 1–2 relevant phase references for implementation guardrails and diff review.
+1. **Check the gate and load context.**
+   - New work needs an approved spec (apply a just-given approval per `AGENTS.md` first).
+   - Read `specs/context.md` (if present), the spec, target files, and prior outputs (e.g., `nb_summary.py`, `data/` logs).
+   - For ML work, consult `crisp-ml` (1–2 relevant phases) for implementation guardrails and diff review.
 
 2. **Implement simply and in scope.** Write flat, direct code that does what the spec says and nothing more—no speculative abstractions, extra config layers, or unrequested flags. Handle errors only at I/O or API boundaries; never swallow them (e.g., `except Exception: pass`).
    - **Setup at the top:** config, seeds (when used), and `ROOT`-anchored paths (`DATA`, `MODELS`, `FIGURES`)—no scattered magic numbers or bare relative paths.
