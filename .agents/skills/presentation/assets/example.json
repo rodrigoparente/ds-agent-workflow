@@ -4,7 +4,7 @@
   "subtitle": "Results of the Q4 experiments",
   "author": "Data Science Team",
   "date": "November 2026",
-  "notes": "Thank you all for joining. Over the last quarter we ran a focused set of experiments to see whether combining product photos with titles can fix the worst misclassifications in our catalog. In the next ten minutes I will walk through why the current text-only model struggles, how our multimodal prototype works, what the held-out results look like, and what it takes to ship this safely.",
+  "notes": "Over the last quarter we investigated why our production catalog classifier struggles with mobile listings and tested whether pairing product photos with titles resolves that failure mode. In this walkthrough, we trace the root cause in our listing data, explain why we chose frozen dual encoders over fine-tuning a large multimodal model, examine the held-out metrics across title lengths and categories, and lay out a low-risk shadow rollout.",
   "slides": [
     {
       "type": "summary",
@@ -13,17 +13,17 @@
         "**Biggest gain on sparse titles:** Largest lift appears on 1-3 word titles where text is ambiguous",
         "**Recommended next step:** Run a 10% shadow deployment before replacing the production classifier"
       ],
-      "notes": "Here is the headline up front so we stay anchored on the decision. Adding frozen image embeddings to our existing title classifier raised held-out accuracy from 81% to 89%. Even more encouraging, the biggest jump happens on short one-to-three-word listings where sellers give us almost no text to work with. Because inference latency stays under 40 milliseconds, our recommendation today is to approve a low-risk shadow rollout on 10% of live traffic."
+      "notes": "Start with the headline decision before diving into the mechanics. Pairing frozen image embeddings with our existing title classifier raises held-out accuracy from 81% to 89% across 20,000 unseen listings, because visual features supply the object identity that short mobile titles leave out. Since inference stays at 38 milliseconds on CPU—well below our 50-millisecond budget—the remaining risk is operational rather than architectural, which is why we recommend a two-week 10% shadow test next."
     },
     {
       "type": "agenda",
-      "notes": "We will cover three short parts today. First, the catalog problem and why short listings fail today; second, the architecture of our frozen-backbone prototype; and third, the benchmark numbers, error analysis, and rollout plan."
+      "notes": "We move in three parts from problem to deployment. First, we look at why text-only models hit a ceiling on mobile catalog data; second, we walk through how the frozen-encoder pipeline works and why we handled missing images via fallback routing; and third, we examine the held-out results, known failure modes, and staged rollout plan."
     },
     {
       "type": "section",
       "title": "Context & Baseline",
       "subtitle": "Why text-only classification fails on sparse listings",
-      "notes": "Let's start with why we ran this experiment in the first place."
+      "notes": "To judge whether a new architecture is warranted, we first need to understand why the current text-only model makes the mistakes it does."
     },
     {
       "type": "content",
@@ -34,7 +34,7 @@
         "subtext": "Bringing the primary product photo into the feature vector resolves noun ambiguity directly at inference time.",
         "attribution": "Q4 Catalog Error Audit"
       },
-      "notes": "Before looking at model metrics, consider the root cause. Mobile sellers frequently enter two-word titles like 'Leather strap' or 'Classic mug', leaving a text-only classifier to guess blindly between accessories and core devices. That single gap accounts for nearly half of all catalog misclassifications."
+      "notes": "Our Q4 error audit showed that model capacity was not the main bottleneck—missing context in the input was. When mobile sellers enter a two-word title like 'Leather strap' or 'Classic mug', the text contains no clue about whether the item is a standalone watch band, a camera strap, or a watch itself, so any text-only classifier is forced to guess based on category priors. Adding the primary product photo resolves that ambiguity directly because the object's shape is immediately visible."
     },
     {
       "type": "content",
@@ -57,7 +57,7 @@
         },
         "**Low-latency constraint:** Inference must stay under 50 ms on CPU"
       ],
-      "notes": "Looking closely at the error audit reveals two consistent gaps. Mobile sellers routinely upload short titles that leave out the core noun, so the model has to guess between a watch and a watch strap. At the same time, almost 90 percent of listings already include a primary photo that immediately disambiguates the object."
+      "notes": "Two data constraints explain both why the baseline fails and why a lightweight image signal is practical. First, 48% of manual catalog corrections trace back to short titles that omit the primary noun, meaning better text tokenization cannot recover information that was never typed. Second, 89% of new listings already arrive with a product photo at submission time, giving us strong visual disambiguation without adding seller friction—provided we keep inference under 50 milliseconds on CPU."
     },
     {
       "type": "content",
@@ -72,7 +72,7 @@
           "text": "Holdouts are split by seller ID rather than listing ID so repeated merchant phrasing cannot leak across train and test sets."
         }
       ],
-      "notes": "Two design principles shaped every decision in this prototype. First, freezing the upstream encoders lets us train the linear head in under ten minutes on CPU and avoid GPU serving costs. Second, grouping our evaluation split by seller ensures our accuracy numbers reflect true generalization to unseen merchants."
+      "notes": "Two design choices keep the experiment both fast to iterate on and honest to evaluate. Freezing the upstream encoders avoids GPU serving costs and multi-day retraining, letting us fit and calibrate a regularized linear head on CPU in under ten minutes while caching image vectors once at upload. Splitting train and test by seller ID prevents a subtler trap: merchants often reuse identical title templates across dozens of SKUs, so random listing splits would let the classifier memorize seller style rather than true product categories."
     },
     {
       "type": "content",
@@ -81,29 +81,27 @@
         {
           "title": "Text-only baseline",
           "subtitle": "Current production model",
-          "bullets": [
-            "Reads listing title only (TF-IDF + logistic regression)",
-            "81% accuracy overall; drops to 68% on 1-3 word titles",
-            "Cannot tell 'Apple Watch band' from 'Watch'"
+          "text": [
+            "Relies solely on TF-IDF n-grams from the listing title and logistic regression.",
+            "Hits **81% overall accuracy** but drops to **68% on 1-3 word titles**, where phrases like `Apple Watch band` look nearly identical to `Apple Watch`."
           ]
         },
         {
           "title": "Multimodal candidate",
           "subtitle": "Proposed Q4 prototype",
-          "bullets": [
-            "Combines frozen vision and text embeddings",
-            "89% accuracy overall; 86% on 1-3 word titles",
-            "Only the lightweight linear head is trained"
+          "text": [
+            "Concatenates L2-normalized vectors from frozen vision and text encoders before a single trained linear layer.",
+            "Reaches **89% overall accuracy** and **86% on 1-3 word titles** without fine-tuning either backbone."
           ]
         }
       ],
-      "notes": "Our production classifier only looks at the title, which works fine when a seller writes a detailed nine-word description, but falls apart on mobile listings with titles like 'Leather strap' or 'Classic mug'. By bringing in the primary product image, the model can see the object directly instead of guessing from two ambiguous words."
+      "notes": "Comparing the two models highlights how little we had to change downstream once the representation improved. Production TF-IDF logistic regression performs well when titles are descriptive, yet drops 13 points on 1-to-3 word listings because token overlap confuses accessories with core devices. Replacing bag-of-words features with normalized multimodal embeddings lets a similarly simple linear head reach 86% on those same short titles."
     },
     {
       "type": "section",
       "title": "What we did",
       "subtitle": "Four steps from raw listing to predicted category",
-      "notes": "Here is how the prototype works under the hood."
+      "notes": "Next, let's trace how a listing flows through the prototype and look at one subtle edge-case bug we uncovered during shadow testing."
     },
     {
       "type": "content",
@@ -114,7 +112,7 @@
         {"title": "Concatenate", "text": "L2-normalize both vectors and join into 896 features"},
         {"title": "Classify", "text": "Train logistic head on 100k labeled listings"}
       ],
-      "notes": "A key design choice here was keeping both upstream encoders frozen. Rather than fine-tuning a large multimodal transformer—which would require GPUs in serving and weeks of retraining—we precompute normalized image and text vectors and train a simple regularized linear layer on top. That keeps training under ten minutes on a single machine and lets us reuse cached embeddings across experiments."
+      "notes": "The pipeline stays deliberately modular. Both encoders run independently, and we L2-normalize each embedding before concatenation so neither modality dominates the linear weights purely through vector magnitude. Because the 896-dimensional feature vector is fixed once computed, we can sweep regularization or retrain the 42-class logistic head on 100,000 listings in minutes."
     },
     {
       "type": "content",
@@ -135,13 +133,13 @@
           "snippet": "def predict(title, image_vec):\n    txt = encode_text(title)\n    if image_vec is None:\n        return text_head.predict(txt)\n    x = np.concatenate([txt, image_vec])\n    return multimodal_head.predict(x)"
         }
       ],
-      "notes": "One subtle bug we caught during shadow testing was how missing photos were handled. Originally, passing an all-zero image vector shifted the multimodal classifier's decision boundary and cost six points of accuracy on photo-less listings. Routing those requests directly to the calibrated text-only head eliminates the distortion cleanly."
+      "notes": "About 11% of incoming listings arrive without a usable image, and our initial stub exposed a subtle calibration bug. Filling in a 512-dimensional zero vector breaks the unit-norm assumption the multimodal head was trained under, pulling predictions toward high-prior categories and costing six points of accuracy on photo-less traffic. Routing `None` inputs to a separate text-only head trained on the 384-d text vector alone eliminates that skew cleanly."
     },
     {
       "type": "section",
       "title": "Results & Trade-offs",
       "subtitle": "How much better is it, and where does it still fail?",
-      "notes": "Now let's look closely at the evaluation results on our 20,000-product held-out split."
+      "notes": "With the pipeline and fallback path settled, let's examine how the prototype performs on our 20,000-listing seller-grouped holdout—both in aggregate and across failure slices."
     },
     {
       "type": "content",
@@ -149,14 +147,13 @@
       "callout": {
         "value": "+8.0 pts",
         "label": "accuracy gain over text-only baseline (89.1% vs. 81.1%)",
-        "bullets": [
-          "**Seller-grouped split:** Evaluated on 20k stratified held-out listings",
-          "**Broad category lift:** Macro-F1 improves by +9.4 pts, not just head categories",
-          "**Within serving SLA:** CPU p95 latency stays at 38 ms (budget: 50 ms)"
+        "text": [
+          "Evaluated on a **20k seller-grouped holdout**, macro-F1 climbs **+9.4 pts**, confirming gains across long-tail categories rather than only high-volume verticals.",
+          "Single-CPU p95 latency stays at **38 ms** (budget: 50 ms) using cached image vectors and the text-only fallback for photo-less listings."
         ]
       },
       "source": "Held-out test set (n = 20,000), seller-grouped split",
-      "notes": "Headline result first: overall accuracy jumps from 81.1% to 89.1% on a seller-grouped test split, which ensures the model isn't memorizing a single merchant's phrasing. Just as important, macro-F1 climbs by 9.4 points, confirming that medium and smaller categories benefit too. Latency stays at 38 milliseconds on CPU, comfortably inside our 50-millisecond serving SLA."
+      "notes": "Accuracy jumps from 81.1% to 89.1% on unseen sellers, and the macro-F1 gain of +9.4 points is arguably even more important than the headline accuracy: it tells us smaller niche categories benefit at least as much as high-traffic verticals. Because image embeddings are computed once at upload and cached in the feature store, scoring stays at 38 milliseconds p95 on CPU—leaving 12 milliseconds of headroom below our 50-millisecond SLA."
     },
     {
       "type": "content",
@@ -166,13 +163,10 @@
         {"value": "86.0%", "label": "Short-title accuracy (1-3 words)", "delta": "+18.0 pts lift"},
         {"value": "38 ms", "label": "CPU p95 inference latency", "delta": "12 ms below SLA"}
       ],
-      "bullets": [
-        "**Broad improvement:** Gains hold across all 42 categories, not just top-traffic verticals",
-        "**Safe serving budget:** Single-CPU latency leaves 12 ms headroom under peak traffic"
-      ],
+      "text": "Gains hold across all 42 categories and stay well within our 50 ms CPU latency budget, driven primarily by resolving short-title ambiguity rather than overfitting to top verticals.",
       "footnote": "* Listings missing a photo (11% of traffic) fall back automatically to the calibrated text-only head.",
       "source": "Held-out test set (n = 20,000), single-CPU benchmark",
-      "notes": "To summarize the three headline numbers: overall accuracy reaches 89.1%, short one-to-three-word titles jump to 86.0%, and p95 latency stays at 38 milliseconds on CPU—well within our 50-millisecond budget. These gains hold evenly across all 42 categories."
+      "notes": "Taken together, these three metrics directly validate our Q4 hypothesis: overall accuracy improves sharply, the hardest segment (1-to-3 word titles) leaps by 18 percentage points, and serving latency remains comfortably inside budget. Notice that the 89.1% aggregate score already includes the 11% of listings routed through the text-only fallback, so it reflects realistic production traffic."
     },
     {
       "type": "content",
@@ -185,7 +179,7 @@
         {"label": "Image only (vision)", "value": 76.4, "display": "76.4%"}
       ],
       "source": "5-fold seller-grouped evaluation across 42 categories",
-      "notes": "To make sure the photo was truly adding orthogonal signal, we benchmarked four variants side by side. Neither modality wins alone: image-only reaches 76.4%, and even adding seller descriptions only gets text to 84.3%. Combining title and photo beats every single-modality baseline by nearly five points because visual cues resolve noun ambiguity while text resolves fine-grained product attributes."
+      "notes": "To confirm that photos add signal we could not simply extract from longer text fields, we benchmarked four variants across five seller-grouped folds. Neither modality wins on its own: vision-only reaches 76.4%, and adding seller descriptions only raises text accuracy to 84.3% because sparse mobile listings rarely have rich descriptions either. Combining title and image outperforms every single-modality option by nearly five points because visual appearance identifies the object while text captures model names and specs."
     },
     {
       "type": "content",
@@ -197,7 +191,8 @@
         ["4-8 words", "83%", "90%", "+7 pts"],
         ["9+ words", "90%", "92%", "+2 pts"]
       ],
-      "notes": "Breaking accuracy down by title length shows exactly where that eight-point average comes from. On short one-to-three-word listings, accuracy leaps by 18 percentage points—from 68% to 86%—because the photo supplies the context missing from the title. Once a title exceeds nine words, text already carries most of the signal, though the image still catches occasional seller typos."
+      "text": "Breaking accuracy down by title length confirms the mechanism: photos supply the missing object noun on **1-3 word listings** (+18 pts), while longer titles already name the item and gain a modest **+2 pts** where images catch typos or vague phrasing.",
+      "notes": "Stratifying the holdout by word count explains exactly why the average accuracy rose by eight points. On 1-to-3 word listings, accuracy jumps from 68% to 86% because the photo fills in the missing product noun directly. Once a seller writes nine or more words, text already carries most of the signal, though the image still catches occasional misspellings and ambiguous bundle titles."
     },
     {
       "type": "content",
@@ -224,7 +219,7 @@
           "text": "Compute image vector once at upload time and cache in the feature store."
         }
       ],
-      "notes": "Before we ship anything, let's be candid about the four failure modes we observed in error analysis. About 11% of listings lack a valid photo at creation time, so the service falls back automatically to the text head. Visually generic packaging and rare categories under 50 samples remain weaker, which is why we want a shadow run before turning on auto-assignment."
+      "notes": "Error analysis on the remaining 10.9% of misclassified items surfaced four practical constraints. Placeholder or missing photos are handled by the fallback head, and upload-time caching solves image encoding cost, but two modeling gaps remain: rare categories with fewer than 50 examples still underperform, and tightly cropped photos of retail boxes look visually generic across unrelated electronics—making live shadow monitoring essential before automating category changes."
     },
     {
       "type": "content",
@@ -235,22 +230,21 @@
         {"phase": "Weeks 3-4", "title": "Soft suggestions", "text": "Show top-1 category suggestion to sellers at upload"},
         {"phase": "Month 2", "title": "Full cutover", "text": "Retire legacy classifier if false-positive guardrails hold"}
       ],
-      "notes": "Rather than flipping 100% of traffic on day one, we propose a staged rollout over the next month. Offline validation is complete. If you approve today, we will deploy in shadow mode for two weeks to verify real-world photo quality and latency under production load, then graduate to seller suggestions before full cutover."
+      "notes": "Rather than switching 100% of production traffic on day one, we propose a four-stage rollout across two months. The two-week 10% shadow phase lets us measure real-world missing-photo rates, placeholder image frequency, and feature-store cache hit rates with zero user-facing impact before exposing category suggestions to sellers."
     },
     {
       "type": "conclusion",
-      "bullets": [
-        "**Proven lift inside SLA:** +8 pts accuracy (+18 pts on short titles) at 38 ms CPU p95",
-        "**Low operational complexity:** Frozen encoders with a lightweight, fast-to-retrain linear head",
-        "**Decision needed:** Approve 2-week 10% shadow deployment starting Monday"
+      "text": [
+        "Adding frozen image embeddings closes our largest catalog blind spot—**1-to-3 word mobile titles (+18 pts)**—while keeping CPU inference at **38 ms p95** and training fast on a single linear head.",
+        "**Decision needed:** Green-light the two-week **10% shadow deployment** starting Monday to verify live photo quality and fallback rates before seller rollout."
       ],
-      "notes": "To wrap up: adding the product photo solves our single biggest blind spot—short seller titles—while keeping serving complexity low and latency under budget. All risks around missing images and packaged goods are bounded by a fallback path. What I need from you today is a green light to start the two-week 10% shadow test on Monday."
+      "notes": "In summary, multimodal embeddings solve the specific structural failure we identified—ambiguous short titles—without introducing GPU serving dependencies or complex fine-tuning pipelines. With fallback routing and upload caching already verified offline, our ask today is approval to launch the two-week 10% shadow test on Monday."
     },
     {
       "type": "thanks",
       "title": "Thank you",
       "subtitle": "Questions & discussion",
-      "notes": "Thank you for your time. I would love to hear your questions on the evaluation setup, the fallback behavior, or the shadow rollout timeline."
+      "notes": "Thank you for your time. Happy to dig into the seller-grouped evaluation split, the zero-vector fallback fix, or the guardrails for the shadow deployment."
     }
   ]
 }

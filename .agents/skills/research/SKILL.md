@@ -1,11 +1,11 @@
 ---
 name: research
-description: "Researches an external concept, method, paper, library, tool, or domain topic and writes a cited brief to docs/research/<NN-name>.md, in quick (web) or deep (web plus papers) mode. Use when asked to learn about, compare, or investigate something outside this repository rather than explore the repo or change project code."
+description: "Researches an external concept, method, paper, library, tool, or domain topic and writes a cited, prose-first explainer to docs/research/<NN-name>.md, in quick (web) or deep (web plus papers) mode. Use when asked to learn about, compare, or investigate something outside this repository rather than explore the repo or change project code."
 ---
 
 # Research
 
-Write a cited brief in `docs/research/<NN-name>.md` (in the user's language unless told otherwise) in `quick` (web) or `deep` (web plus academic papers) mode.
+Write a cited, explanatory document in `docs/research/<NN-name>.md` (in the user's language unless told otherwise) in `quick` (web) or `deep` (web plus academic papers) mode.
 
 ## Process
 
@@ -26,7 +26,7 @@ Write a cited brief in `docs/research/<NN-name>.md` (in the user's language unle
 
      Read full texts where available (for arXiv try `https://arxiv.org/html/<id>`, falling back to `/abs/<id>` and marking `(abstract only)` if only the abstract was read). Aim for ~15–25 cross-checked sources as warranted.
 
-3. **Write `docs/research/<NN-name>.md`.** Create `docs/research/` if needed. Read `references/storyline.md` and follow its structure, citation rules, and length targets.
+3. **Write `docs/research/<NN-name>.md`.** Create `docs/research/` if needed. Read `references/storyline.md` and follow its prose-first technical-explainer style, structure, citation rules, and length targets.
 
 ## Handoff
 

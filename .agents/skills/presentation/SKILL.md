@@ -19,12 +19,12 @@ Build `docs/presentations/<name>.pptx` via `scripts/deck.py` in `auto` (you draf
    - **Theme & deck name:** `paper` (default), `swiss`, or `forest` (optional accent); for `docs/presentations/<name>.pptx` (never auto-name; JSON goes in `docs/presentations/json/<name>.json`), offer 1–2 topic-derived slug options (custom name via `Other`). Match the source/request language automatically unless stated otherwise.
 
 3. **Outline & build gate.** Read `references/story.md` first.
-   - `auto`: propose an arc suited to the goal and share the full numbered outline (`Slide # · Title · Layout/evidence + emphasis/figure path · Focus`), varying layouts and pacing beats (`statement`, `callout`, or `"emphasis": "soft"` / `"accent"`). Wait for explicit confirmation before building (re-confirm after outline edits).
+   - `auto`: propose an arc suited to the goal and share the full numbered outline (`Slide # · Title · Layout/evidence + emphasis/figure path · Focus`), varying layouts and pacing beats (`statement`, `callout`, or `"emphasis": "soft"` / `"accent"`). Favor short explanatory prose (`text`, `statement`, `flow`, `grid`, or visual + `text`) over bullet-heavy slides, reserving `bullets` for true lists or recaps. Wait for explicit confirmation before building (re-confirm after outline edits).
    - `guided` (**strict two-turn flow**):
      1. **Inventory only — do NOT suggest slides yet:** share a compact brief of available material (core topics/concepts, key numbers, figure paths, code snippets, caveats) and ask how the user wants to structure or select the slides. Stop and wait for their reply.
      2. **After the user replies:** if they give a high-level direction (e.g., focus areas or loose blocks), map it into a numbered outline (`Slide # · Title · Layout/evidence + figure path · Focus`) for a quick confirmation before building. If they already listed the slides in detail or asked to build right away, go straight to Step 4.
 
-4. **Build.** Create `docs/presentations/json/` if needed and write `<name>.json` following `references/story.md` and `assets/example.json`. Reference existing figures in place (e.g., `docs/figures/<NN-name>_<what>.png`); don't copy them. Run `uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/json/<name>.json` (needs `uv sync --extra docs`) and fix every `WARNING`.
+4. **Build.** Create `docs/presentations/json/` if needed and write `<name>.json` following `references/story.md` and `assets/example.json`, pairing concise explanatory slides with connected *what/how/why* prose in `notes`. Reference existing figures in place (e.g., `docs/figures/<NN-name>_<what>.png`); don't copy them. Run `uv run --no-sync python .agents/skills/presentation/scripts/deck.py docs/presentations/json/<name>.json` (needs `uv sync --extra docs`) and fix every `WARNING`.
 
 5. **Visual self-check & iterate.** Render previews outside the repo:
    ```bash

@@ -1,11 +1,11 @@
 ---
 name: report
-description: "Turns observed run outputs into a short, decision-first report in docs/reports/<NN-name>.md and closes out the spec once the user confirms. Use when asked to summarize results, analyze executed outputs, or write up findings."
+description: "Turns observed run outputs into a focused, prose-first report in docs/reports/<NN-name>.md and closes out the spec once the user confirms. Use when asked to summarize results, analyze executed outputs, or write up findings."
 ---
 
 # Report
 
-Write a short, verified report from observed outputs in `docs/reports/<NN-name>.md`. Never report unrun code or numbers from memory.
+Write a focused, verified narrative report from observed outputs in `docs/reports/<NN-name>.md`. Never report unrun code or numbers from memory.
 
 ## Process
 
@@ -14,10 +14,11 @@ Write a short, verified report from observed outputs in `docs/reports/<NN-name>.
    - **`src/` modules, scripts, or apps:** run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, `data/` logs/metrics, and `docs/figures/`.
    - For ML work, check `.agents/skills/crisp-ml/references/04-ml-qa.md` (and `01-business-data.md` for business success criteria) for missing caveats or acceptance gaps.
 
-2. **Draft `docs/reports/<NN-name>.md`** from `assets/report-template.md` (aim for under ~2 pages):
-   - **Decision-first TL;DR:** main answer, headline evidence (e.g., finding, metric vs. baseline, deliverable status), and next step.
-   - **Honest analysis:** compare against the spec's `Success criteria` and `## Checks` and state plainly when a target was not met. Include raw counts next to relative figures, give caveats equal weight to wins, and separate observed patterns from causal claims.
-   - **Visuals & tables:** keep tables compact; embed saved charts as `../figures/<NN-name>_<what>.png`.
+2. **Draft `docs/reports/<NN-name>.md`** from `assets/report-template.md` as a focused narrative memo (~2–3 pages as needed, without padding):
+   - **Prose-first technical explainer:** Write clear, direct paragraphs explaining the *what, how, and why*—what was run and observed, how the setup or data produced those patterns, and why they matter for the decision. Avoid bullet-point dumps; reserve bullets and numbered lists for true enumerations (e.g., `Next Steps`) or compact recaps.
+   - **Decision-first TL;DR:** Open with one short connected paragraph stating the main answer, headline evidence (finding, metric vs. baseline, raw counts, or deliverable status), and recommended next step.
+   - **Honest, interpretive analysis:** Compare directly against the spec's `Success criteria` and `## Checks` and state plainly when a target was not met. Explain *why* key setup choices were made, pair relative figures with raw counts, give caveats equal weight to wins, and separate observed patterns from causal claims.
+   - **Visuals & tables anchored in prose:** Keep tables compact and embed saved charts as `../figures/<NN-name>_<what>.png`. Surround every table and figure with prose explaining what pattern it shows, how it likely arises, and what it implies.
 
 3. **Verify every claim.** Tie every number, lift, and comparison to a source read this turn (e.g., a `nb_summary.py` cell, `data/` log, or chart) and remove anything unsupported.
 

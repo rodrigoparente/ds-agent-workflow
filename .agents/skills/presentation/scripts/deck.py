@@ -69,6 +69,10 @@ ALLOWED_COMBOS = (
     {"code", "bullets"},
     {"stats", "bullets"},
     {"table", "bullets"},
+    {"image", "text"},
+    {"code", "text"},
+    {"stats", "text"},
+    {"table", "text"},
 )
 LIMITS = {
     "stats": (4, "stats"),
@@ -1756,6 +1760,18 @@ def _render_split_takeaways(
             ctx,
             max_sz=16.5,
         )
+    elif "text" in d:
+        text_blocks(
+            s,
+            d["text"],
+            LEFT + 4.20,
+            1.05,
+            WIDTH - 4.20,
+            body_bottom - 1.05,
+            ctx,
+            max_sz=16.5,
+            anchor=MSO_ANCHOR.MIDDLE,
+        )
     else:
         bullets_list(
             s,
@@ -1924,7 +1940,19 @@ def _render_callout_slide(
     left_paras, _, _ = _fit_block_scale(_build_left, lw, 5.40)
     add_paragraphs_box(s, 0.75, 1.05, lw, 5.40, left_paras, anchor=MSO_ANCHOR.MIDDLE)
 
-    if items := item.get("bullets", []):
+    if raw_text := item.get("text"):
+        text_blocks(
+            s,
+            raw_text,
+            right_x,
+            body_top,
+            right_w,
+            body_h,
+            ctx,
+            max_sz=15.5,
+            anchor=MSO_ANCHOR.MIDDLE,
+        )
+    elif items := item.get("bullets", []):
         bullets_list(
             s,
             items,
@@ -2208,6 +2236,25 @@ def _measure_compare_header_h(
     return 0.08 + sub_off + title_h + 0.14 + 0.18, t_sz, title_h
 
 
+def _fit_compare_col_paras(
+    col: dict[str, Any],
+    inner_w: float,
+    avail_h: float,
+    ctx: SlideContext,
+    base_sz: float,
+    space: float,
+) -> tuple[list[ParaSpec], bool]:
+    if raw_text := col.get("text"):
+        blocks = _normalize_text_blocks(raw_text)
+        if not blocks:
+            return [], True
+        paras, _, ok = _fit_text_blocks_paras(blocks, inner_w, avail_h, ctx, base_sz=base_sz)
+        return paras, ok
+    return _fit_bullet_list_paras(
+        col.get("bullets", []), inner_w, avail_h, ctx, max_sz=base_sz, space=space
+    )
+
+
 def compare(
     s: Any, cols: list[dict[str, Any]], x: float, y: float, w: float, h: float, ctx: SlideContext
 ) -> None:
@@ -2225,9 +2272,7 @@ def compare(
     for col in cols:
         hdr_off, _, _ = _measure_compare_header_h(col, inner_w, n, ctx)
         avail_h = max(0.50, h - hdr_off - 0.14)
-        paras, _ = _fit_bullet_list_paras(
-            col.get("bullets", []), inner_w, avail_h, ctx, max_sz=base_sz, space=space
-        )
+        paras, _ = _fit_compare_col_paras(col, inner_w, avail_h, ctx, base_sz, space)
         b_h = _estimate_paras_h(paras, inner_w) if paras else 0.0
         col_data.append((paras, hdr_off + b_h + 0.34))
 
@@ -2319,20 +2364,28 @@ def _normalize_text_blocks(raw: Any) -> list[tuple[str, str]]:
 
 
 def _fit_text_blocks_paras(
-    blocks: list[tuple[str, str]], w: float, h: float, ctx: SlideContext
+    blocks: list[tuple[str, str]],
+    w: float,
+    h: float,
+    ctx: SlideContext,
+    base_sz: float | None = None,
 ) -> tuple[list[ParaSpec], float, bool]:
-    base_sz = 18.0 if len(blocks) == 1 else 16.5
+    start_sz = base_sz if base_sz is not None else (18.0 if len(blocks) == 1 else 16.5)
+    compact = start_sz <= 15.5
+    line_sp = 1.34 if compact else 1.38
+    sp_base = 11.0 if compact else 14.0
+    min_sz = 11.0 if compact else 11.5
 
     def _build(sc: float) -> list[ParaSpec]:
-        sz = max(11.5, round(base_sz * sc, 1))
-        sp = max(6.0, 14.0 * sc)
+        sz = max(min_sz, round(start_sz * sc, 1))
+        sp = max(6.0, sp_base * sc)
         return [
             ParaSpec(
                 text=body or title,
                 size=sz,
                 color=ctx.pal.text,
                 font=ctx.theme.body_font,
-                line_spacing=1.38,
+                line_spacing=line_sp,
                 space_after=sp,
                 bold_color=ctx.pal.ink,
                 code_color=ctx.pal.accent_dark,
@@ -2377,19 +2430,24 @@ def _build_labeled_block_paras(
 
 
 def _fit_labeled_text_layout(
-    blocks: list[tuple[str, str]], w: float, h: float, ctx: SlideContext
+    blocks: list[tuple[str, str]],
+    w: float,
+    h: float,
+    ctx: SlideContext,
+    title_base: float = 17.0,
+    body_base: float = 15.0,
 ) -> tuple[list[list[ParaSpec]], list[float], float, bool]:
     gap = 0.22 if len(blocks) <= 2 else 0.16
     text_w = max(1.0, w - 0.28)
     last_groups: list[list[ParaSpec]] = []
     last_bhs: list[float] = []
     for sc in (1.0, 0.94, 0.88, 0.82, 0.76, 0.70, 0.65):
-        t_sz = max(12.5, round(17.0 * sc, 1))
-        b_sz = max(10.5, round(15.0 * sc, 1))
+        t_sz = max(11.5, round(title_base * sc, 1))
+        b_sz = max(10.5, round(body_base * sc, 1))
         groups = [
             _build_labeled_block_paras(title, body, t_sz, b_sz, ctx) for title, body in blocks
         ]
-        bhs = [max(0.45, _estimate_paras_h(gp, text_w) + 0.12) for gp in groups]
+        bhs = [max(0.42, _estimate_paras_h(gp, text_w) + 0.10) for gp in groups]
         last_groups, last_bhs = groups, bhs
         if sum(bhs) + gap * max(0, len(blocks) - 1) <= h * 0.98:
             return groups, bhs, gap, True
@@ -2397,15 +2455,27 @@ def _fit_labeled_text_layout(
 
 
 def text_blocks(
-    s: Any, raw: Any, x: float, y: float, w: float, h: float, ctx: SlideContext
+    s: Any,
+    raw: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    ctx: SlideContext,
+    max_sz: float | None = None,
+    anchor: Any = MSO_ANCHOR.MIDDLE,
 ) -> None:
     blocks = _normalize_text_blocks(raw)
     if not blocks:
         return
     if any(title for title, _ in blocks):
-        groups, bhs, gap, _ = _fit_labeled_text_layout(blocks, w, h, ctx)
+        t_base = (max_sz + 1.0) if max_sz is not None else 17.0
+        b_base = max_sz if max_sz is not None else 15.0
+        groups, bhs, gap, _ = _fit_labeled_text_layout(
+            blocks, w, h, ctx, title_base=t_base, body_base=b_base
+        )
         total_h = sum(bhs) + gap * max(0, len(blocks) - 1)
-        cy = y + max(0.0, (h - total_h) / 2)
+        cy = y if anchor == MSO_ANCHOR.TOP else y + max(0.0, (h - total_h) / 2)
         for i, (gp, bh) in enumerate(zip(groups, bhs, strict=True)):
             box(s, x, cy + 0.06, 0.05, max(0.28, bh - 0.16), ctx.pal.accent)
             add_paragraphs_box(s, x + 0.24, cy + 0.04, w - 0.28, bh - 0.08, gp)
@@ -2413,8 +2483,8 @@ def text_blocks(
                 hairline(s, x, cy + bh + gap / 2, w, 0.010, ctx.pal.border)
             cy += bh + gap
         return
-    paras, _, _ = _fit_text_blocks_paras(blocks, w, h, ctx)
-    add_paragraphs_box(s, x, y, w, h, paras, anchor=MSO_ANCHOR.MIDDLE)
+    paras, _, _ = _fit_text_blocks_paras(blocks, w, h, ctx, base_sz=max_sz)
+    add_paragraphs_box(s, x, y, w, h, paras, anchor=anchor)
 
 
 def flow(
@@ -2992,77 +3062,73 @@ RENDERERS = {
 }
 
 
-def evidence(s: Any, d: dict[str, Any], base: Path, y: float, h: float, ctx: SlideContext) -> None:
-    lead = d.get("lead", "")
-    if "image" in d and "bullets" in d:
+def _render_companion(
+    s: Any,
+    d: dict[str, Any],
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    ctx: SlideContext,
+    max_sz: float,
+    space: float,
+    anchor: Any = MSO_ANCHOR.TOP,
+) -> None:
+    if "text" in d:
+        text_blocks(s, d["text"], x, y, w, h, ctx, max_sz=max_sz, anchor=anchor)
+    else:
         bullets_list(
             s,
             d["bullets"],
-            LEFT,
+            x,
             y,
-            4.45,
+            w,
             h,
             ctx,
-            max_sz=15.5,
-            space=12.0,
-            anchor=MSO_ANCHOR.MIDDLE,
-            lead=lead,
+            max_sz=max_sz,
+            space=space,
+            anchor=anchor,
+            lead=d.get("lead", ""),
         )
+
+
+def _render_combo(
+    s: Any, d: dict[str, Any], base: Path, y: float, h: float, ctx: SlideContext
+) -> bool:
+    if "image" in d:
+        _render_companion(s, d, LEFT, y, 4.45, h, ctx, 15.5, 12.0, MSO_ANCHOR.MIDDLE)
         hairline(s, LEFT + 4.72, y + 0.10, 0.012, h - 0.20, ctx.pal.border)
         single_image(s, d["image"], LEFT + 4.98, y, WIDTH - 4.98, h, base, ctx)
-    elif "code" in d and "bullets" in d:
+    elif "code" in d:
         code(s, d["code"], LEFT, y, 6.95, h, ctx, compact=True)
-        bullets_list(
-            s,
-            d["bullets"],
-            LEFT + 7.28,
-            y,
-            WIDTH - 7.28,
-            h,
-            ctx,
-            max_sz=15.0,
-            space=12.0,
-            anchor=MSO_ANCHOR.MIDDLE,
-            lead=lead,
-        )
-    elif "stats" in d and "bullets" in d:
+        _render_companion(s, d, LEFT + 7.28, y, WIDTH - 7.28, h, ctx, 15.0, 12.0, MSO_ANCHOR.MIDDLE)
+    elif "stats" in d:
         stats_h = min(2.25, h * 0.44)
         stats(s, d["stats"], LEFT, y, WIDTH, stats_h, ctx)
         hairline(s, LEFT, y + stats_h + 0.14, WIDTH, 0.012, ctx.pal.border)
         by = y + stats_h + 0.34
-        bullets_list(
-            s,
-            d["bullets"],
-            LEFT + 0.10,
-            by,
-            WIDTH - 0.20,
-            max(0.80, y + h - by),
-            ctx,
-            max_sz=15.0,
-            space=10.0,
-            lead=lead,
+        _render_companion(
+            s, d, LEFT + 0.10, by, WIDTH - 0.20, max(0.80, y + h - by), ctx, 15.0, 10.0
         )
-    elif "table" in d and "bullets" in d:
+    elif "table" in d:
         tbl_h = _table_band_h(d["table"], WIDTH, h * 0.58)
         table(s, d["table"], LEFT, y, WIDTH, tbl_h, ctx)
         by = y + tbl_h + 0.24
-        bullets_list(
-            s,
-            d["bullets"],
-            LEFT + 0.10,
-            by,
-            WIDTH - 0.20,
-            max(0.80, y + h - by),
-            ctx,
-            max_sz=14.5,
-            space=9.0,
-            lead=lead,
+        _render_companion(
+            s, d, LEFT + 0.10, by, WIDTH - 0.20, max(0.80, y + h - by), ctx, 14.5, 9.0
         )
     else:
-        for key, fn in RENDERERS.items():
-            if key in d:
-                fn(s, d, base, y, h, ctx)
-                break
+        return False
+    return True
+
+
+def evidence(s: Any, d: dict[str, Any], base: Path, y: float, h: float, ctx: SlideContext) -> None:
+    if ("bullets" in d or "text" in d) and _render_combo(s, d, base, y, h, ctx):
+        return
+    for key, fn in RENDERERS.items():
+        if key in d:
+            fn(s, d, base, y, h, ctx)
+            break
 
 
 def _agenda_entries(d: dict[str, Any], sections: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -3192,7 +3258,7 @@ def _add_content_slide(
 ) -> Any:
     if (
         d.get("type") in {"summary", "tldr", "conclusion"}
-        and ("bullets" in d or "numbered" in d)
+        and ("bullets" in d or "numbered" in d or "text" in d)
         and not any(k in d for k in ("image", "code", "stats", "table"))
     ):
         return _render_split_takeaways(prs, d, slide_num, kicker, deck_title, ctx)
@@ -3233,11 +3299,13 @@ def _check_image_paths(name: str, d: dict[str, Any], base: Path) -> None:
 def _check_code(name: str, d: dict[str, Any]) -> None:
     raw = d["code"]
     blocks = raw if isinstance(raw, list) else [raw]
+    has_side = "bullets" in d or "text" in d
     if isinstance(raw, list) and not (1 <= len(raw) <= 2):
         print(f"WARNING {name}: code supports 1 or 2 blocks")
-    if "bullets" in d and len(blocks) > 1:
-        print(f"WARNING {name}: combine bullets with a single code block only")
-    w = 6.95 if "bullets" in d else (WIDTH - 0.34) / 2 if len(blocks) > 1 else WIDTH
+    if has_side and len(blocks) > 1:
+        side_name = "text" if "text" in d else "bullets"
+        print(f"WARNING {name}: combine {side_name} with a single code block only")
+    w = 6.95 if has_side else (WIDTH - 0.34) / 2 if len(blocks) > 1 else WIDTH
     usable_w = max(0.80, w - 0.24 - 0.48 - 0.18)
     for b_idx, block in enumerate(blocks, 1):
         lines = _code_lines(block)
@@ -3275,7 +3343,7 @@ def _check_grid_and_table_overflow(
     if "table" in d and d["table"] and len(d["table"][0]) <= 6:
         rows = d["table"]
         cw = _table_col_widths(rows, max(len(r) for r in rows), WIDTH)
-        tbl_avail = body_h * 0.58 if "bullets" in d else body_h
+        tbl_avail = body_h * 0.58 if ("bullets" in d or "text" in d) else body_h
         _, _, _, ok = _fit_table_layout(rows, cw, tbl_avail)
         if not ok:
             print(f"WARNING {name}: table rows overflow available height")
@@ -3286,18 +3354,15 @@ def _check_column_overflow(name: str, d: dict[str, Any], ctx: SlideContext, body
         n = len(cols)
         gap = 0.42 if n <= 2 else 0.30
         cw = (WIDTH - gap * (n - 1)) / n
+        base_sz = 15.5 if n <= 2 else 14.0
+        space = 12.0 if n <= 2 else 10.0
         for idx, col in enumerate(cols, 1):
             pad = 0.06
             avail_h = max(0.50, body_h - 1.01)
-            _, ok = _fit_bullet_list_paras(
-                col.get("bullets", []),
-                cw - 2 * pad,
-                avail_h,
-                ctx,
-                max_sz=15.5 if n <= 2 else 14.0,
-            )
+            _, ok = _fit_compare_col_paras(col, cw - 2 * pad, avail_h, ctx, base_sz, space)
             if not ok:
-                print(f"WARNING {name}: compare column {idx} bullets overflow available height")
+                kind = "text" if col.get("text") else "bullets"
+                print(f"WARNING {name}: compare column {idx} {kind} overflows available height")
     if steps := d.get("flow", []):
         n = len(steps)
         gap = 0.36 if n <= 4 else 0.26
@@ -3354,6 +3419,55 @@ def _check_bullets_overflow(
         print(f"WARNING {name}: bullets overflow available height")
 
 
+def _check_text_fit(
+    raw: Any, w: float, h: float, ctx: SlideContext, max_sz: float | None = None
+) -> bool:
+    blocks = _normalize_text_blocks(raw)
+    if not blocks:
+        return True
+    if any(t for t, _ in blocks):
+        t_base = (max_sz + 1.0) if max_sz is not None else 17.0
+        b_base = max_sz if max_sz is not None else 15.0
+        _, _, _, ok = _fit_labeled_text_layout(
+            blocks, w, h, ctx, title_base=t_base, body_base=b_base
+        )
+        return ok
+    _, _, ok = _fit_text_blocks_paras(blocks, w, h, ctx, base_sz=max_sz)
+    return ok
+
+
+def _text_box_geom(
+    d: dict[str, Any], body_h: float, fn_delta: float = 0.0
+) -> tuple[float, float, float | None]:
+    if "image" in d:
+        return 4.45, body_h, 15.5
+    if "code" in d:
+        return WIDTH - 7.28, body_h, 15.0
+    if "stats" in d:
+        return WIDTH - 0.20, max(0.80, body_h - min(2.25, body_h * 0.44) - 0.34), 15.0
+    if "table" in d and d["table"]:
+        tbl_h = _table_band_h(d["table"], WIDTH, body_h * 0.58)
+        return WIDTH - 0.20, max(0.80, body_h - tbl_h - 0.24), 14.5
+    if d.get("type") in {"summary", "tldr", "conclusion"}:
+        return WIDTH - 4.20, BODY_BOTTOM - 1.05 - fn_delta, 16.5
+    return WIDTH - 0.40, body_h, None
+
+
+def _check_text_overflow(
+    name: str, d: dict[str, Any], ctx: SlideContext, body_h: float, fn_delta: float = 0.0
+) -> None:
+    if (
+        "callout" in d
+        and (c_text := d["callout"].get("text"))
+        and not _check_text_fit(c_text, W - 5.95 - LEFT, body_h, ctx, max_sz=15.5)
+    ):
+        print(f"WARNING {name}: callout text overflows available height")
+    if "text" in d:
+        w, h, max_sz = _text_box_geom(d, body_h, fn_delta)
+        if not _check_text_fit(d["text"], w, h, ctx, max_sz=max_sz):
+            print(f"WARNING {name}: text overflows available height")
+
+
 def _check_evidence_overflow(
     name: str, d: dict[str, Any], ctx: SlideContext, body_h: float, fn_delta: float = 0.0
 ) -> None:
@@ -3361,13 +3475,7 @@ def _check_evidence_overflow(
         _, _, ok = _fit_statement_paras(d["statement"], WIDTH - 0.90, body_h, ctx)
         if not ok:
             print(f"WARNING {name}: statement text overflows available height")
-    if "text" in d and (blocks := _normalize_text_blocks(d["text"])):
-        if any(t for t, _ in blocks):
-            _, _, _, ok = _fit_labeled_text_layout(blocks, WIDTH - 0.40, body_h, ctx)
-        else:
-            _, _, ok = _fit_text_blocks_paras(blocks, WIDTH - 0.40, body_h, ctx)
-        if not ok:
-            print(f"WARNING {name}: text overflows available height")
+    _check_text_overflow(name, d, ctx, body_h, fn_delta)
     if "numbered" in d:
         is_split = d.get("type") in {"summary", "tldr", "conclusion"}
         max_w = (WIDTH - 4.20) if is_split else (WIDTH - 0.80)
@@ -3380,14 +3488,31 @@ def _check_evidence_overflow(
     _check_column_overflow(name, d, ctx, body_h)
 
 
-def _check_text(name: str, d: dict[str, Any]) -> None:
-    blocks = _normalize_text_blocks(d["text"])
+def _validate_text_blocks(name: str, raw: Any, label: str = "text") -> None:
+    blocks = _normalize_text_blocks(raw)
     if not blocks:
-        print(f"WARNING {name}: text is empty")
+        print(f"WARNING {name}: {label} is empty")
     elif any(t for t, _ in blocks) and len(blocks) > 3:
-        print(f"WARNING {name}: text has more than 3 labeled blocks")
+        print(f"WARNING {name}: {label} has more than 3 labeled blocks")
     elif not any(t for t, _ in blocks) and len(blocks) > 4:
-        print(f"WARNING {name}: text has more than 4 paragraphs")
+        print(f"WARNING {name}: {label} has more than 4 paragraphs")
+
+
+def _check_callout_and_compare(name: str, d: dict[str, Any]) -> None:
+    if callout := d.get("callout"):
+        if "bullets" in callout and "text" in callout:
+            print(f"WARNING {name}: callout should use either bullets or text, not both")
+        if "text" in callout:
+            _validate_text_blocks(name, callout["text"], label="callout text")
+        if len(callout.get("bullets", [])) > 5:
+            print(f"WARNING {name}: callout has more than 5 bullets")
+    for i, col in enumerate(d.get("compare", []), 1):
+        if "bullets" in col and "text" in col:
+            print(f"WARNING {name}: compare column {i} should use either bullets or text")
+        if "text" in col:
+            _validate_text_blocks(name, col["text"], label=f"compare column {i} text")
+        if len(col.get("bullets", [])) > 5:
+            print(f"WARNING {name}: compare column {i} has more than 5 bullets")
 
 
 def _check_evidence_details(
@@ -3398,12 +3523,8 @@ def _check_evidence_details(
         if not str(txt).strip():
             print(f"WARNING {name}: statement text is empty")
     if "text" in d:
-        _check_text(name, d)
-    if "callout" in d and len(d["callout"].get("bullets", [])) > 5:
-        print(f"WARNING {name}: callout has more than 5 bullets")
-    for i, col in enumerate(d.get("compare", []), 1):
-        if len(col.get("bullets", [])) > 5:
-            print(f"WARNING {name}: compare column {i} has more than 5 bullets")
+        _validate_text_blocks(name, d["text"])
+    _check_callout_and_compare(name, d)
     if any(float(it["value"]) < 0 for it in d.get("bars", [])):
         print(f"WARNING {name}: negative bar value (bars plot magnitudes only)")
     if tbl := d.get("table", []):
