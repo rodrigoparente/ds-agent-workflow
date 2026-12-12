@@ -36,7 +36,7 @@ Which layout fits which idea (JSON syntax is in the quick reference below):
 | `callout` | Split hero verdict or key number + 2–5 supporting bullets | `-42% query cost` + caveats; core formula/claim + implications |
 | `compare` | 2–3 uniform comparison columns | Baseline vs. candidate; supervised vs. self-supervised |
 | `grid` | 2, 3, 4, or 6 uniform cards | 3 model families (`3x1`), risks & mitigations (`2x2`) |
-| `flow` | 3–5 sequential steps, pipelines, algorithms, or milestones | Forward pass steps; ETL pipeline; staged rollout |
+| `flow` | 3–5 sequential steps, pipelines, algorithms, or milestones | Forward pass steps; data-prep pipeline; staged rollout |
 | `stats` | 2–4 headline metrics | Accuracy, p95 latency, sample size with deltas |
 | `bars` | Ranked horizontal bars (max 8) | Benchmark comparison across models or cohorts |
 | `table` | Exact cross-cuts (max 6 rows, 6 cols) | Complexity comparison, metrics by segment or ablation |

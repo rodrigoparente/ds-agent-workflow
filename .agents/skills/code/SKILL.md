@@ -9,7 +9,7 @@ Implement or fix code for `specs/<NN-name>.md` as clean, simple, verifiable code
 
 ## Process
 
-1. **Check the gate and load context.** New work needs an approved spec (apply a just-given approval per `AGENTS.md` first). Read `specs/context.md` (if present), the spec, target files, and prior outputs (e.g., `nb_summary.py`, `data/` logs).
+1. **Check the gate and load context.** New work needs an approved spec (apply a just-given approval per `AGENTS.md` first). Read `specs/context.md` (if present), the spec, target files, and prior outputs (e.g., `nb_summary.py`, `data/` logs). For ML work, consult `crisp-ml` (`.agents/skills/crisp-ml/SKILL.md`) and read only the 1–2 relevant phase references for implementation guardrails and diff review.
 
 2. **Implement simply and in scope.** Write flat, direct code that does what the spec says and nothing more—no speculative abstractions, extra config layers, or unrequested flags. Handle errors only at I/O or API boundaries; never swallow them (e.g., `except Exception: pass`).
    - **Setup at the top:** config, seeds (when used), and `ROOT`-anchored paths (`DATA`, `MODELS`, `FIGURES`)—no scattered magic numbers or bare relative paths.
@@ -24,7 +24,7 @@ Implement or fix code for `specs/<NN-name>.md` as clean, simple, verifiable code
 
 4. **Follow the spec; don't edit it.** If it can't be followed as written, stop and propose the exact edit per `AGENTS.md` instead of coding around it.
 
-5. **Review the diff.** Compare your diff against the spec and common DS/DE/MLE traps (e.g., leakage, join fan-out, row-grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew). For multi-file or high-stakes changes, optionally run one read-only subagent reading only the spec and the diff.
+5. **Review the diff.** Compare your diff against the spec and common DS/MLE traps (e.g., leakage, join fan-out, row-grain drift, silent NaN/row drops, non-idempotent writes, train/serving skew). For multi-file or high-stakes changes, optionally run one read-only subagent reading only the spec and the diff.
 
 6. **Verify after the final code edit (never run entrypoints).** For Python:
    - `uv run --no-sync python .agents/tools/check_notebook.py notebooks/py/<NN-name>.py` (when notebooks exist — fix errors, review `WARNING:` lines)

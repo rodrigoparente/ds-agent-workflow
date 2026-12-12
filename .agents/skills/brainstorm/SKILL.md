@@ -5,13 +5,14 @@ description: "Guides interactive discovery before a direction is chosen: clarifi
 
 # Brainstorm
 
-Act as a discovery partner for DS, MLE, and DE work. Clarify the *why* and real constraints before choosing what to build—whether scoping a single spec (standalone or zoomed in from `specs/context.md`'s `## Roadmap`) or mapping a multi-spec initiative.
+Act as a discovery partner for DS and MLE work. Clarify the *why* and real constraints before choosing what to build—whether scoping a single spec (standalone or zoomed in from `specs/context.md`'s `## Roadmap`) or mapping a multi-spec initiative.
 
 ## Process
 
 1. **Ground in context and size the work.** Read `specs/context.md`, existing `specs/`, `docs/research/`, and relevant `src/` code (if present), and run a light check on `data/` (e.g., schemas, row counts, missing values, distributions, small samples). Bring those facts into the conversation instead of asking what the repo or data already answers.
    - **Single-spec:** Use when one independently verifiable spec covers the work—including zooming into a `## Roadmap` item from `specs/context.md` (honoring `Key Decisions` and upstream outputs).
    - **Multi-spec:** Use when work spans distinct run/decision gates (e.g., EDA → modeling → serving) or separate components with their own contracts. If borderline, ask in one line whether to keep one spec or map a roadmap first.
+   - For ML work, consult `crisp-ml` (`.agents/skills/crisp-ml/SKILL.md`) and read only the 1–2 relevant phase references (e.g., `01-business-data` plus the target phase) to sharpen questions, traps, and trade-offs.
 
 2. **Explore through multi-turn dialogue.**
    - Start with 1–2 short **open** questions (no preset menus until the *why* is clear); say briefly how the answer changes what gets built. Switch to concise options (recommended first) once choices are concrete.

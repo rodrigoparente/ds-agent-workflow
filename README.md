@@ -1,10 +1,10 @@
-# Data Science, MLE & DE Workflow Starter Pack (`ds-starter-pack`)
+# Data Science & MLE Workflow Starter Pack (`ds-starter-pack`)
 
-A lightweight, spec-driven framework for Data Science, ML Engineering, and Data Engineering projects paired with AI coding assistants (Google Antigravity, Claude Code, Cursor).
+A lightweight, spec-driven framework for Data Science and ML Engineering projects paired with AI coding assistants (Google Antigravity, Claude Code, Cursor).
 
 $$\textbf{Brainstorm} \longrightarrow \textbf{Spec} \longleftrightarrow \textbf{Code} \longrightarrow \textbf{Run}$$
 
-*(Optional add-on skills: `research`, `report`, and `presentation`.)*
+*(Optional add-on skills: `research`, `report`, and `presentation`; ML playbook: `crisp-ml`.)*
 
 ---
 
@@ -56,7 +56,7 @@ Open the repository in your AI assistant and ask in plain language:
 ```text
 specs/          <NN-name>.md (draft | approved | done) & context.md (project overview)
 notebooks/      self-contained experiments (notebooks/py/<NN-name>.py ↔ notebooks/<NN-name>.ipynb)
-src/            reusable Python code & thin runnable scripts/apps (features, training, ETL, APIs)
+src/            reusable Python code & thin runnable scripts/apps (features, training, scoring, APIs)
 tests/          focused contract, smoke & regression tests (test_<name>.py)
 models/         saved model weights & artifacts, e.g., .joblib/.pt/.onnx (git-ignored)
 data/           local datasets, run logs, & outputs (git-ignored)
@@ -87,6 +87,10 @@ Approval (`draft` → `approved`) happens once; later spec changes are proposed 
 | `research` | Literature, method, or tool deep-dive brief | `docs/research/<NN-name>.md` | — |
 | `report` | Verified summary report from executed runs (`.docx` on request) | `docs/reports/<NN-name>.md` | `--extra docs` (`.docx` only) |
 | `presentation` | Editable `.pptx` slide deck with presenter or study notes | `docs/presentations/<name>.pptx` (`json/<name>.json`) | `--extra docs` |
+
+### CRISP-ML(Q) Playbook
+
+`crisp-ml` (`.agents/skills/crisp-ml/`) is a companion ML methodology skill consulted *inside* `brainstorm`, `spec`, `code`, or `report` (never standalone). It loads only the 1–2 phase references relevant to the task—`01-business-data`, `02-data-preparation`, `03-model-engineering`, `04-ml-qa`, `05-deployment`, `06-monitoring`—to sharpen framing, traps, and `## Checks`.
 
 ---
 

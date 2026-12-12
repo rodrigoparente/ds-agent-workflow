@@ -1,4 +1,4 @@
-# Data Science, MLE & DE Agent Guidelines
+# Data Science & MLE Agent Guidelines
 
 ## Workflow
 
@@ -13,10 +13,12 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
 | Research an external concept, paper, or tool (`docs/research/<NN-name>.md`) | `research` |
 | Build a slide deck (`docs/presentations/<name>.pptx`) | `presentation` |
 
+**ML playbook:** `crisp-ml` (`.agents/skills/crisp-ml/SKILL.md`) — optional CRISP-ML(Q) companion consulted *inside* `brainstorm`, `spec`, `code`, or `report` for ML work (load only the 1–2 relevant phase references).
+
 ### Core Rules
 
-- **Load the matched skill before acting.** Quick read-only peeks (e.g., `specs/`, code, `data/`) are fine to pick the right skill. Skip loading only for Q&A, status updates, spec approvals and closeouts (handled below), and one-line fixes (e.g., typos, labels); non-trivial bug fixes use `code`. If your environment has a `Skill` tool, invoke it instead of reading `SKILL.md`; otherwise read `.agents/skills/<name>/SKILL.md`. Open with: `Using <skill> — <purpose>.`
-- **One stage per turn.** Finish the active skill's deliverable and stop. Never chain skills (e.g., `research` → `spec`, `spec` → `code`) without the user asking.
+- **Load the matched workflow skill before acting.** Quick read-only peeks (e.g., `specs/`, code, `data/`) are fine to pick the right skill. Skip loading only for Q&A, status updates, spec approvals and closeouts (handled below), and one-line fixes (e.g., typos, labels); non-trivial bug fixes use `code`. If your environment has a `Skill` tool, invoke it instead of reading `SKILL.md`; otherwise read `.agents/skills/<name>/SKILL.md`. For ML work, also consult `crisp-ml` (only the 1–2 relevant phase references). Open with: `Using <skill> — <purpose>.` (or `Using <skill> (+ crisp-ml: <phases>) — <purpose>.`).
+- **One stage per turn.** Finish the active workflow skill's deliverable and stop. Never chain workflow skills (e.g., `research` → `spec`, `spec` → `code`) without the user asking. `crisp-ml` only informs decisions, traps, and checks within the active stage—it never runs standalone, replaces a workflow skill, adds its own handoff, or overrides an approved spec.
 - **The spec is the agreement.** `specs/<NN-name>.md` records what the user agreed to; only the user changes it.
   - **New work** → new spec as `Status: draft`; wait for explicit approval. On *"approved"*, write in any answers given with it, drop the `*(proposed)*` tags, set `Status: approved`, and stop (*"approved, implement it"* → also implement). Scoping answers and casual agreement (e.g., *"sounds good"*) are not approval, and a spec with unanswered `[OPEN]` items can't be approved.
   - **Small changes to an approved or done spec** (full rewrites use `spec`) — requested by the user, or because the code can't follow it (e.g., missing column, parameter doesn't work, better approach found) → propose the exact edit in chat (`Section: old → new`, one line of why) and stop. Apply it only after the user says yes: in place, no status reset, no skill switch. Never implement around the spec, and never edit it to match code already written.
@@ -31,7 +33,7 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
 ```text
 specs/          <NN-name>.md (draft | approved | done) and context.md
 notebooks/      experiments (notebooks/py/<NN-name>.py ↔ notebooks/<NN-name>.ipynb)
-src/            reusable modules and thin runnable scripts/apps (e.g., features, training, ETL, APIs)
+src/            reusable modules and thin runnable scripts/apps (e.g., features, training, scoring, APIs)
 tests/          focused contract, smoke, and regression tests (test_<name>.py)
 models/         saved weights and artifacts (e.g., .joblib/.pt/.onnx), git-ignored
 data/           local datasets, run logs, outputs, git-ignored
@@ -51,7 +53,7 @@ docs/           figures/ (plus optional reports/, presentations/, research/)
 - `uv add <pkg>` for packages already approved in the spec (hand off the command if blocked; never hand-edit `pyproject.toml`).
 
 **Never run without an explicit request — hand off the exact command instead:**
-- Project entrypoints end to end (e.g., notebooks, batch/ETL/training scripts, APIs, dashboards), whatever the data size.
+- Project entrypoints end to end (e.g., notebooks, batch/training/scoring scripts, APIs, dashboards), whatever the data size.
 - Model training or parameter sweeps.
 - Bulk or mutating external, database, or cloud calls.
 - Unapproved dependency changes (e.g., `uv add`, `uv remove`, `uv lock --upgrade`).

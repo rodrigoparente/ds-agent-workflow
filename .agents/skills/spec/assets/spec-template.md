@@ -20,7 +20,7 @@
 ## Approach
 Ordered steps with key parameters and invariants. Include as relevant —
 modeling: split & leakage boundary, seeds, baseline & candidates, tuning budget, metrics & error slices;
-pipelines/services: run mode & trigger, idempotent writes & backfill, interfaces, train/serving parity, latency/resource limits.
+pipelines/services: run mode & trigger, idempotent writes, interfaces, train/serving parity, latency/resource limits.
 1. ...
 2. ...
 

@@ -12,6 +12,7 @@ Write a short, verified report from observed outputs in `docs/reports/<NN-name>.
 1. **Inspect observed outputs.** Read `specs/<NN-name>.md`, list `docs/figures/<NN-name>_*.png` and any `models/` artifacts, and check real outputs:
    - **Notebooks:** run `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`. If it shows missing or partial outputs: when figures or models for `<NN-name>` already exist, ask the user to save the notebook (`Ctrl+S`) in JupyterLab; otherwise stop and ask them to run it first.
    - **`src/` modules, scripts, or apps:** run `uv run --no-sync pytest` (if `tests/` exists) and review user-shared outputs, `data/` logs/metrics, and `docs/figures/`.
+   - For ML work, check `.agents/skills/crisp-ml/references/04-ml-qa.md` (and `01-business-data.md` for business success criteria) for missing caveats or acceptance gaps.
 
 2. **Draft `docs/reports/<NN-name>.md`** from `assets/report-template.md` (aim for under ~2 pages):
    - **Decision-first TL;DR:** main answer, headline evidence (e.g., finding, metric vs. baseline, deliverable status), and next step.

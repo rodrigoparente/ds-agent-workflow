@@ -12,6 +12,7 @@ Turn a chosen direction into a short, verifiable agreement in `specs/<NN-name>.m
 1. **Inspect context.** Read `specs/context.md` (especially `Key Decisions` and `Roadmap`), existing `specs/`, and relevant outputs (e.g., `nb_summary.py`, `data/` logs), and do light `data/` checks.
    - If drafting from `## Roadmap`, check that upstream outputs and contracts still match; if earlier findings left this spec's design open or provisional, stop and suggest a focused `brainstorm` first.
    - Draft one spec at a time; for a new spec, pick the next free `NN` (`Builds on:` lists upstream `<NN-name>` specs for follow-ups, new phases, or moving notebook work into `src/`). If a prior `approved` spec looks finished, ask whether to close it out.
+   - For ML work, consult `crisp-ml` (`.agents/skills/crisp-ml/SKILL.md`) and read only the 1–2 phase references matching this spec to inform contracts, invariants, and `## Checks`.
 
 2. **Close small gaps.** If 1–2 concrete details are missing (e.g., scope boundary, success bar, key parameters), ask before drafting.
 
