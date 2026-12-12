@@ -9,15 +9,14 @@ Build `docs/presentations/<name>.pptx` via `scripts/deck.py` in `auto` (you draf
 
 ## Process
 
-1. **Gather sources.** Check which repo files (reports, specs, research briefs, `docs/figures/`, or notebooks via `notebooks/py/<NN-name>.py` + `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) or user-provided notes/topics to use. If unclear, ask before proceeding. Note key concepts, numbers, tables, caveats, figure paths, and useful code snippets.
+1. **Gather sources.** Check which repo files (reports, specs, research briefs, `docs/figures/`, or notebooks via `notebooks/py/<NN-name>.py` + `uv run --no-sync python .agents/tools/nb_summary.py notebooks/<NN-name>.ipynb`) or user-provided notes/topics to use. If multiple candidate sources exist and the selection is unclear, ask via your interactive question tool (multi-select when combining) before proceeding. Note key concepts, numbers, tables, caveats, figure paths, and useful code snippets.
 
-2. **Setup (one short round).** Ask only for what isn't already stated (options and defaults are in `references/story.md`):
-   - **Mode:** `auto` or `guided` (never default silently).
-   - **Audience, goal & tone:** who this is for and what style fits best (e.g., study/teaching, paper walkthrough, technical deep-dive, project update, executive decision, or general talk).
-   - **Size:** talk duration, or target slide count for study or async decks.
-   - **Notes:** spoken script, study notes (default), or none.
-   - **Theme & accent:** `paper`, `swiss`, or `forest`, with an optional accent color.
-   - **Language & deck name:** match the source/request language unless told otherwise; ask what to name `docs/presentations/<name>.pptx` (never auto-name; JSON goes in `docs/presentations/json/<name>.json`).
+2. **Setup (interactive, not a text list).** Ask only for what isn't already stated using your interactive question tool when available (e.g., `ask_question` / `AskUserQuestion`, recommended option first, relying on its built-in `Other` option for custom values; keep to ≤4 questions per call if tool-limited, deferring theme/deck name to outline confirmation if needed):
+   - **Mode:** `auto` (agent drafts outline) or `guided` (user leads slide selection) — never default silently.
+   - **Goal & style:** `project update`, `technical deep-dive`, `executive decision`, `study / teaching`, or `paper walkthrough` (custom audience/tone via `Other`).
+   - **Size:** `short (~5–8 slides / ~10 min)`, `standard (~10–15 slides / ~20 min)`, or `deep (~15–25 slides / ~30+ min)`.
+   - **Notes:** `study notes` (default), `spoken script`, or `none`.
+   - **Theme & deck name:** `paper` (default), `swiss`, or `forest` (optional accent); for `docs/presentations/<name>.pptx` (never auto-name; JSON goes in `docs/presentations/json/<name>.json`), offer 1–2 topic-derived slug options (custom name via `Other`). Match the source/request language automatically unless stated otherwise.
 
 3. **Outline & build gate.** Read `references/story.md` first.
    - `auto`: propose an arc suited to the goal and share the full numbered outline (`Slide # · Title · Layout/evidence + emphasis/figure path · Focus`), varying layouts and pacing beats (`statement`, `callout`, or `"emphasis": "soft"` / `"accent"`). Wait for explicit confirmation before building (re-confirm after outline edits).

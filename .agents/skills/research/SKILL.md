@@ -9,9 +9,9 @@ Write a cited brief in `docs/research/<NN-name>.md` (in the user's language unle
 
 ## Process
 
-1. **Scope first (before any search or file creation).** Ask one short round for anything not already stated:
-   - **Goal:** what the user will do with it (e.g., learn, decide, build, write, teach).
-   - **Focus & level:** specific angles, constraints, background.
+1. **Scope first (before any search or file creation).** Ask one short round for anything not already stated (use your interactive question tool per `AGENTS.md` for concrete choices like `Mode` and `Goal`):
+   - **Goal:** `learn`, `decide`, `build`, `write`, or `teach`.
+   - **Focus & level:** specific angles, constraints, or background (via `Other` or one brief open prompt if unclear).
    - **Mode:** `quick` or `deep` (never default silently).
 
    After the user replies, check existing `docs/research/` files to pick the next free `NN` prefix (e.g., `01-`, `02-`):

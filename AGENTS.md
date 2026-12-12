@@ -25,7 +25,7 @@ Lifecycle: **Brainstorm → Spec ↔ Code → Run**, plus optional add-ons. Skil
   - **Fixes that keep the spec true** (bugs, typos, plot labels, formatting) → just do them.
 - **Project overview.** `specs/context.md` is a one-to-two-page overview of the whole project (goal, data, architecture, key decisions, finished work, and planned roadmap) built from `.agents/skills/spec/assets/context-template.md`. Rewrite it in place, never append history, and create or edit it only when the user confirms.
 - **Closeout.** When the user confirms a spec is finished: set `Status: done` in the spec and, if `specs/context.md` exists, update it (add the spec as a one-sentence row in `Work So Far`, remove it from `Roadmap`, and refresh other sections if findings changed them).
-- **Clarify before producing.** Ask when goal, scope, or mode is unstated: open questions during early discovery, concise options (recommended first) for concrete choices, and plain text for approvals.
+- **Clarify before producing.** Ask when goal, scope, or mode is unstated: open questions in plain text during early discovery, concrete choices via your interactive question tool when available (e.g., `ask_question` / `AskUserQuestion`, recommended option first; otherwise concise plain-text options), and plain text for approvals.
 - **Evidence & honesty.** Never claim checks pass, a bug is fixed, or a metric holds without fresh output from this turn. Skip flattery; push back with technical reasons when a suggestion conflicts with the spec, the data, or simplicity.
 
 ## Layout & Naming
